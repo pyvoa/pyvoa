@@ -398,7 +398,11 @@ class DataParser:
       date, with missing values where the source says nothing; 'from_db', a
       bool column, tells the locations the source reports from those it does
       not. A location the
-      geometry file lacks carries an empty geometry rather than none.
+      geometry file lacks carries an empty geometry rather than none. A name
+      is the geography's own, as it writes it -- ISO 3166's for a country,
+      the geometry file's for a subdivision -- and title-cased only when the
+      geography gives it in capitals; a name typed in ``where`` is matched
+      regardless of case.
 
       Two kinds of rows are left out, and said so. Rows that give no location
       at all -- a case whose province the source does not know -- are left out
@@ -744,6 +748,10 @@ class DataParser:
           raise PyvoaError('Not a region nor subregion ... sorry but what is it ?')
 
       geopd['code'] = geopd['code'].str.upper()
+      # the name shown is the geography's own (ISO 3166 for a country, the
+      # geometry file's for a subdivision); the matching below compares
+      # upper-cased names and codes, whatever the case
+      shownname={str(k).upper():v for k,v in codenamedico.items()}
       codenamedico={k.upper():v.upper() for k,v in codenamedico.items()}
       namecodedico={v:k for k,v in codenamedico.items()}
 
@@ -800,7 +808,12 @@ class DataParser:
       pandas_db['where']=pandas_db['code'].map(codenamedico)
 
       pandas_db = pandas_db[pandas_db['where'] != 'ANTARCTICA']
-      pandas_db['where']=pandas_db['where'].str.title()
+      # str.title() made "Bouches-Du-Rhône", "Bosnia And Herzegovina" and
+      # "Meissen" of the geography's names: they are shown as it gives them,
+      # unless it gives them in capitals, as Greece's prefectures
+      # pandas_db['where']=pandas_db['where'].str.title()
+      pandas_db['where']=pandas_db['code'].map(shownname).map(
+          lambda n: n.title() if isinstance(n, str) and n.isupper() else n)
       # True where the source has the row, NaN where the left merge added it:
       # eq(True) makes that a bool column, where fillna(False) left an object one
       pandas_db['from_db']=pandas_db['from_db'].eq(True)

@@ -908,10 +908,11 @@ rate, from Santé publique France.}
 \label{fig:hist}
 \end{figure}
 
-\attnpar{Fig.~4 à refaire (A10.1, A10.2 ; R2.10, R2.11) : noms complets
-(\texttt{maxlettersdisplayed}) et casse officielle (« Territoire de
-Belfort ») ; la sortie de \texttt{pdf.head(4)} ci-dessous changera avec la
-casse. Source et année des populations à citer (A5.1).}
+\attnpar{Fig.~4 à refaire avec la 1.1.0 (A10.1 ; R2.10, R2.11) : noms
+complets (\texttt{maxlettersdisplayed}) ; la casse officielle des noms est
+faite (A10.2), et la sortie de \texttt{pdf.head(4)} ci-dessous est déjà à
+jour (« Bouches-du-Rhône », « Corse-du-Sud », « Territoire de Belfort »).
+Source et année des populations à citer (A5.1).}
 
 Called with the same keywords, \texttt{pf.get()} returns the data themselves
 rather than a picture: every \emph{département}, as a
@@ -940,9 +941,9 @@ geometry make the frame ready for mapping or for a spatial join:
 
 >>> pdf.head(4)
         date                  where code  \
-0 2021-12-31       Bouches-Du-Rhône   13
-1 2021-12-31           Corse-Du-Sud   2A
-2 2021-12-31  Territoire De Belfort   90
+0 2021-12-31       Bouches-du-Rhône   13
+1 2021-12-31           Corse-du-Sud   2A
+2 2021-12-31  Territoire de Belfort   90
 3 2021-12-31               Vaucluse   84
 
    cur_hosp normalize:pop1M  \

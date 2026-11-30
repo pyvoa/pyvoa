@@ -22,6 +22,12 @@
   cases in `europa` were twice too high from March 2020 to June 2021,
   `minciencia` doubled every commune on its last date, 8 January 2021, and
   `owid` the GDP of the Faroe Islands and East Timor.
+- names: a location is named as its geography writes it -- "Bouches-du-Rhône",
+  "Meißen", "Bosnia and Herzegovina" -- instead of title-cased ("Bouches-Du-Rhône",
+  "Meissen", "Bosnia And Herzegovina"); some 270 names change, those the
+  geography gives in capitals (Greece's) excepted. A name in `where` is
+  still matched whatever its case; code that compares the names `get()`
+  returns with a title-cased string needs updating.
 - sumall + normalize: the rate of a group leaves out, from its count as from
   its population, the locations whose population is unknown; their counts
   went into the sum alone (jhu-usa's territories raised the national rate by

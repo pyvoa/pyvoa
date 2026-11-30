@@ -490,6 +490,26 @@ def test_overlapping_groupings_and_mixed_levels_count_each_place_once():
     assert mixed["cur_hosp sumall"].iloc[0] == region["cur_hosp sumall"].iloc[0]
 
 
+@pytest.mark.parametrize("db, typed, shown", [
+    ("spf", "TERRITOIRE DE BELFORT", "Territoire de Belfort"),
+    ("rki", "Meissen", "Meißen"),
+    ("owid", "bosnia AND herzegovina", "Bosnia and Herzegovina"),
+    ("imed", "αιτωλοακαρνανιας", "Αιτωλοακαρνανιας"),
+])
+def test_places_are_named_as_their_geography_writes_them(db, typed, shown):
+    """A name is shown as the geography gives it, and found whatever its case.
+
+    str.title() made "Territoire De Belfort", "Meissen" (losing the ß) and
+    "Bosnia And Herzegovina"; Greece's prefectures, which the geography gives
+    in capitals, stay title-cased (reviewer 2, point 11).
+    """
+    import pyvoa.front as pf
+
+    pf.setwhom(db)
+    z = pf.get(where=typed, output="pandas")
+    assert set(z["where"].astype(str)) == {shown}
+
+
 def test_spf_vaccination_counts_the_all_ages_class_once():
     """The vaccination file of spf gives each age class and, as class 0, all ages.
 

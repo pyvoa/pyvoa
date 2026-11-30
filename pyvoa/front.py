@@ -997,7 +997,8 @@ class front:
                     new_geo['where'] = new_geo['where'].apply(lambda x: x.upper())
                     new_geo = new_geo.set_index('where')['geometry'].to_dict()
                     input['geometry'] = input['where'].apply(lambda x: x.upper()).map(new_geo)
-                    input['where'] = input['where'].apply(lambda x: x.title())
+                    # the names stay as the geography gives them (A10.2)
+                    # input['where'] = input['where'].apply(lambda x: x.title())
                     kwargs['input'] = input
                 else:
                     #if not self.gpdbuilder.gettypeofgeometry().is_exploded_geometry():
