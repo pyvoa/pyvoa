@@ -904,9 +904,11 @@ class front:
         empty is filled before anything else, location by location: a running
         total is interpolated linearly between the two values around it, so
         that a missing day, or a source published once a week, shows a steady
-        increase rather than a zero followed by a jump, and the total is kept;
-        any other variable keeps its last value. After a location's last
-        published value, that value is kept; before its first, there is none.
+        increase rather than a zero followed by a jump, and the total is kept.
+        A silence of more than a month is not interpolated, so as not to
+        invent a pace over it: the last value is kept, as for any other
+        variable. After a location's last published value, that value is
+        kept; before its first, there is none.
 
         'daily' and 'weekly' are then the difference with the day, or the
         week, before: a series has no 'daily' value on its first day and no

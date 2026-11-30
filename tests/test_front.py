@@ -248,6 +248,22 @@ def test_daily_smooth7_of_a_steady_series_is_steady_from_the_first_day_of_a_rang
     assert smoothed['2021-03-08':].eq(10.0).all()
 
 
+@pytest.mark.parametrize('silent, interpolated', [(31, True), (32, False)])
+def test_a_running_total_is_interpolated_over_a_month_at_most(cache_dir, silent, interpolated):
+    # 10 a day, then a silence of 31 or 32 days, then 10 a day again
+    days = pd.date_range('2021-03-01', periods=silent + 4)
+    total = [10.0, 20.0] + [float('nan')] * silent + [10.0 * (silent + 3), 10.0 * (silent + 4)]
+    frame = pd.DataFrame({'date': days, 'where': 'Ain', 'tot_x': total})
+    daily = pf.get(input=frame, which='tot_x', what='daily').set_index('date')['tot_x daily']
+    gap = daily.iloc[2:silent + 3]
+    if interpolated:
+        assert gap.tolist() == pytest.approx([10.0] * (silent + 1))
+    else:
+        # past a month, no pace is invented: the last value is kept, as before
+        assert gap.iloc[:-1].eq(0.0).all() and gap.iloc[-1] == 10.0 * (silent + 1)
+    assert daily.sum() == total[-1] - total[0]
+
+
 def test_sumall_adds_the_interpolated_totals(gap_frame):
     z = pf.get(input=gap_frame, which='tot_x', option='sumall')
     total = z.set_index('date')['tot_x sumall']

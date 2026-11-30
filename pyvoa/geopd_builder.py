@@ -60,22 +60,28 @@ def is_cumulative(name):
     return str(name).startswith(('tot_', 'total_'))
 
 
+# the longest gap, in days, over which a running total is interpolated
+MAX_INTERPOLATED_GAP = 31
+
+
 def fill_gaps(values, cumulative):
     """Return one location's series with the days its source left empty filled.
 
     A running total is interpolated linearly between two published values: a
     day, or a week, that the source skipped then takes its share of the
     increase reported at the end of the gap, instead of an increase of zero
-    followed by the whole of it at once, and the total is unchanged. After its
-    last published value a series keeps that value; before its first it has
-    none, as filling backwards gave sumeau's ratio54, measured from February
-    2024, as a constant over the 18 months before. Any other variable keeps
-    its last value over a gap.
+    followed by the whole of it at once, and the total is unchanged. A gap of
+    more than ``MAX_INTERPOLATED_GAP`` days is not interpolated: a constant
+    pace over months of silence (816 days in one of owid's vaccination series)
+    would be invented, so the last value is kept, as for any other variable.
+    After its last published value a series keeps that value; before its
+    first it has none, as filling backwards gave sumeau's ratio54, measured
+    from February 2024, as a constant over the 18 months before.
 
     Parameters
     ----------
     values : pandas.Series
-        The values of one location, in date order.
+        The values of one location, in date order, one row a day.
     cumulative : bool
         Whether the series is a running total, see :func:`is_cumulative`.
 
@@ -87,7 +93,11 @@ def fill_gaps(values, cumulative):
     if cumulative and values.dtype.kind in 'fiu' and values.isna().any():
         values = pd.Series(values.to_numpy(dtype=float, na_value=np.nan),
                            index=values.index, name=values.name)
-        values = values.interpolate(limit_area='inside')
+        missing = values.isna()
+        # the length of the gap each empty day belongs to
+        gap = missing.groupby((~missing).cumsum()).transform('sum')
+        interpolated = values.interpolate(limit_area='inside')
+        values = interpolated.where(~missing | (gap <= MAX_INTERPOLATED_GAP))
     return values.ffill()
 
 
