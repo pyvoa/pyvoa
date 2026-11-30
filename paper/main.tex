@@ -48,6 +48,36 @@
     \endgroup}%
 }{}}
 \makeatother
+
+%% ---------------------------------------------------------------------------
+%%  Revision for SoftwareX (SOFTX-D-26-01624), marked for the authors'
+%%  validation. In the draft (make draft): \rev{} text added or rewritten, in
+%%  blue (\revcolor in an equation); \revdel{} text removed, struck through
+%%  in red, \revdelblock{} for a paragraph or a list; \revnote{} why, in
+%%  French, with the number of the action in the analysis of the reports
+%%  (Dropbox: Publications/2026 - DataPaper Pyvoa/Révision SOFTX-D-26-01624);
+%%  \attn{} / \attnpar{} a point still open. make final prints the revised
+%%  text alone. tests/test_paper.py leaves \revdel, \revdelblock, \revnote,
+%%  \attn and \attnpar out of the claims it checks and of the word count.
+%% ---------------------------------------------------------------------------
+\usepackage[normalem]{ulem}
+\providecommand{\paperfinal}{0}
+\newtoggle{draftmode}
+\ifdefstring{\paperfinal}{1}{\togglefalse{draftmode}}{\toggletrue{draftmode}}
+\newrobustcmd{\rev}[1]{\iftoggle{draftmode}{\textcolor{blue!70!black}{#1}}{#1}}
+\newrobustcmd{\revdel}[1]{\iftoggle{draftmode}{\textcolor{red!75!black}{\sout{#1}}}{}}
+\newrobustcmd{\revdelblock}[1]{\iftoggle{draftmode}{\par\noindent
+  {\color{red!75!black}\footnotesize\textbf{[Supprimé :]} #1}\par}{}}
+\newrobustcmd{\revcolor}{\iftoggle{draftmode}{\color{blue!70!black}}{}}
+\newrobustcmd{\revnote}[1]{\iftoggle{draftmode}{\par\smallskip\noindent
+  \fcolorbox{blue!60!black}{blue!4}{\parbox{0.97\linewidth}{\raggedright
+  \footnotesize\textcolor{blue!60!black}{\textbf{$\triangleright$ Révision.} #1}}}%
+  \par\smallskip}{}}
+\newrobustcmd{\attn}[1]{\iftoggle{draftmode}{\textcolor{red}{\textbf{[$\triangleright$
+  À TRAITER]} \textit{#1}}}{}}
+\newrobustcmd{\attnpar}[1]{\iftoggle{draftmode}{\par\smallskip\noindent
+  \fcolorbox{red}{red!5}{\parbox{0.97\linewidth}{\raggedright\footnotesize
+  \textcolor{red}{\textbf{$\triangleright$ À TRAITER.} \textit{#1}}}}\par\smallskip}{}}
 \setlength{\parindent}{0pt}
 \setlength{\emergencystretch}{1.5em}  % a looser line rather than one sticking into the margin
 
@@ -137,8 +167,8 @@ visualisation of open epidemiological data}
 pyvoa (Python Virus Open Analysis) is an open-source Python library providing
 access to 23 epidemiological data resources through a single query with five keywords. They range from global aggregators, such as Our World in Data, to
 national agencies, and cover COVID-19, mpox, measles, and Ebola. Each resource
-is described by a JSON file rather than by code, so the catalogue can be
-extended without modifying the library. Resources are normalised into a common
+is described by a JSON \rev{(JavaScript Object Notation)} file rather than by code, so the catalogue can be
+extended without modifying the library. Resources are \revdel{normalised}\rev{standardised} into a common
 pandas DataFrame, and a geolocation layer reconciles location identifiers and
 provides geometries.  Data are read by default from the project's Zenodo archive, so that series
 remain accessible after providers stop publishing, or directly from live
@@ -172,7 +202,7 @@ epidemiological data  \sep geospatial data \sep open data \sep reproducible rese
   \hline
   \textbf{Nr.} & \textbf{Code metadata description} & \textbf{Metadata} \\
   \hline
-  C1 & Current code version & v1.0.0 (released 2026-11-05) \\
+  C1 & Current code version & v1.0.0 (released 2026-11-05)\attn{v1.1.0, DOI et SWHID après publication (A0.2)} \\
   \hline
   C2 & Permanent GitHub link to code/repository used for this code version &
   \url{https://github.com/pyvoa/pyvoa} \newline
@@ -216,6 +246,16 @@ epidemiological data  \sep geospatial data \sep open data \sep reproducible rese
 
 \section{Motivation and significance}
 \label{sec:motivation}
+
+\revnote{Vocabulaire et sigles (A11.1, R2.12) : sigles définis à leur
+première occurrence (JSON, ISO, OECD, CERN, DOI, API) ; CSV et XLSX
+n'apparaissent pas dans le texte. \emph{Standardised} désigne désormais la
+mise en forme commune des données, \emph{normalisation} la seule division
+par la population ; \emph{data resource} reste le terme du texte, la note de
+la section~2.1.1 le relie à \emph{database} (le code) et \emph{dataset}
+(les fichiers d'un fournisseur). Le texte dépasse pour l'instant les 4000
+mots (résumé et sections 1 à 5) : il sera réduit une fois toutes les
+actions traitées (A0.5).}
 
 The COVID-19 pandemic produced open epidemiological data at an unprecedented
 scale. Global aggregators such as the Johns Hopkins University Center for
@@ -282,7 +322,7 @@ from other sources.
 Several software tools have also been developed to facilitate access to pandemic data. \texttt{covid}~\cite{covid_pypi} and
 \texttt{COVID19Py}~\cite{covid19py} provide lightweight interfaces to a small
 number of original data sources, but offer limited support for analysis and
-visualisation. The COVIDcast Epidata API~\cite{reinhart2021} offers a
+visualisation. The COVIDcast Epidata API \rev{(application programming interface)}~\cite{reinhart2021} offers a
 well-documented collection of more than 170 signals from 12 data sources,
 combining traditional public health indicators with auxiliary signals derived
 from medical claims, surveys, mobility data, and internet search trends. These
@@ -326,13 +366,18 @@ COVIDcast~\cite{reinhart2021}
 
 \caption{Comparison of tools for accessing, analysing, and visualising pandemic
 data. ``Resources'': distinct data resources accessible through the tool's interface;
-``Geo.'': automatic reconciliation of geographic identifiers across
-heterogeneous data sources; ``Viz.'': built-in visualisation capabilities;
-``Preservation'': mechanisms for retaining data or historical versions beyond
-direct retrieval from the original source.}
+``Geo.'': automatic reconciliation of \rev{the} geographic identifiers \rev{of
+different sources onto one geography}\revdel{across
+heterogeneous data sources}; ``Viz.'': built-in visualisation capabilities;
+``Preservation'': \rev{data or historical versions kept}\revdel{mechanisms for retaining data or historical versions} beyond
+direct retrieval from the original source. \rev{``No'' marks a missing
+feature; otherwise the cell says how the feature is implemented.}}
 
 \label{tab:comparison}
 \end{table}
+
+\revnote{Tableau~2 (A12.2, R3.7) : légende précisée, absence d'une fonction
+et façon de la réaliser distinguées.}
 
 pyvoa addresses both challenges within a single architecture, described in
 Section~\ref{sec:description}.
@@ -363,7 +408,7 @@ pyvoa starts from the open data that providers publish on the web and ends with
 a small set of functions called by the user. Between the two, the data follow a
 single path (Fig.~\ref{fig:architecture}). The content served by a provider is
 in most cases deposited on Zenodo, which gives a citable, long-term archive
-hosted at CERN. A preprocessing stage then turns each heterogeneous data
+hosted at CERN\rev{, the European Organization for Nuclear Research}. A preprocessing stage then turns each heterogeneous data
 resource into a common internal representation. A unified Python interface
 finally returns time series, histograms, maps or exported tables. Preprocessing
 forms the back end and the interface the front end; the user only ever calls
@@ -389,22 +434,38 @@ two locations of the data: the Zenodo mirror, if there is one (\texttt{urldata})
 provider's live URL (\texttt{urlparent}). It also gives the separator and
 decimal conventions, the columns to drop and the rows to select. It maps each
 of the provider's column names onto pyvoa's own vocabulary. Lastly, it gives the geographic granularity
-(\texttt{country}, \texttt{region} or \texttt{subregion}) and the ISO~3166-1
+(\texttt{country}, \texttt{region} or \texttt{subregion}) and the
+\rev{International Organization for Standardization (}ISO\rev{)}~3166-1
 alpha-3 code of the territory covered. Of the 23
 data resources, 19 can currently be read from both locations, 3 from the
 archive only, their provider having withdrawn the files, and 1 from its
 provider only, its publisher asking to be consulted before any republication;
-the repository README lists the status and the licence of each. 
+the repository README\rev{, cited at release 1.1.0,} lists the status\rev{, the
+disease, the period covered} and the licence of each\rev{; that licence, not
+pyvoa's MIT licence, governs the reuse of the data. A complete descriptor and
+its keys are given in Supplementary Material~S1}.
+\attn{S1 à produire (A13.1) ; colonnes maladie et période à ajouter au README
+et référence au README de la version 1.1.0 (A9.1).}
+\revnote{Catalogue et licences (A9.1, A13.1 ; R2.2, R3.9, R4.5, R4.10) : le
+catalogue reste celui du README, cité à la version publiée et complété ; la
+licence des données est distinguée de celle du logiciel. Terminologie
+(R2.12) : une \emph{data resource} est ce que le code appelle
+\emph{database}, faite d'un ou plusieurs \emph{datasets} (fichiers).}
+
 
 
 \textbf{Preprocessing (automatic).} When a data resource is loaded,
 \texttt{MetaInfo} and \texttt{DataParser} read its descriptor, fetch the data
-and reshape them into a normalised table. The data are read from the Zenodo
+and reshape them into a \revdel{normalised}\rev{standardised} table. The data are read from the Zenodo
 mirror when one exists, and from the provider otherwise; the reference tables
 of the geographic layer (geometries, populations, composition of the
 groupings) are always read from Zenodo. Data read from the archive are
-therefore reproducible: a given release of pyvoa always returns the same
-numbers. Locations are then mapped onto an internal geographic abstraction
+therefore reproducible: a given release of pyvoa\rev{, reading the same
+archived files, which the release names by their Zenodo record and
+checksum (Supplementary Material~S2),} always returns the same
+numbers\rev{; a chart may still render differently with another version of
+its plotting library. Data read from a provider carry no such guarantee
+(Section~\ref{sec:limitations})}. Locations are then mapped onto an internal geographic abstraction
 layer, so that geographic identifiers do not depend on the data resource. For
 international data this layer follows the United Nations M49
 standard~\cite{geoscheme}; for sub-national data it follows the administrative
@@ -415,13 +476,21 @@ alias table for spellings specific to some providers, so that
 \texttt{"Korea, South"} (JHU) and \texttt{"South Korea"} (OWID) designate the
 same country; accents and case are ignored, so that \texttt{"cote d'ivoire"}
 and \texttt{"Côte d'Ivoire"} resolve alike. \texttt{GeoRegion} resolves
-supranational groupings (M49 regions, European Union, G20, OECD and others),
+supranational groupings (M49 regions, European Union, G20,
+\rev{Organisation for Economic Co-operation and Development (}OECD\rev{)} and others),
 so that a grouping can be passed as a single \texttt{where} argument.
 \texttt{GeoCountry} provides sub-national units with their geometries and
-populations; for France and the United States, variants place the overseas
+populations\attn{source et année des populations, pays et subdivisions,
+et millésime des frontières et des groupements (A5.1, A3.1)}; for France and the United States, variants place the overseas
 territories next to the mainland or omit them. Finally, \texttt{GPDBuilder}
 joins the table to the geometries, yielding a single geopandas
 \texttt{GeoDataFrame}~\cite{geopandas} held internally.
+
+\revnote{Reproductibilité (A6.1, A6.2 ; R1.3, R2.5, R3.3, R4.2) : la
+garantie est précisée (même version, mêmes fichiers archivés, identifiés
+dans un manifeste S2 à produire) et distinguée de l'accès direct. Les
+populations et les millésimes (R2.6, R2.7, R3.8, R4.4) restent à
+documenter.}
 
 
 \subsubsection{Front end}
@@ -431,7 +500,13 @@ imported as \texttt{pf}. On import, the module creates one instance of its
 interface class and exposes its methods as plain functions, so that
 \texttt{pf.setwhom('owid')} selects a data resource without any object being
 created by the user. That instance keeps the state of the session (selected
-resource, archive or live mode, chart backend) from one call to the next.
+resource, archive or live mode, chart backend) from one call to the next\rev{;
+\texttt{setwhom()}, \texttt{setlive()} and \texttt{setvis()} set it
+explicitly, so that a script which calls them first does not depend on
+earlier calls. pyvoa is meant for interactive and sequential use, not for
+concurrent queries}.
+
+\revnote{État de session (A14.1 ; R4.7, R6.9).}
 
 
 \subsection{Software functionalities}
@@ -451,8 +526,9 @@ archived and live copies stored separately.
 
 \textbf{One query grammar.} Four functions take the same five keywords:
 \texttt{get()} returns the data, while \texttt{plot()}, \texttt{hist()} and
-\texttt{map()} draw them. Together, the keywords specify the query:
-\begin{itemize}
+\texttt{map()} draw them. Together, the keywords specify the query\rev{
+(Table~\ref{tab:keywords}).}\revdel{:}%
+\revdelblock{\begin{itemize}
 \item \texttt{where}: a location, a list of locations, or a grouping such as
   \texttt{'G20'} or \texttt{'Western Europe'}
   (Sections~\ref{sec:ex-timeseries} and~\ref{sec:ex-map});
@@ -466,7 +542,74 @@ archived and live copies stored separately.
   (\texttt{'sumall'}), or a normalisation by population, per inhabitant up to
   per million (\texttt{'normalize:pop'} to \texttt{'normalize:pop1M'};
   Section~\ref{sec:ex-hist}).
-\end{itemize}
+\end{itemize}}
+
+\begin{table}[!ht]
+\centering
+\footnotesize
+\rev{\begin{tabular}{>{\ttfamily}l>{\raggedright\arraybackslash}p{7.4cm}>{\raggedright\arraybackslash}p{3.0cm}}
+\toprule
+\normalfont\textbf{Keyword} & \textbf{Value} & \textbf{Listed by} \\
+\midrule
+where & a location, a list of locations, or a grouping such as
+  \texttt{'G20'} or \texttt{'Western Europe'}
+  (Sections~\ref{sec:ex-timeseries} and~\ref{sec:ex-map})
+  & \texttt{listwhere()} \\
+which & one of the indicators of the selected resource
+  & \texttt{listwhich()}, \texttt{getwhichinfo()} \\
+what & the value as published (\texttt{'current'}), or its day-to-day or
+  week-to-week difference (\texttt{'daily'}, \texttt{'weekly'};
+  Eq.~\ref{eq:derived}) & \texttt{listwhat()} \\
+when & a date (\texttt{'dd/mm/yyyy'}) or a period in slice-like notation
+  (\texttt{'dd/mm/yyyy:dd/mm/yyyy'}), either bound being optional & -- \\
+option & a seven-day rolling mean (\texttt{'smooth7'}), the sum over the
+  selected locations (\texttt{'sumall'}), the removal of negative
+  corrections (\texttt{'nonneg'}), or a normalisation by population, per
+  inhabitant up to per million (\texttt{'normalize:pop'} to
+  \texttt{'normalize:pop1M'}; Section~\ref{sec:ex-hist})
+  & \texttt{listoption()} \\
+\bottomrule
+\end{tabular}}
+\caption{\rev{The five keywords of a query, and the function that lists the
+values each accepts for the selected resource.}}
+\label{tab:keywords}
+\end{table}
+
+\revnote{Proposition : la liste des mots-clés mise en tableau, avec les
+fonctions qui listent leurs valeurs, d'où un paragraphe « Discovering the
+vocabulary » plus court ; un tableau se lit mieux, et ne compte pas dans les
+4000 mots. L'option \texttt{nonneg}, absente du texte soumis, y est ajoutée
+(R4.3).}
+
+\textbf{\rev{Derived quantities.}} \rev{Computations start from the
+cumulative series $C_t$ that providers publish, for one location on day $t$.
+A day a provider leaves empty, such as the days between two weekly
+publications, is interpolated linearly when the gap lasts 31 days at most,
+and otherwise takes the last published value; other quantities, such as
+hospital occupancy, keep their last value. Nothing is filled before the
+first published value. Then}
+\begin{equation}
+\revcolor d_t = C_t - C_{t-1}, \qquad w_t = C_t - C_{t-7}, \qquad
+\bar{C}_t = \frac{1}{7}\sum_{k=0}^{6} C_{t-k}, \qquad
+r_t = 10^{6}\,\frac{\sum_i x_{i,t}}{\sum_i P_i},
+\label{eq:derived}
+\end{equation}
+\rev{give \texttt{'daily'}, \texttt{'weekly'}, \texttt{'smooth7'}, and
+\texttt{'normalize:pop1M'} for a value $x$ summed over the selected locations
+$i$ of population $P_i$ (one location without \texttt{'sumall'}). Smoothing
+comes before the difference, so that \texttt{what='daily',
+option='smooth7'} averages the last seven daily values. A value that would
+need days before the first one is left undefined. Negative differences,
+which corrections of past counts produce, are kept;
+\texttt{'nonneg'} redistributes them over the preceding days, keeping the
+cumulative total. \texttt{when} is applied last, so that a value does not
+depend on the period requested.}
+
+\revnote{Grandeurs dérivées (A4.1, A4.2 ; R2.4, R3.4, R4.3, R6.5) :
+définitions, ordre des opérations, jours manquants, bords de série, valeurs
+négatives, conformes au code de la branche \texttt{revision-softx}
+(commits \texttt{ca8ee0c}, \texttt{6f39be0}). Les équations ne comptent pas
+dans les 4000 mots.}
 
 
 \textbf{Outputs.} \texttt{get()} returns a table with one row per date and
@@ -489,14 +632,18 @@ interactive HTML page, in which maps, bar charts and pie charts can carry a
 date slider.
 
 
-\textbf{Discovering the vocabulary.} Each keyword has a function, named after
+\textbf{Discovering the vocabulary.} \revdelblock{Each keyword has a function, named after
 it, that lists the values it accepts: \texttt{listwhom()},
 \texttt{listwhich()}, \texttt{listwhere()}, \texttt{listwhat()},
 \texttt{listoption()}, and \texttt{listvis()}, \texttt{listplot()},
 \texttt{listhist()} or \texttt{listmap()} for the charts. Each returns a plain
 Python list; \texttt{listwhich()} and \texttt{listwhere()} answer for the
 selected resource. \texttt{getwhichinfo()} prints the definition of an indicator and the file it is read from, and \texttt{whattodo()} gathers every keyword and its
-values in a single table. A user can thus explore a resource without
+values in a single table.}\rev{Besides the functions of
+Table~\ref{tab:keywords}, \texttt{listwhom()} lists the resources and
+\texttt{listvis()}, \texttt{listplot()}, \texttt{listhist()} and
+\texttt{listmap()} the charts, each as a plain Python list;
+\texttt{whattodo()} gathers them in one table.} A user can thus explore a resource without
 consulting the documentation, which matters for teaching
 (Section~\ref{sec:impact}).
 
@@ -527,7 +674,20 @@ and with every dependency at the minimum version declared in
 Table~\ref{codeMetadata}. It also checks the code style, the documentation
 build, and the consistency of this manuscript with the code. A weekly job
 runs the network tests, which compare every data resource, as parsed by
-pyvoa, with an independent reading of its source files.
+pyvoa, with an independent reading of its source files\rev{: summed over
+locations, every indicator must equal the source date by date, to a relative
+tolerance of $10^{-6}$, once the rows deliberately left out (such as a
+national total listed among regions) are set aside. For release 1.1.0, the
+suite counts \attn{N} tests, passed on \attn{K} configurations with a line
+coverage of \attn{X}\%, and the 23 resources agree with their sources over
+\attn{V} compared values (Supplementary Material~S3)}.
+
+\attnpar{Chiffres à produire sur la version 1.1.0 et rapport à archiver en
+S3 (A1.1, A2.1) ; bilan de la correspondance géographique (A3.1) et mesures
+de performance (A12.1) à placer ici ou en S3.}
+\revnote{Résultats des tests (A1.1, A2.1 ; R1.1, R1.5, R2.1, R2.3, R3.1,
+R3.5, R4.6, R6.8, E.1) : méthode de comparaison aux sources décrite,
+résultats chiffrés de la version publiée.}
 
 \textbf{Release and citation.} Releases are published on PyPI and archived on
 Zenodo, each with its own DOI, all of them grouped under a concept DOI. The
@@ -546,7 +706,31 @@ large language model assistants (GitHub Copilot, Claude). In preparing
 release 1.0.0, the authors used Claude Code (Anthropic) to locate and fix
 defects, write regression tests, check every data resource against its
 source files, maintain the metadata and package the software. Every change
-was reviewed by the authors before being committed.
+was reviewed by the authors before being committed\rev{, and had to pass the
+tests above, including the comparison of every resource with its source
+files}.
+\revnote{Validation des changements assistés par IA (A16.1, R1.6).}
+
+\subsection{\texorpdfstring{\rev{Scope and limitations}}{Scope and limitations}}
+\label{sec:limitations}
+
+\rev{pyvoa standardises the form of the data, not their meaning.
+Indicators that share a name across resources may rest on different case
+definitions, testing policies, reporting delays or denominators; pyvoa
+shows each definition, with \texttt{getwhichinfo()}, but does not reconcile
+them, which is left to the user. Reproducibility holds for archived
+resources read by the same release: data read from a provider, in live mode
+or for \texttt{ebolardc}, can be revised by it. The filling of gaps
+(Section~\ref{sec:functionalities}) is a convention, not an estimate of the
+missing values. A descriptor covers tabular files served at a stable
+address; a source behind an authentication, a paginated API or nested JSON
+needs Python code. Finally, pyvoa is a data infrastructure, not a modelling
+tool: inference and forecasting are left to the libraries that read its
+pandas output.}
+
+\revnote{Nouvelle sous-section (A7.1 ; E.2, R3.2, R4.1, R4.5, R6.3, R6.4,
+R4.9) : l'éditeur demande d'énoncer clairement les limites ; une structure
+commune n'est pas une équivalence épidémiologique.}
 
 %% ============================================================================
 %%  3. ILLUSTRATIVE EXAMPLES
@@ -556,8 +740,11 @@ was reviewed by the authors before being committed.
 \label{sec:examples}
 
 The four examples below are taken from the notebooks and scripts of the
-repository (\texttt{examples/}); run in sequence after
-\texttt{pip install pyvoa}, each produces the output shown.
+repository (\texttt{examples/}\rev{, at release 1.1.0}); run in sequence after
+\texttt{pip install pyvoa\rev{==1.1.0}}, each produces the output shown\rev{.
+They share the import and the \texttt{setvis()} call of the first, and are
+otherwise independent}.
+\revnote{Version figée et dépendances entre exemples (A11.1 ; R2.13, R4.10).}
 
 \subsection{Comparing countries through time series}
 \label{sec:ex-timeseries}
@@ -574,7 +761,7 @@ pf.plot(which='total_deaths', where='Western Europe',
 states of the corresponding United Nations geoscheme subregion (standard
 M49)~\cite{geoscheme}; \texttt{what='daily'} takes the day-to-day difference of
 the cumulative series the source publishes; and \texttt{option='smooth7'}
-applies a seven-day rolling mean, which suppresses the weekday reporting
+applies a seven-day rolling mean\rev{ (Eq.~\ref{eq:derived})}, which suppresses the weekday reporting
 artefacts common in national series (Fig.~\ref{fig:timeseries}).
 
 \begin{figure}[!ht]
@@ -636,6 +823,11 @@ twelve highest (Fig.~\ref{fig:hist}).
 rate, from Santé publique France.}
 \label{fig:hist}
 \end{figure}
+
+\attnpar{Fig.~4 à refaire (A10.1, A10.2 ; R2.10, R2.11) : noms complets
+(\texttt{maxlettersdisplayed}) et casse officielle (« Territoire de
+Belfort ») ; la sortie de \texttt{pdf.head(4)} ci-dessous changera avec la
+casse. Source et année des populations à citer (A5.1).}
 
 Called with the same keywords, \texttt{pf.get()} returns the data themselves
 rather than a picture: every \emph{département}, as a
@@ -714,6 +906,10 @@ from the situation reports of the Institut National de Santé Publique, on
 \label{fig:beyond}
 \end{figure}
 
+\attnpar{Fig.~5 (A10.1, R3.10) : R3 suggère des barres horizontales au lieu
+du camembert ; si oui, le listing (\texttt{typeofhist}) et le paragraphe
+ci-dessus changent.}
+
 %% ============================================================================
 %%  4. IMPACT
 %% ============================================================================
@@ -723,13 +919,18 @@ from the situation reports of the Institut National de Santé Publique, on
 
 \textbf{Cross-source comparison.} Because the twenty-three data resources
 share one schema, series from unrelated providers can be put side by side
-without any source-specific parsing. Fig.~\ref{fig:wastewater} compares the
+without any source-specific parsing\rev{; whether they measure comparable
+quantities is for the user to judge (Section~\ref{sec:limitations})}. Fig.~\ref{fig:wastewater} compares the
 SARS-CoV-2 signal in French wastewater (\texttt{sumeau}) with the confirmed
 cases and hospital admissions reported by Santé publique France
 (\texttt{spfnational}), using five pyvoa calls and a few lines of pandas. The
 cases move with the wastewater signal, and the admissions follow it by about
-a week, consistent with the lead over emergency visits reported by the
-SUM'Eau network~\cite{jourdain2025}. In 2023 the cases fall away as testing
+a week\rev{ (Pearson correlation of the 47 weekly means: $r = 0.85$ for the
+cases at no lag; $r = 0.91$ for the admissions one week later, against 0.85
+at no lag)}, consistent with the lead over emergency visits reported by the
+SUM'Eau network~\cite{jourdain2025}\rev{. Between autocorrelated series over
+a single season, this association is exploratory and supports no causal or
+predictive claim}. In 2023 the cases fall away as testing
 declines: the comparison brings out this reporting artefact instead of
 leaving it hidden.
 
@@ -738,11 +939,19 @@ leaving it hidden.
 \includegraphics[width=0.95\linewidth]{figures/fig6_wastewater_spf.pdf}
 \caption{Left: SARS-CoV-2 in wastewater (SUM'Eau), and confirmed cases and
 hospital admissions in France, as weekly means scaled to their maximum, from
-August 2022 to June 2023. Right: correlation of cases and of admissions with
-the wastewater signal as a function of the lag; a positive lag means that the
+August 2022 to June 2023\rev{ (weeks ending on Sunday, 14~August 2022 to
+2~July 2023, none missing)}. Right: \rev{Pearson} correlation of cases and of admissions with
+the wastewater signal as a function of the lag\rev{, over the 43 to 47
+weeks each lag leaves paired}; a positive lag means that the
 series follows the wastewater signal.}
 \label{fig:wastewater}
 \end{figure}
+
+\revnote{Fig.~6 (A8.1 ; R2.8, R3.6, R4.8, R6.11) : statistique, nombre de
+semaines, alignement et caractère exploratoire, calculés le 30 novembre avec
+le script de la figure. Le script complet est dans
+\texttt{examples/pyfiles/paper\_examples.py} (exemple~6), cité par sa
+version dans la réponse.}
 
 \textbf{Data archive and reproducibility.} pyvoa makes retrospective work
 possible on series whose providers have stopped publishing. The JHU series of
@@ -751,7 +960,7 @@ Section~\ref{sec:motivation} are no longer available from their provider at
 all; both are still retrieved in one line, with \texttt{pf.setwhom('jhu')}
 and \texttt{pf.setwhom('minciencia')}. The archive also makes analyses reproducible: a pyvoa script records every
 choice made in a few short calls, and, for archived resources, returns the
-same numbers when it is run again years later
+same numbers when it is run again years later\rev{ with the same release}
 (Section~\ref{sec:architecture}).
 
 \textbf{Teaching and outreach.} pyvoa has been used since 2020 in a physics
@@ -804,9 +1013,11 @@ commercial version and is not exploited commercially.
 
 pyvoa brings twenty-three epidemiological data resources, from global
 aggregators to national agencies, under one Python interface. Each resource
-is described by a JSON file, normalised into a common table and placed on a
-shared geography, so that series from different providers can be compared
-directly. Resources with a Zenodo mirror remain available after their
+is described by a JSON file, \revdel{normalised}\rev{standardised} into a common table and placed on a
+shared geography, so that series from different providers can be \revdel{compared
+directly}\rev{put side by side without source-specific code}.
+\revnote{« Compared directly » retiré : comparabilité technique, non
+épidémiologique (A7.1 ; R3.2, R4.1).} Resources with a Zenodo mirror remain available after their
 provider stops publishing, and analyses based on them can be run again
 unchanged. 
 
@@ -834,6 +1045,12 @@ in this paper.
 
 \section*{Acknowledgements}
 \label{sec:acknowledgements}
+
+\attnpar{Financement (A11.2) : à la soumission, l'IdEx et l'Institut
+Covid-19 Ad Memoriam ont été déclarés comme un seul financement, alors que
+la phrase ci-dessous en cite deux. Mais \texttt{AUTHORS} impose de citer les
+deux sources, mot pour mot. Phrase laissée telle quelle : à trancher par les
+auteurs.}
 
 The project originated at the Data Against COVID-19 hackathon (April 2020).
 The authors thank the CNRS MODCOV19 platform, and CNRS/\allowbreak IN2P3, Université Paris
@@ -890,7 +1107,7 @@ is described in Section~\ref{sec:history}.
   reference to the publication in the reference list &
   \url{https://pyvoa.org} \newline
   \url{https://pyvoa.github.io/pyvoa/} \newline
-  example notebooks: \url{https://github.com/pyvoa/pyvoa/tree/main/examples} \\
+  example notebooks: \url{https://github.com/pyvoa/pyvoa/tree/main/examples}\attn{lien vers le tag v1.1.0 (R2.13)} \\
   \hline
   S7 & Support email for questions & contact@pyvoa.org \\
   \hline

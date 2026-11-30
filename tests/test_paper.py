@@ -47,11 +47,14 @@ def body(tex: str) -> str:
     r"""Return the manuscript with the draft annotations removed.
 
     Annotations are French editorial notes wrapped in ``\\attn`` / ``\\attnpar``
-    and are not part of the submitted text; they must not be searched for
-    claims, nor counted in the word budget.
+    and, while the paper is revised, ``\\revnote``; text a revision removes is
+    wrapped in ``\\revdel`` / ``\\revdelblock``. None of it is part of the
+    submitted text: it must not be searched for claims, nor counted in the
+    word budget. ``\\rev``, added text, stays.
     """
     out = tex
-    for macro in (r"\\attnpar", r"\\attn"):
+    for macro in (r"\\attnpar", r"\\attn", r"\\revnote", r"\\revdelblock",
+                  r"\\revdel"):
         out = _strip_macro(out, macro)
     return out
 
