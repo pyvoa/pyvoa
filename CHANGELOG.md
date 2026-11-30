@@ -13,6 +13,9 @@
   values taken from the days after; `when` is cut after the computations, so
   that `what='daily', option='smooth7'` no longer gives zero over the first
   week of a range.
+- data: `spf`'s vaccination counts (`tot_vacc1`, `tot_vacc_complet`,
+  `tot_vacc_rappel`, `tot_vacc2_rappel`) were twice too high, the all-ages
+  class of the file being summed with the age classes.
 - examples: the frame printed after Fig. 4, in `paper_examples.py` and
   `PaperExamples.ipynb`, is read with the keywords of the histogram, without
   `what='daily'`: its column is `cur_hosp normalize:pop1M`, as in the paper.

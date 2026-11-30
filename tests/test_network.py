@@ -347,6 +347,19 @@ def test_get_daily_on_a_single_date_matches_the_same_day_of_a_range():
             == _by_where(last.dropna(subset=["cur_hosp daily"]), "cur_hosp daily"))
 
 
+def test_spf_vaccination_counts_the_all_ages_class_once():
+    """spf's vaccination file gives each age class and, as class 0, all ages.
+
+    Summed together, every vaccination count came out twice: 3 557 218 people
+    with a first dose in Paris on 1 June 2022 (audit of November 2026).
+    """
+    import pyvoa.front as pf
+
+    pf.setwhom("spf")
+    z = pf.get(which="tot_vacc1", where="Paris", when="01/06/2022", output="pandas")
+    assert z["tot_vacc1"].tolist() == [1778609.0]
+
+
 def test_get_normalize_hands_out_the_normalised_values():
     """'normalize:pop1M' divides by the population, it does not just rename.
 

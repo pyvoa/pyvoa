@@ -131,6 +131,10 @@
 		{	"urldata":"https://zenodo.org/records/18790282/files/spf_vacsi-a-dep-2023-07-13-15h50.csv?content",
 			"urlparent":"https://www.data.gouv.fr/fr/datasets/r/83cbbdb9-23cb-455e-8231-69fc25d58111",
 			"urlmaster":"https://www.data.gouv.fr/fr/datasets/donnees-relatives-aux-personnes-vaccinees-contre-la-covid-19-1",
+			"selections" :
+				{
+				"clage_vacsi": 0
+				},
 			"columns" : [
 			{
 			"name":"where",
