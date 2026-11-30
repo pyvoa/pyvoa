@@ -18,6 +18,7 @@
 	    "iso_code": ["OWID_"]
 	    },  
 	 "separator":",",
+	 "keeplast":[],
   	 "columns": [
     			{
 		   "name":"where",

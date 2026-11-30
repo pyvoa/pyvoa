@@ -348,7 +348,7 @@ def test_get_daily_on_a_single_date_matches_the_same_day_of_a_range():
 
 
 def test_spf_vaccination_counts_the_all_ages_class_once():
-    """spf's vaccination file gives each age class and, as class 0, all ages.
+    """The vaccination file of spf gives each age class and, as class 0, all ages.
 
     Summed together, every vaccination count came out twice: 3 557 218 people
     with a first dose in Paris on 1 June 2022 (audit of November 2026).

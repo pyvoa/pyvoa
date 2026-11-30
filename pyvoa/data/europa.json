@@ -17,6 +17,7 @@
 		{
 			 "iso3":["WWW","XKX"]
 		},
+	 "keeplast":["Region"],
   	 "columns": [
 		 {
 		    "name":"where",

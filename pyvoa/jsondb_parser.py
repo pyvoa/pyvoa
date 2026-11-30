@@ -473,6 +473,16 @@ class DataParser:
           if 'selections' in list(datasets.keys()):
               selections = datasets['selections']
               usecols += list(selections.keys())
+          keeplast = None
+          if 'keeplast' in list(datasets.keys()):
+              # a source that gives one record several times -- europa's
+              # regions, twice over for Austria in 2020-2021; minciencia's
+              # communes, all of them twice on 8 January 2021; owid's Faroe
+              # Islands and East Timor, in two rows that complete each other
+              # -- would have it summed below: per place, date and value of
+              # these columns, each column keeps the last value given
+              keeplast = list(datasets['keeplast'])
+              usecols += [c for c in keeplast if c not in usecols]
           dropcolumns = None
           if 'dropcolumns' in list(datasets.keys()):
               dropcolumns = datasets['dropcolumns']
@@ -553,6 +563,22 @@ class DataParser:
                       pandas_temp = pandas_temp.drop(columns=key)
                   else:
                       raise PyvoaError("This is weird " + key + " selection went wrong ! ")
+          if keeplast is not None:
+              # on the rows as the source gives them, before any rule renames
+              # or folds a place into another; a row without a place or a
+              # date is no record of one
+              keys = [a for a, n in rename_columns.items()
+                      if n in ('where', 'date') and a in pandas_temp.columns]
+              record = keys + keeplast
+              again = pandas_temp.duplicated(subset=record, keep=False) \
+                  & pandas_temp[keys].notna().all(axis=1)
+              if again.any():
+                  # a row that leaves a column empty gives it no value
+                  last = pandas_temp.loc[again].groupby(record, sort=False, dropna=False) \
+                      .last().reset_index()
+                  pandas_temp = pd.concat([pandas_temp.loc[~again], last], ignore_index=True)
+              pandas_temp = pandas_temp.drop(
+                  columns=[c for c in keeplast if c not in rename_columns])
           if replace_field:
              for k,v in replace_field.items():
                  if v =='np.nan':

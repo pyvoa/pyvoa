@@ -16,6 +16,12 @@
 - data: `spf`'s vaccination counts (`tot_vacc1`, `tot_vacc_complet`,
   `tot_vacc_rappel`, `tot_vacc2_rappel`) were twice too high, the all-ages
   class of the file being summed with the age classes.
+- data: a record a source gives twice is no longer summed. A new key of the
+  database descriptions, `keeplast`, keeps for each place, date and value of
+  the columns it names the last value given, column by column: Austria's
+  cases in `europa` were twice too high from March 2020 to June 2021,
+  `minciencia` doubled every commune on its last date, 8 January 2021, and
+  `owid` the GDP of the Faroe Islands and East Timor.
 - examples: the frame printed after Fig. 4, in `paper_examples.py` and
   `PaperExamples.ipynb`, is read with the keywords of the histogram, without
   `what='daily'`: its column is `cur_hosp normalize:pop1M`, as in the paper.

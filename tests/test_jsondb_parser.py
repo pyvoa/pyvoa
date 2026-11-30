@@ -609,6 +609,42 @@ def test_dataparser_fills_the_missing_dates(monkeypatch, tmp_path):
     assert frame["tot_cases"].isna().sum() == 2
 
 
+def test_dataparser_keeps_the_last_value_of_a_record_given_twice(monkeypatch, tmp_path):
+    """'keeplast' gathers the rows of one record, each column its last value.
+
+    Without the key the parser sums them: europa's Austria, given twice
+    region by region in 2020-2021, came out doubled. Two regions of one place
+    are still summed, and a row that leaves a value empty gives none.
+    """
+    twice = tmp_path / "twice.csv"
+    twice.write_text(
+        "date,location,region,cases,deaths\n"
+        "2020-05-01,FRA,North,100,10\n"
+        "2020-05-01,FRA,South,50,5\n"
+        "2020-05-01,FRA,North,120,\n"
+    )
+    with open(DATA / "good_db.json", encoding="utf-8") as handle:
+        metadata = json.load(handle)
+    metadata["datasets"][0]["keeplast"] = ["region"]
+
+    monkeypatch.setattr(
+        MetaInfo, "getcurrentmetadata", lambda self, namedb: metadata
+    )
+    monkeypatch.setattr(
+        jsondb_parser, "get_local_from_url",
+        lambda url, *args, **kwargs: str(twice),
+    )
+    monkeypatch.setattr(jsondb_parser.coge, "GeoManager", _FakeGeoManager)
+    monkeypatch.setattr(jsondb_parser.coge, "GeoInfo", _FakeGeoInfo)
+
+    frame = jsondb_parser.DataParser("good_db").get_maingeopandas()
+    assert len(frame) == 1
+    # North's cases corrected to 120, its deaths kept from the first row
+    assert frame["tot_cases"].iloc[0] == 120 + 50
+    assert frame["tot_deaths"].iloc[0] == 10 + 5
+    assert "region" not in frame.columns
+
+
 def test_dataparser_reads_the_dates_with_the_declared_format(monkeypatch, tmp_path):
     """A day-first source is read day-first once 'dateformat' says so.
 

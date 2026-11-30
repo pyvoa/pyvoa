@@ -11,6 +11,7 @@
 	 "archiveonly":"the file was withdrawn upstream",
 	 "urldata": "https://zenodo.org/records/18773580/files/Covid-19_std.csv?content",
 	 "separator":",",
+	 "keeplast":[],
   	 "columns": [
     	{"name":"where","alias":"Codigo comuna"},
 	{"alias":"Fecha","name":"date"},

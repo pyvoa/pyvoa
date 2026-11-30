@@ -56,6 +56,18 @@ LEFT_OUT = {
 }
 
 
+# the columns of a source whose rows, several for one place and one date, the
+# parser sums into that place: anything else given twice is one record given
+# twice, which the descriptor's 'keeplast' must settle (audit of November 2026)
+SUMMED = {
+    "dgs": ["concelho"],                    # municipalities, summed by district
+    "europa": ["Region"],                   # regions, summed by country
+    "jhu": ["Province/State"],              # provinces and territories
+    "jhu-usa": ["Admin2"],                  # counties, summed by state
+    "sciensano": ["AGEGROUP", "SEX"],       # age and sex classes, no total row
+}
+
+
 def _metadata(db):
     """Return the JSON description of a shipped database."""
     with open(DATADIR / f"{db}.json", encoding="utf-8") as handle:
@@ -88,6 +100,57 @@ def _parse_dates(dates, dataset):
                           format=dataset.get("dateformat", "mixed"))
 
 
+def read_source(dataset):
+    """Read the rows of one dataset as its source gives them, all strings.
+
+    Applies only what picks the rows out of the file: 'drop', 'selections'
+    and 'keeplast', which gathers the rows the source gives for one place, one
+    date and one value of its columns into one, each column keeping the last
+    value given. Every column of the file is kept.
+
+    Parameters
+    ----------
+    dataset : dict
+        one entry of the 'datasets' list of the JSON description.
+
+    Returns
+    -------
+    tuple
+        the frame, and the dict from the file's column names to pyvoa's.
+    """
+    from pyvoa.tools import get_live_mode, get_local_from_url
+
+    url = dataset["urldata"]
+    live = get_live_mode() or "zenodo.org" not in url
+    if get_live_mode() and dataset.get("urlparent") and not dataset.get("archiveonly"):
+        url = dataset["urlparent"]
+    names = dataset.get("names")
+    raw = pd.read_csv(get_local_from_url(url, 10000, live=live),
+                      sep=dataset.get("separator", ";"), dtype=str,
+                      keep_default_na=False, na_values=dataset.get("na_values", ""),
+                      header=0 if names is None else None, names=names,
+                      low_memory=False, comment="#")
+    alias = {c.get("alias", c["name"]): c["name"] for c in dataset["columns"]}
+
+    for key, val in dataset.get("drop", {}).items():
+        if key in raw.columns:
+            for i in (val if isinstance(val, list) else [val]):
+                raw = raw.dropna(subset=[key])
+                raw = raw[~raw[key].str.startswith(i)]
+    for key, val in dataset.get("selections", {}).items():
+        # the json may give the value as a number, the raw read is all strings
+        raw = raw.loc[raw[key] == str(val)]
+    if "keeplast" in dataset:
+        keys = [a for a, n in alias.items() if n in ("where", "date") and a in raw.columns]
+        record = keys + list(dataset["keeplast"])
+        again = raw.duplicated(subset=record, keep=False) & raw[keys].notna().all(axis=1)
+        if again.any():
+            last = (raw.loc[again].groupby(record, sort=False, dropna=False)
+                    .last().reset_index())
+            raw = pd.concat([raw.loc[~again], last], ignore_index=True)
+    return raw, alias
+
+
 def read_raw(dataset, metadata):
     """Read one dataset as a long frame date / where / variables, without the parser.
 
@@ -104,29 +167,8 @@ def read_raw(dataset, metadata):
         the frame, all strings, and a dict telling for each variable whether
         the JSON asks for it to be cumulated.
     """
-    from pyvoa.tools import get_live_mode, get_local_from_url
-
-    url = dataset["urldata"]
-    live = get_live_mode() or "zenodo.org" not in url
-    if get_live_mode() and dataset.get("urlparent") and not dataset.get("archiveonly"):
-        url = dataset["urlparent"]
-    names = dataset.get("names")
-    raw = pd.read_csv(get_local_from_url(url, 10000, live=live),
-                      sep=dataset.get("separator", ";"), dtype=str,
-                      keep_default_na=False, na_values=dataset.get("na_values", ""),
-                      header=0 if names is None else None, names=names,
-                      low_memory=False, comment="#")
+    raw, alias = read_source(dataset)
     cols = dataset["columns"]
-    alias = {c.get("alias", c["name"]): c["name"] for c in cols}
-
-    for key, val in dataset.get("drop", {}).items():
-        if key in raw.columns:
-            for i in (val if isinstance(val, list) else [val]):
-                raw = raw.dropna(subset=[key])
-                raw = raw[~raw[key].str.startswith(i)]
-    for key, val in dataset.get("selections", {}).items():
-        # the json may give the value as a number, the raw read is all strings
-        raw = raw.loc[raw[key] == str(val)]
     replace = {k: (np.nan if v == "np.nan" else v)
                for k, v in metadata.get("replace", {}).items()}
     if replace:
@@ -257,6 +299,45 @@ def _datasets(db):
     for dataset in metadata["datasets"]:
         raw, variables = read_raw(dataset, metadata)
         yield dataset, raw, variables
+
+
+@pytest.mark.parametrize("db", DATABASES)
+def test_no_record_is_given_twice(db):
+    """No source gives one record twice, unless its descriptor says which to keep.
+
+    Rows of one place on one date are either sub-units the parser sums into
+    the place, told apart by the columns of ``SUMMED``, or one record given
+    twice, which a sum would count twice: spf's vaccination counts its age
+    classes with their total, europa gives Austria's regions twice in
+    2020-2021, minciencia every commune twice on 8 January 2021, owid the
+    Faroe Islands and East Timor in two rows, both with their GDP. Two rows
+    count as one record given twice when they share the place, the date and
+    the ``SUMMED`` columns, and both give a value of the same variable; a row
+    that leaves the variable empty is no second record. A wide file, one row
+    per place, must not give a place twice.
+    """
+    for n, dataset in enumerate(_metadata(db)["datasets"]):
+        raw, alias = read_source(dataset)
+        where = [a for a, name in alias.items() if name == "where" and a in raw.columns]
+        date = [a for a, name in alias.items() if name == "date" and a in raw.columns]
+        # a row without a place or a date is no record of one, for the
+        # parser either (minciencia's unknown commune of each region)
+        raw = raw.dropna(subset=where + date)
+        key = [c for c in SUMMED.get(db, []) + list(dataset.get("keeplast", []))
+               if c in raw.columns]
+        if "namedata" in dataset:
+            key = (date if "var_name" in dataset else where) + key
+            twice = raw[raw.duplicated(subset=key, keep=False)]
+        else:
+            key = where + date + key
+            values = [a for a, name in alias.items()
+                      if name not in ("where", "date") and a in raw.columns]
+            counts = raw.groupby(key, dropna=False)[values].count()
+            twice = counts[(counts > 1).any(axis=1)]
+        assert twice.empty, (
+            f"{db}, dataset {n}: {len(twice)} records given twice on {key}, "
+            f"first {twice.head(3).reset_index().to_dict('records')}: sub-units "
+            "to add to SUMMED, or a 'keeplast' for the descriptor")
 
 
 @pytest.mark.parametrize("db", DATABASES)
