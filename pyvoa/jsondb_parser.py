@@ -29,6 +29,7 @@ import pyvoa
 import pyvoa.geo as coge
 from pyvoa.tools import (
   PyvoaError,
+  PyvoaInfo,
   PyvoaWarning,
   fill_missing_dates,
   get_live_mode,
@@ -398,12 +399,25 @@ class DataParser:
       bool column, tells the locations the source reports from those it does
       not. A location the
       geometry file lacks carries an empty geometry rather than none.
+
+      Two kinds of rows are left out, and said so. Rows that give no location
+      at all -- a case whose province the source does not know -- are left out
+      with a warning (verbosity 1, the default) giving their number and the
+      share of each variable's values they hold: sciensano's, minciencia's
+      and ebolardc's, up to a few per cent, so that a sum over the locations
+      falls short of the national figure by as much. An identifier that
+      matches no location of the geography -- a national total listed among
+      the regions, a cruise ship -- is left out and listed at verbosity 2
+      (``PyvoaInfo``); ``tests/test_sources.py`` checks every week that no
+      location is lost beyond those its ``LEFT_OUT`` declares.
       """
       if 'header' in list(self.metadata.keys()):
           self.dbdescription = self.metadata['header']
       else:
           self.dbdescription = 'No description for DB = ' + self.db
       pandas_db = pd.DataFrame()
+      # rows the sources give without any location, left out below
+      nowhere_rows, nowhere_share = 0, {}
       locationmode = self.metadata['geoinfo']['locationmode']
       granularity = self.metadata['geoinfo']['granularity']
       place = self.metadata['geoinfo']['iso3']
@@ -629,6 +643,16 @@ class DataParser:
           self.available_keywords = notwhereanddate
           pandas_temp[notwhereanddate] = pandas_temp[notwhereanddate].apply(lambda col: pd.to_numeric(col.astype(str).str.replace(",", ".", regex=False), errors="coerce"))
           pandas_temp = pandas_temp[whereanddate+notwhereanddate]
+          # a row without a location belongs to none, and the geography join
+          # below drops it with whatever it holds: counted here, to be said
+          nowhere = pandas_temp['where'].isna() \
+              & pandas_temp[notwhereanddate].notna().any(axis=1)
+          if nowhere.any():
+              nowhere_rows += int(nowhere.sum())
+              for c in notwhereanddate:
+                  total = pandas_temp[c].abs().sum()
+                  if total:
+                      nowhere_share[c] = pandas_temp.loc[nowhere, c].abs().sum() / total
           weight, merged = None, None
           if part is not None:
               running = [c for c in notwhereanddate
@@ -644,6 +668,16 @@ class DataParser:
               pandas_db = pandas_db.merge(pandas_temp, how = 'outer', on=['where','date'])
           self.url += [url]
 
+      if nowhere_rows:
+          # the shares worth saying, the largest first, at least one
+          shares = sorted(nowhere_share.items(), key=lambda x: -x[1])
+          shares = [x for x in shares if x[1] >= 0.001][:3] or shares[:1]
+          rows = f'{nowhere_rows} rows of {self.db} give' if nowhere_rows > 1 \
+              else f'1 row of {self.db} gives'
+          PyvoaWarning(f'{rows} no location and {"are" if nowhere_rows > 1 else "is"} left out, '
+                       'with ' + ', '.join(f'{v:.1%} of the values of {k}' for k, v in shares)
+                       + ': a sum over the locations falls short of the national figure '
+                       'by as much.')
       if gone:
           PyvoaWarning('The live source of '+self.db+' is gone for '+str(len(gone))+' of its '
                        +str(len(self.metadata['datasets']))+' datasets: '+'; '.join(sorted(set(gone)))
@@ -716,17 +750,31 @@ class DataParser:
       if locationmode == "code":
           pandas_db = pandas_db.rename(columns={"where": "code"})
           pandas_db['code'] = pandas_db['code'].str.upper()
+          unmatched = set(pandas_db['code'].dropna()) - set(geopd['code'])
           pandas_db['where'] = pandas_db['code'].map(codenamedico)
           pandas_db['from_db'] = True
       elif locationmode == "name":
           if granularity == 'country':
               namedb_namegeo = g.to_standard(locationdb,output='dict',db = self.db)
+              unmatched = {k for k, v in namedb_namegeo.items()
+                           if not v or str(v).upper().strip() not in namecodedico}
               pandas_db['where'] = pandas_db['where'].map(namedb_namegeo)
           pandas_db['where'] = pandas_db['where'].str.upper().str.strip()
+          if granularity != 'country':
+              unmatched = set(pandas_db['where'].dropna()) - set(namecodedico)
           pandas_db['code'] = pandas_db['where'].map(namecodedico)
           pandas_db['from_db'] = True
       else:
           raise PyvoaError("what locationmode in your json file is supposed to be ?")
+      # left out by the join below: the tests' LEFT_OUT ones (national totals,
+      # cruise ships...) and, should a source change, any new one
+      unmatched = sorted(str(u) for u in unmatched if str(u).strip())
+      if unmatched:
+          several = len(unmatched) > 1
+          PyvoaInfo(f'{len(unmatched)} location{"s" if several else ""} of {self.db} '
+                    f'match{"" if several else "es"} none of its geography and '
+                    f'{"are" if several else "is"} left out: ' + ', '.join(unmatched[:20])
+                    + (' ...' if len(unmatched) > 20 else ''))
 
       numeric_cols = pandas_db.select_dtypes(include='number').columns.tolist()
       non_numeric_cols = [i for i in pandas_db.columns if i not in numeric_cols]

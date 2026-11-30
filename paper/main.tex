@@ -495,7 +495,23 @@ territories next to the mainland or omit them. Finally, \texttt{GPDBuilder}
 joins the table to the geometries, yielding a single geopandas
 \texttt{GeoDataFrame}~\cite{geopandas} held internally. \rev{Table~\ref{tab:geoexamples}
 shows how names that differ, collide or follow a change of boundaries are
-settled.}
+settled. Across the 23 data resources, the descriptors yield 2\,507 location
+identifiers: 2\,494 match a unit of the geography, the others are left out
+on purpose (national totals listed among regions, cruise ships, Berlin's
+districts given beside Berlin as a whole), and none is left unmatched
+(Supplementary Material~S3). An identifier that matched no unit would be
+left out too: pyvoa lists it when run verbosely, and the weekly test of
+Section~\ref{sec:history} fails on it. Rows that give no location at all,
+such as cases of no known province, are left out with a warning stating their
+share, 1.4\% of the Belgian cases of \texttt{sciensano} and about 3\% of the
+Chilean ones of \texttt{minciencia}: a sum over sub-national units then falls
+short of the national figure by as much.}
+\revnote{Identifiants non reconnus et lignes sans lieu (A3.1 e et f ; R2.6,
+R4.4, R6.6, E.1) : bilan chiffré de l'audit \texttt{geographie} ; option
+retenue par Tristan le 30 novembre : vérification hebdomadaire dans la CI et
+liste en mode verbeux pour les identifiants, avertissement au chargement pour
+les lignes sans lieu, sans changer les totaux (commit du parseur
+ci-dessous).}
 
 \begin{table}[!ht]
 \centering
@@ -767,7 +783,8 @@ them, which is left to the user. Reproducibility holds for archived
 resources read by the same release: data read from a provider, in live mode
 or for \texttt{ebolardc}, can be revised by it. The filling of gaps
 (Section~\ref{sec:functionalities}) is a convention, not an estimate of the
-missing values. A descriptor covers tabular files served at a stable
+missing values\rev{, and rows that give no location are left out, with a
+warning (Section~\ref{sec:architecture})}. A descriptor covers tabular files served at a stable
 address; a source behind an authentication, a paginated API or nested JSON
 needs Python code. Finally, pyvoa is a data infrastructure, not a modelling
 tool: inference and forecasting are left to the libraries that read its

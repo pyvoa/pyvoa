@@ -645,6 +645,45 @@ def test_dataparser_keeps_the_last_value_of_a_record_given_twice(monkeypatch, tm
     assert "region" not in frame.columns
 
 
+def test_dataparser_says_what_it_leaves_out(monkeypatch, tmp_path):
+    """Rows without a location: a warning with their share; unmatched ones: a note.
+
+    Both used to vanish silently in the join with the geography (sciensano's
+    cases of no known province, 1.4 % of Belgium's; jhu's cruise ships).
+    """
+    partly = tmp_path / "partly.csv"
+    partly.write_text(
+        "date,location,cases,deaths\n"
+        "2020-05-01,FRA,100,10\n"
+        "2020-05-01,,7,\n"
+        "2020-05-01,ATL,3,1\n"
+    )
+    with open(DATA / "good_db.json", encoding="utf-8") as handle:
+        metadata = json.load(handle)
+    monkeypatch.setattr(
+        MetaInfo, "getcurrentmetadata", lambda self, namedb: metadata
+    )
+    monkeypatch.setattr(
+        jsondb_parser, "get_local_from_url",
+        lambda url, *args, **kwargs: str(partly),
+    )
+    monkeypatch.setattr(jsondb_parser.coge, "GeoManager", _FakeGeoManager)
+    monkeypatch.setattr(jsondb_parser.coge, "GeoInfo", _FakeGeoInfo)
+    warnings, notes = [], []
+    monkeypatch.setattr(jsondb_parser, "PyvoaWarning", warnings.append)
+    monkeypatch.setattr(jsondb_parser, "PyvoaInfo", notes.append)
+
+    frame = jsondb_parser.DataParser("good_db").get_maingeopandas()
+    assert frame["tot_cases"].tolist() == [100]
+    assert len(warnings) == 1
+    assert "1 row of good_db gives no location and is left out" in warnings[0]
+    # 7 of the 110 cases; deaths, none of which is without a location, unsaid
+    assert "6.4% of the values of tot_cases" in warnings[0]
+    assert "tot_deaths" not in warnings[0]
+    assert notes == [("1 location of good_db matches none of its geography and is "
+                      "left out: ATL")]
+
+
 def test_dataparser_reads_the_dates_with_the_declared_format(monkeypatch, tmp_path):
     """A day-first source is read day-first once 'dateformat' says so.
 

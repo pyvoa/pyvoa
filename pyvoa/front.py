@@ -379,6 +379,15 @@ class front:
         done again, as ``reload`` says. This is the call every other one depends
         on: nothing but :meth:`listwhom` works before it.
 
+        Parsing says what it leaves out. Rows that give no location -- cases
+        of no known province, as in ``sciensano`` (1.4 % of Belgium's),
+        ``minciencia`` (about 3 %) or ``ebolardc`` -- are left out with a
+        warning giving their share of each variable: a sum over the locations
+        then falls short of the national figure by as much. Identifiers that
+        match no location of the geography -- national totals listed among
+        regions, cruise ships, Berlin's districts given beside Berlin -- are
+        left out too, and listed with ``set_verbose_mode(2)``.
+
         Parameters
         ----------
         base : str

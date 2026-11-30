@@ -22,6 +22,12 @@
   cases in `europa` were twice too high from March 2020 to June 2021,
   `minciencia` doubled every commune on its last date, 8 January 2021, and
   `owid` the GDP of the Faroe Islands and East Timor.
+- places: what a database leaves out is said. Rows that give no location are
+  left out with a warning giving their share (1.4 % of `sciensano`'s cases,
+  about 3 % of `minciencia`'s, part of `ebolardc`'s), so that a sum over the
+  locations is known to fall short of the national figure; identifiers that
+  match no location of the geography (national totals among regions, cruise
+  ships) are listed with `set_verbose_mode(2)`.
 - places: thirteen country names that pycountry's fuzzy search used to
   guess (rightly), from the sources, the list of the world's countries and
   the groupings' pages, now resolve through common aliases; `where`
