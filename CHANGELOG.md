@@ -22,6 +22,13 @@
   cases in `europa` were twice too high from March 2020 to June 2021,
   `minciencia` doubled every commune on its last date, 8 January 2021, and
   `owid` the GDP of the Faroe Islands and East Timor.
+- groupings: every grouping stands for its members on 1 January 2021, in
+  the middle of the COVID-19 years most databases cover. Nine were read from
+  web pages and gave their state when archived: ECOWAS lacked Mali and
+  Niger and was misread (Burkina Faso and duplicates from another table),
+  the EAC had the DR Congo and Somalia, CEN-SAD lacked four members. They
+  are now written in the code, like the seven others; for another date,
+  give the countries in `where`.
 - places: what a database leaves out is said. Rows that give no location are
   left out with a warning giving their share (1.4 % of `sciensano`'s cases,
   about 3 % of `minciencia`'s, part of `ebolardc`'s), so that a sum over the

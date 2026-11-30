@@ -835,6 +835,53 @@ class GeoRegion:
         "Commonwealth":"https://en.wikipedia.org/wiki/Member_states_of_the_Commonwealth_of_Nations",
         }
 
+    # The groupings once read from web pages, with their membership on
+    # 1 January 2021, the reference date of every grouping (see
+    # get_countries_from_region); established from the revisions of their
+    # Wikipedia pages at that date (audit of November 2026). CEN-SAD's Cabo
+    # Verde, Kenya, Liberia and Sao Tome and Principe rest on that revision
+    # alone.
+    _MEMBERS_2021: ClassVar[dict]={
+        'Commonwealth':[
+            'ATG','AUS','BGD','BHS','BLZ','BRB','BRN','BWA','CAN','CMR','CYP',
+            'DMA','FJI','GBR','GHA','GMB','GRD','GUY','IND','JAM','KEN','KIR',
+            'KNA','LCA','LKA','LSO','MDV','MLT','MOZ','MUS','MWI','MYS','NAM',
+            'NGA','NRU','NZL','PAK','PNG','RWA','SGP','SLB','SLE','SWZ','SYC',
+            'TON','TTO','TUV','TZA','UGA','VCT','VUT','WSM','ZAF','ZMB',
+            ],
+        'Celac':[
+            'ARG','ATG','BHS','BLZ','BOL','BRA','BRB','CHL','COL','CRI','CUB',
+            'DMA','DOM','ECU','GRD','GTM','GUY','HND','HTI','JAM','KNA','LCA',
+            'MEX','NIC','PAN','PER','PRY','SLV','SUR','TTO','URY','VCT','VEN',
+            ],
+        'Cedeao':[
+            'BEN','BFA','CIV','CPV','GHA','GIN','GMB','GNB','LBR','MLI','NER',
+            'NGA','SEN','SLE','TGO',
+            ],
+        'Sadc':[
+            'AGO','BWA','COD','COM','LSO','MDG','MOZ','MUS','MWI','NAM','SWZ',
+            'SYC','TZA','ZAF','ZMB','ZWE',
+            ],
+        'Amu':[
+            'DZA','LBY','MAR','MRT','TUN',
+            ],
+        'Ceeac':[
+            'AGO','BDI','CAF','CMR','COD','COG','GAB','GNQ','RWA','STP','TCD',
+            ],
+        'Eac':[
+            'BDI','KEN','RWA','SSD','TZA','UGA',
+            ],
+        'Censad':[
+            'BEN','BFA','CAF','CIV','COM','CPV','DJI','EGY','ERI','GHA','GIN',
+            'GMB','GNB','KEN','LBR','LBY','MAR','MLI','MRT','NER','NGA','SDN',
+            'SEN','SLE','SOM','STP','TCD','TGO','TUN',
+            ],
+        'Comesa':[
+            'BDI','COD','COM','DJI','EGY','ERI','ETH','KEN','LBY','MDG','MUS',
+            'MWI','RWA','SDN','SOM','SWZ','SYC','TUN','UGA','ZMB','ZWE',
+            ],
+        }
+
     # _region_dict={}  # moved into __init__: .update() on it mutated state shared by every instance
     _p_gs = pd.DataFrame()
 
@@ -906,43 +953,58 @@ class GeoRegion:
                                     "CW":"Commonwealth"
                                     })  # add UE for other analysis
 
+        # --- the groupings once read from web pages take their membership on
+        # 1 January 2021 (_MEMBERS_2021): read, the pages gave their state when
+        # archived, 2022 to 2026 -- ECOWAS without Mali and Niger, the EAC with
+        # the DR Congo and Somalia -- and ECOWAS's was misread, a table of the
+        # Commission's presidents adding Burkina Faso and duplicates. The
+        # former reads, kept for the record:
         # --- filling cw information
-        p_cw=pd.read_html(get_local_from_url('https://en.wikipedia.org/w/index.php?title=Member_states_of_the_Commonwealth_of_Nations&oldid=1090420488'))
-        self._cw=[w.split('[')[0] for w in p_cw[0]['Country'].to_list()]   # removing wikipedia notes
+        # p_cw=pd.read_html(get_local_from_url('https://en.wikipedia.org/w/index.php?title=Member_states_of_the_Commonwealth_of_Nations&oldid=1090420488'))
+        # self._cw=[w.split('[')[0] for w in p_cw[0]['Country'].to_list()]   # removing wikipedia notes
 
         # --- filling celac information
-        p_celac=pd.read_html(get_local_from_url('https://en.wikipedia.org/wiki/Community_of_Latin_American_and_Caribbean_States'),\
-                    match='Country')
-        self._celac = ["Bahamas" if x=="Bahamas, The" else x for x in p_celac[0].Country.to_list()[0:-2] ]
+        # p_celac=pd.read_html(get_local_from_url('https://en.wikipedia.org/wiki/Community_of_Latin_American_and_Caribbean_States'),\
+        #             match='Country')
+        # self._celac = ["Bahamas" if x=="Bahamas, The" else x for x in p_celac[0].Country.to_list()[0:-2] ]
 
         # --- filling cedeao information
-        p_cedeao=pd.read_html(get_local_from_url('https://en.wikipedia.org/wiki/Economic_Community_of_West_African_States'))
-        self._cedeao=["Cabo Verde" if x=="Cape Verde" else "CIV" if x=="Ivory Coast" else x for x in pd.concat([p_cedeao[1][0:-1],p_cedeao[2][0:-1]]).Country.to_list()]
+        # p_cedeao=pd.read_html(get_local_from_url('https://en.wikipedia.org/wiki/Economic_Community_of_West_African_States'))
+        # self._cedeao=["Cabo Verde" if x=="Cape Verde" else "CIV" if x=="Ivory Coast" else x for x in pd.concat([p_cedeao[1][0:-1],p_cedeao[2][0:-1]]).Country.to_list()]
 
         # --- filling sadc information
-        p_sadc=pd.read_html(get_local_from_url('https://en.wikipedia.org/wiki/Southern_African_Development_Community'))
-        self._sadc=["COD" if x == "DR Congo" else x for x in [w.split('[')[0] for w in p_sadc[2][p_sadc[2].columns[0]].to_list()]]
+        # p_sadc=pd.read_html(get_local_from_url('https://en.wikipedia.org/wiki/Southern_African_Development_Community'))
+        # self._sadc=["COD" if x == "DR Congo" else x for x in [w.split('[')[0] for w in p_sadc[2][p_sadc[2].columns[0]].to_list()]]
 
         # --- filling amu information
-        p_amu=pd.read_html(get_local_from_url('https://en.wikipedia.org/wiki/Arab_Maghreb_Union'))
-        self._amu=p_amu[2].Country.to_list()[0:-1]
+        # p_amu=pd.read_html(get_local_from_url('https://en.wikipedia.org/wiki/Arab_Maghreb_Union'))
+        # self._amu=p_amu[2].Country.to_list()[0:-1]
 
         # --- filling ceeac information
         #p_ceeac=pd.read_html(get_local_from_url('https://en.wikipedia.org/wiki/Economic_Community_of_Central_African_States'))
-        p_ceeac=pd.read_html(get_local_from_url('https://en.wikipedia.org/w/index.php?title=Economic_Community_of_Central_African_States&oldid=1285302050'))
-        self._ceeac=["COD" if w == "Democratic Republic of the Congo" else w for w in [x.split('[')[0] for x in p_ceeac[3].Country.to_list()]]
+        # p_ceeac=pd.read_html(get_local_from_url('https://en.wikipedia.org/w/index.php?title=Economic_Community_of_Central_African_States&oldid=1285302050'))
+        # self._ceeac=["COD" if w == "Democratic Republic of the Congo" else w for w in [x.split('[')[0] for x in p_ceeac[3].Country.to_list()]]
 
         # --- filling eac information
-        p_eac=pd.read_html(get_local_from_url('https://en.wikipedia.org/wiki/East_African_Community'))
-        self._eac=["COD" if x == "DR Congo" else x for x in p_eac[1].Country.to_list()[0:-1]]
+        # p_eac=pd.read_html(get_local_from_url('https://en.wikipedia.org/wiki/East_African_Community'))
+        # self._eac=["COD" if x == "DR Congo" else x for x in p_eac[1].Country.to_list()[0:-1]]
 
         # --- filling censad information
-        p_censad=pd.read_html(get_local_from_url('https://en.wikipedia.org/wiki/Community_of_Sahel%E2%80%93Saharan_States'))
-        self._censad=["Cabo Verde" if x == "Cape Verde" else "CIV" if x == "Ivory Coast" else x.split('[')[0] for x in p_censad[4][p_censad[4].columns[0]].to_list()[0:-1]]
+        # p_censad=pd.read_html(get_local_from_url('https://en.wikipedia.org/wiki/Community_of_Sahel%E2%80%93Saharan_States'))
+        # self._censad=["Cabo Verde" if x == "Cape Verde" else "CIV" if x == "Ivory Coast" else x.split('[')[0] for x in p_censad[4][p_censad[4].columns[0]].to_list()[0:-1]]
 
         # --- filing comesa information
-        p_comesa=pd.read_html(get_local_from_url('https://www.worlddata.info/trade-agreements/comesa.php'))
-        self._comesa=["COD" if x == "Congo (Dem. Republic)" else x for x in p_comesa[0].Country.to_list()]
+        # p_comesa=pd.read_html(get_local_from_url('https://www.worlddata.info/trade-agreements/comesa.php'))
+        # self._comesa=["COD" if x == "Congo (Dem. Republic)" else x for x in p_comesa[0].Country.to_list()]
+        self._cw=list(self._MEMBERS_2021['Commonwealth'])
+        self._celac=list(self._MEMBERS_2021['Celac'])
+        self._cedeao=list(self._MEMBERS_2021['Cedeao'])
+        self._sadc=list(self._MEMBERS_2021['Sadc'])
+        self._amu=list(self._MEMBERS_2021['Amu'])
+        self._ceeac=list(self._MEMBERS_2021['Ceeac'])
+        self._eac=list(self._MEMBERS_2021['Eac'])
+        self._censad=list(self._MEMBERS_2021['Censad'])
+        self._comesa=list(self._MEMBERS_2021['Comesa'])
 
         # --- get the UnitedNation GeoScheme and organize the data
         p_gs=pd.read_html(get_local_from_url(self._source_dict["GeoScheme"],0))[0]
@@ -1038,6 +1100,18 @@ class GeoRegion:
         -------
         list
             A sorted list of country codes corresponding to the specified region.
+
+        Notes
+        -----
+        Every grouping is its membership on 1 January 2021, in the middle of
+        the COVID-19 years most of the data cover: the European Union without
+        the United Kingdom, the OECD without Costa Rica (2021), the BRICS
+        before their enlargement (2024), ECOWAS with Mali, Niger and Burkina
+        Faso (who left it in 2025), the EAC without the DR Congo (2022) and
+        Somalia (2024); the G8 is the historical group, with Russia. A query
+        on another date passes the countries themselves in ``where``. The UN
+        M49 regions and subregions come from the revisions of 2020 and 2021
+        that ``_source_dict`` pins.
 
         Examples: ...
         """

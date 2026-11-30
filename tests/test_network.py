@@ -411,6 +411,31 @@ def test_common_country_names_typed_in_where_resolve_by_a_rule(monkeypatch):
         iso3.to_standard("Kosovo")
 
 
+def test_groupings_are_their_membership_on_1_january_2021():
+    """Every grouping stands for its members on 1 January 2021.
+
+    Nine were read from web pages and gave their state when archived (ECOWAS
+    without Mali and Niger, the EAC with the DR Congo and Somalia), ECOWAS's
+    page misread into duplicates and a Burkina Faso taken from the table of
+    the Commission's presidents (audit of November 2026).
+    """
+    iso3 = geo.GeoManager("iso3")
+
+    def members(grouping):
+        return iso3.to_standard(grouping, output="list", interpret_region=True)
+
+    for grouping in iso3.get_GeoRegion().get_region_list():
+        found = members(grouping)
+        assert len(found) == len(set(found)), f"{grouping} lists a country twice"
+    cedeao = members("Cedeao")
+    assert len(cedeao) == 15 and {"BFA", "MLI", "NER"} <= set(cedeao)
+    assert sorted(members("Eac")) == ["BDI", "KEN", "RWA", "SSD", "TZA", "UGA"]
+    assert len(members("Censad")) == 29
+    assert len(members("Oecd")) == 37 and "CRI" not in members("Oecd")
+    assert len(members("European Union")) == 27 and "GBR" not in members("European Union")
+    assert sorted(members("Brics")) == ["BRA", "CHN", "IND", "RUS", "ZAF"]
+
+
 def test_micronesia_is_the_country_or_the_m49_subregion_as_asked():
     """An ambiguous name: the country, or the subregion when groupings are read.
 
