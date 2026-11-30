@@ -898,6 +898,26 @@ class front:
         :meth:`map` only. For the two frame outputs, 'where' is an *ordered*
         ``Categorical``, ranked by the value each location reaches on the last
         date selected, which is the order the charts draw in.
+
+        Computations start from the running totals the sources publish, the
+        variables named ``tot_...`` or ``total_...``. A day a source leaves
+        empty is filled before anything else, location by location: a running
+        total is interpolated linearly between the two values around it, so
+        that a missing day, or a source published once a week, shows a steady
+        increase rather than a zero followed by a jump, and the total is kept;
+        any other variable keeps its last value. After a location's last
+        published value, that value is kept; before its first, there is none.
+
+        'daily' and 'weekly' are then the difference with the day, or the
+        week, before: a series has no 'daily' value on its first day and no
+        'weekly' value over its first seven. 'smooth7' is the mean over the
+        seven days ending on the date, with no value over a series' first six
+        days; it is taken before 'daily', so that ``what='daily',
+        option='smooth7'`` is the seven-day mean of the daily values. The
+        options are applied in the order given, 'sumall' last; 'nonneg'
+        redistributes a decrease of a running total over the days before it,
+        so as to keep the total. ``when`` is cut last: a value does not depend
+        on the range asked for.
         """
         return kwargs['input']
 
@@ -1530,7 +1550,10 @@ class front:
         -------
         list of str
             The values 'what' accepts: 'current' for the value as the database
-            gives it, 'daily' and 'weekly' for its variation over that span.
+            gives it, 'daily' and 'weekly' for its variation over that span,
+            with no value over the first day, or the first seven, of a series.
+            The notes of :meth:`get` say how the days a source left empty are
+            filled.
         """
         return self.lwhat
 
@@ -1601,6 +1624,9 @@ class front:
         list of str
             'nonneg', 'smooth7', 'sumall' and the 'normalize:pop...' scales.
             The empty option, which is the default and does nothing, is left out.
+            'nonneg' removes the decreases of a running total while keeping the
+            total; 'smooth7' is the mean over the seven days ending on each date;
+            see the notes of :meth:`get`.
         """
         return [x for x in self.loption if x != '']
 

@@ -41,6 +41,56 @@ from pyvoa.tools import (
 _quiet_chained_assignment()
 
 
+def is_cumulative(name):
+    """Return whether a variable is named as a running total.
+
+    pyvoa names its cumulative variables ``tot_...`` or ``total_...``; the
+    default ``which`` of ``get()`` rests on the same rule.
+
+    Parameters
+    ----------
+    name : str
+        The name of the variable.
+
+    Returns
+    -------
+    bool
+        True if the name starts with ``tot_`` or ``total_``.
+    """
+    return str(name).startswith(('tot_', 'total_'))
+
+
+def fill_gaps(values, cumulative):
+    """Return one location's series with the days its source left empty filled.
+
+    A running total is interpolated linearly between two published values: a
+    day, or a week, that the source skipped then takes its share of the
+    increase reported at the end of the gap, instead of an increase of zero
+    followed by the whole of it at once, and the total is unchanged. After its
+    last published value a series keeps that value; before its first it has
+    none, as filling backwards gave sumeau's ratio54, measured from February
+    2024, as a constant over the 18 months before. Any other variable keeps
+    its last value over a gap.
+
+    Parameters
+    ----------
+    values : pandas.Series
+        The values of one location, in date order.
+    cumulative : bool
+        Whether the series is a running total, see :func:`is_cumulative`.
+
+    Returns
+    -------
+    pandas.Series
+        The series with its gaps filled, on the same index.
+    """
+    if cumulative and values.dtype.kind in 'fiu' and values.isna().any():
+        values = pd.Series(values.to_numpy(dtype=float, na_value=np.nan),
+                           index=values.index, name=values.name)
+        values = values.interpolate(limit_area='inside')
+    return values.ffill()
+
+
 class GPDBuilder:
    """One database, joined to its geography and ready to be queried.
 
@@ -567,8 +617,12 @@ class GPDBuilder:
                 # temp["geometry"] = temp["geometry"].buffer(0)
                 geometryjoined = temp.loc[temp.date == temp.date.max()]["geometry"].buffer(0).unary_union
                 # a location with no value on a date counts with its last one
-                # (Olivier Dadoun, d7197e3: the histograms of sumall)
-                temp[which] = temp.groupby('where')[which].ffill()
+                # (Olivier Dadoun, d7197e3: the histograms of sumall), a
+                # running total with its value interpolated over a gap
+                # temp[which] = temp.groupby('where')[which].ffill()
+                for c in ([which] if isinstance(which, str) else which):
+                    temp[c] = temp.groupby('where')[c].transform(
+                        lambda s, c=c: fill_gaps(s, is_cumulative(c)))
                 temp = temp.groupby(['date'])[which].sum(min_count=1).reset_index()
                 temp['where'] = len(temp)*[wherejoined]
                 temp['code'] = len(temp)*[codejoined]
@@ -601,11 +655,15 @@ class GPDBuilder:
        particular 'nonneg', which redistributes values so as to remove the
        negative ones.
 
-       The 'when' range cuts the database and a frame passed as 'input' alike.
-       A single date is only selected at the very end, once 'daily' and
-       'weekly' have been computed, so that it keeps a day before it to be
-       differenced against. 'normalize:...' writes its rate to a column of its
-       own, '<which> normalize:...'.
+       The days a source left empty are filled first, location by location,
+       by :func:`fill_gaps`. The options and the 'daily' and 'weekly'
+       differences are then computed over the whole series, and the 'when'
+       range, or single date, is only cut at the very end, from the database
+       and from a frame passed as 'input' alike: the first days of the range
+       keep the days before them to be differenced and smoothed against. The
+       first day of a series has no 'daily' value, its first seven no 'weekly'
+       one, its first six no 'smooth7' one. 'normalize:...' writes its rate to
+       a column of its own, '<which> normalize:...'.
        """
        defaultargs = InputOption().d_batchinput_args
        # normbypop() names the locations without a population once per call
@@ -649,7 +707,9 @@ class GPDBuilder:
                 values |= set(self.get_available_keywords())
 
             def carried(g):
-                g = g.droplevel(0).reindex(all_dates).ffill()
+                g = g.droplevel(0).reindex(all_dates)
+                for c in g.columns:
+                    g[c] = fill_gaps(g[c], c in values and is_cumulative(c))
                 labels = [c for c in g.columns if c not in values]
                 g[labels] = g[labels].bfill()
                 return g
@@ -687,15 +747,17 @@ class GPDBuilder:
 
        bypopvalue = None
        #datesunique = list(input.date.unique())
-       # A single date is selected at the very end, once 'daily' and 'weekly'
-       # have been computed: cut here, the day would have no day before it to
-       # be differenced against, and every daily value would come out NaN.
-       if when_beg != when_end:
-           kwargs['input'] = input.loc[(input.date>=when_beg)&(input.date<=when_end)]
-       else:
-           kwargs['input'] = input
+       # The 'when' range, like a single date, is cut at the very end, once
+       # 'daily', 'weekly' and 'smooth7' have been computed. Cut here, its
+       # first day had no day before it to be differenced against, and its
+       # first week was smoothed over the days of the range alone: a steady
+       # ten cases a day came out as zero over the first seven days.
+       # if when_beg != when_end:
+       #     kwargs['input'] = input.loc[(input.date>=when_beg)&(input.date<=when_end)]
+       # else:
+       kwargs['input'] = input
 
-       # 'input' must carry the cut made above: the rest reads it, not kwargs
+       # 'input' must be the whole table: the rest reads it, not kwargs
        if kwargs['kwargsuser']['input'].empty:
           input = self.whereclustered(**kwargs)
        else:
@@ -715,11 +777,11 @@ class GPDBuilder:
        suffix = ['code','geometry']
        for w in which:
            option = kwargs.get('option',defaultargs['option'][0])
-           # a day without a value takes the last one before it; the days
-           # before a location's first value stay missing. Filled backwards,
-           # they took that first value: sumeau's ratio54, measured from
-           # February 2024, read as a constant over the 18 months before.
-           input[w] = input.groupby('where', observed=True)[w].ffill()
+           # a day without a value is filled from the days around it, a
+           # running total interpolated, anything else carried forward; the
+           # days before a location's first value stay missing (fill_gaps)
+           input[w] = input.groupby('where', observed=True)[w].transform(
+               fill_gaps, cumulative=is_cumulative(w))
 
            #kwargs['input'] = input
            #if kwargs['kwargsuser']['input'].empty:
@@ -745,12 +807,10 @@ class GPDBuilder:
                    temppd = getnonnegfunc(temppd, w)
                elif o == 'smooth7':
                     temppd[w] = temppd[w].astype(float)
-                    observed = temppd[w].notna()
-                    temppd.loc[:,w] = temppd.groupby(['where'])[w].rolling(7,min_periods=7).mean().reset_index(level=0,drop=True)
                     # the first six days of a series have no full week behind
-                    # them and take the first full week's mean; the days
-                    # before the series starts stay missing
-                    temppd.loc[:,w] = temppd.groupby('where', observed=True)[w].bfill().where(observed)
+                    # them and no mean. They took the first full week's, which
+                    # 'daily' then turned into six days of zero.
+                    temppd.loc[:,w] = temppd.groupby(['where'])[w].rolling(7,min_periods=7).mean().reset_index(level=0,drop=True)
                     temppd = temppd.reset_index(drop=True)
                elif o == 'sumall':
                     if 'geometry' in list(temppd.columns):
@@ -782,16 +842,15 @@ class GPDBuilder:
 
            windows = InputOption().windows
            for k,v in windows.items():
+               # the first day of a series has nothing to be differenced
+               # against, its first seven days for 'weekly': no value. They
+               # took the next difference of the same location, a value the
+               # source never gave.
                input.loc[:,w+k]  = input.groupby('where')[w].diff(v)
-               # the first day(s) of a series, which have nothing to be
-               # differenced against, take the next difference of the same
-               # location; before the series starts, nothing
-               input.loc[:,w+k]  = input.groupby('where', observed=True)[w + k].bfill().where(input[w].notna())
                if bypopvalue is not None:
                   input = self.normbypop(input, w+k ,bypopvalue)
 
-       if when_beg == when_end:
-          input = input[(input.date >= pd.to_datetime(when_beg)) & (input.date <= pd.to_datetime(when_end))]
+       input = input[(input.date >= pd.to_datetime(when_beg)) & (input.date <= pd.to_datetime(when_end))]
 
        if 'geometry' in input.columns:
          input = gpd.GeoDataFrame(input, geometry=input.geometry, crs='EPSG:4326').reset_index(drop=True)

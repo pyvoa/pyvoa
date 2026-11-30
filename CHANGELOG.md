@@ -2,8 +2,16 @@
 
 ## Unreleased
 
-The library is unchanged since 1.0.0.
-
+- missing days: a running total (`tot_…`, `total_…`) is interpolated between
+  the two values around a day its source left empty, so that `daily` shows a
+  steady increase instead of a zero followed by a jump, and a source
+  published once a week rises day by day; the total is kept, and other
+  variables still keep their last value.
+- edges: a series has no `daily` value on its first day, no `weekly` value
+  over its first seven and no `smooth7` value over its first six, instead of
+  values taken from the days after; `when` is cut after the computations, so
+  that `what='daily', option='smooth7'` no longer gives zero over the first
+  week of a range.
 - examples: the frame printed after Fig. 4, in `paper_examples.py` and
   `PaperExamples.ipynb`, is read with the keywords of the histogram, without
   `what='daily'`: its column is `cur_hosp normalize:pop1M`, as in the paper.

@@ -115,23 +115,143 @@ def test_get_gives_no_value_before_a_series_starts(late_frame):
     assert ain.tolist() == [float(d) for d in range(1, 15)]
 
 
-@pytest.mark.parametrize('kwargs, column', [
-    ({'what': 'daily'}, 'cur_rea daily'),
-    ({'what': 'weekly'}, 'cur_rea weekly'),
-    ({'option': 'smooth7'}, 'cur_rea smooth7'),
+@pytest.mark.parametrize('kwargs, column, first', [
+    ({'what': 'daily'}, 'cur_rea daily', '2021-03-06'),
+    ({'what': 'weekly'}, 'cur_rea weekly', '2021-03-12'),
+    ({'option': 'smooth7'}, 'cur_rea smooth7', '2021-03-11'),
 ])
-def test_daily_and_smooth7_give_no_value_before_a_series_starts(late_frame, kwargs, column):
+def test_daily_and_smooth7_give_no_value_before_a_series_has_enough_days(
+        late_frame, kwargs, column, first):
+    # Aisne starts on 5 March: a difference needs the day, or the week, before,
+    # a seven-day mean seven days
     z = pf.get(input=late_frame, which='cur_rea', **kwargs)
     aisne = z[z['where'] == 'Aisne'].set_index('date')[column]
-    assert aisne[:'2021-03-04'].isna().all()
-    assert aisne['2021-03-05':].notna().all()
+    day_before = pd.Timestamp(first) - pd.Timedelta(days=1)
+    assert aisne[:day_before].isna().all()
+    assert aisne[first:].notna().all()
 
 
-def test_daily_takes_the_next_difference_on_a_series_first_day(late_frame):
+def test_daily_has_no_value_on_a_series_first_day(late_frame):
     z = pf.get(input=late_frame, which='cur_rea', what='daily')
     aisne = z[z['where'] == 'Aisne'].set_index('date')['cur_rea daily']
-    # 40 on 5 March has nothing before it: it takes the difference of 6 March
-    assert aisne['2021-03-05':].tolist() == [10.0] * 10
+    # 40 on 5 March has nothing before it: it used to take the difference of
+    # 6 March, a value the source never gave
+    assert pd.isna(aisne['2021-03-05'])
+    assert aisne['2021-03-06':].tolist() == [10.0] * 9
+
+
+# ---------------------------------------------------------------------------
+# Days a source leaves empty, and the edges of a series or of a 'when' range.
+# Expected values worked out by hand.
+# ---------------------------------------------------------------------------
+
+DAYS = pd.date_range('2021-03-01', '2021-03-12')
+
+
+@pytest.fixture
+def gap_frame(cache_dir):
+    """Return two running totals, one with a missing day, one published weekly.
+
+    Ain gains 10 a day, with no value on 5 March and a correction of -5 on
+    9 March. Aisne is published on 1 and 8 March only. Both also carry a
+    level, cur_hosp, missing on 5 March.
+    """
+    nan = float('nan')
+    yield pd.DataFrame({
+        'date': list(DAYS) * 2,
+        'where': ['Ain'] * 12 + ['Aisne'] * 12,
+        'tot_x': [10, 20, 30, 40, nan, 60, 70, 80, 75, 85, 95, 105]
+                 + [100] + [nan] * 6 + [170] + [nan] * 4,
+        'cur_hosp': [5, 6, 7, 8, nan, 10, 11, 12, 13, 14, 15, 16] * 2,
+    })
+    plt.close('all')
+
+
+def _series(z, where, column):
+    return z[z['where'] == where].set_index('date')[column]
+
+
+def test_a_running_total_is_interpolated_over_a_missing_day(gap_frame):
+    z = pf.get(input=gap_frame, which='tot_x')
+    assert _series(z, 'Ain', 'tot_x')['2021-03-05'] == 50.0
+
+
+def test_a_weekly_running_total_rises_steadily_and_keeps_its_last_value(gap_frame):
+    z = pf.get(input=gap_frame, which='tot_x')
+    aisne = _series(z, 'Aisne', 'tot_x')
+    assert aisne[:'2021-03-08'].tolist() == [100.0 + 10 * d for d in range(8)]
+    # after its last published value, nothing is invented: it is kept
+    assert aisne['2021-03-09':].tolist() == [170.0] * 4
+
+
+def test_daily_spreads_a_gap_instead_of_a_zero_and_a_jump(gap_frame):
+    z = pf.get(input=gap_frame, which='tot_x', what='daily')
+    ain = _series(z, 'Ain', 'tot_x daily')
+    assert pd.isna(ain.iloc[0])
+    assert ain.iloc[1:].tolist() == [10.0] * 7 + [-5.0] + [10.0] * 3
+    aisne = _series(z, 'Aisne', 'tot_x daily')
+    assert aisne['2021-03-02':'2021-03-08'].tolist() == [10.0] * 7
+    # the increase is spread, never lost: the daily values add up to the total
+    assert ain.sum() == 105.0 - 10.0
+    assert aisne.sum() == 170.0 - 100.0
+
+
+def test_weekly_starts_a_week_into_the_series(gap_frame):
+    z = pf.get(input=gap_frame, which='tot_x', what='weekly')
+    ain = _series(z, 'Ain', 'tot_x weekly')
+    assert ain[:'2021-03-07'].isna().all()
+    assert ain['2021-03-08':].tolist() == [70.0, 55.0, 55.0, 55.0, 55.0]
+
+
+def test_a_level_keeps_its_last_value_over_a_missing_day(gap_frame):
+    # cur_hosp is not a running total: it is carried, not interpolated
+    z = pf.get(input=gap_frame, which='cur_hosp')
+    assert _series(z, 'Ain', 'cur_hosp')['2021-03-05'] == 8.0
+
+
+def test_nonneg_removes_the_correction_and_keeps_the_total(gap_frame):
+    z = pf.get(input=gap_frame, which='tot_x', option='nonneg')
+    ain = _series(z, 'Ain', 'tot_x nonneg')
+    assert ain.diff().dropna().ge(0).all()
+    assert ain.iloc[0] == 10.0 and ain.iloc[-1] == 105.0
+
+
+@pytest.mark.parametrize('kwargs, column', [
+    ({'what': 'daily'}, 'tot_x daily'),
+    ({'what': 'weekly'}, 'tot_x weekly'),
+    ({'what': 'daily', 'option': 'smooth7'}, 'tot_x daily smooth7'),
+    ({'option': 'nonneg'}, 'tot_x nonneg'),
+])
+def test_a_when_range_cuts_the_values_of_the_whole_series(gap_frame, kwargs, column):
+    # a day's value does not depend on the range asked for: the range used to
+    # be cut first, and daily + smooth7 then gave zero over its first week
+    whole = pf.get(input=gap_frame, which='tot_x', **kwargs)
+    cut = pf.get(input=gap_frame, which='tot_x', when='09/03/2021:12/03/2021', **kwargs)
+    for where in ('Ain', 'Aisne'):
+        expected = _series(whole, where, column)['2021-03-09':]
+        pd.testing.assert_series_equal(_series(cut, where, column), expected,
+                                       check_freq=False)
+
+
+def test_daily_smooth7_of_a_steady_series_is_steady_from_the_first_day_of_a_range(cache_dir):
+    days = pd.date_range('2021-03-01', '2021-03-31')
+    frame = pd.DataFrame({'date': days, 'where': 'Ain',
+                          'tot_x': [10.0 * (d + 1) for d in range(len(days))]})
+    z = pf.get(input=frame, which='tot_x', what='daily', option='smooth7',
+               when='15/03/2021:31/03/2021')
+    assert z['tot_x daily smooth7'].tolist() == [10.0] * 17
+    # at the start of the series itself, a seven-day mean of daily values
+    # needs eight days
+    z = pf.get(input=frame, which='tot_x', what='daily', option='smooth7')
+    smoothed = z.set_index('date')['tot_x daily smooth7']
+    assert smoothed[:'2021-03-07'].isna().all()
+    assert smoothed['2021-03-08':].eq(10.0).all()
+
+
+def test_sumall_adds_the_interpolated_totals(gap_frame):
+    z = pf.get(input=gap_frame, which='tot_x', option='sumall')
+    total = z.set_index('date')['tot_x sumall']
+    assert total['2021-03-05'] == 50.0 + 140.0
 
 
 def test_sumall_adds_only_the_series_already_started(late_frame):
