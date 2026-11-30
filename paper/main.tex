@@ -456,7 +456,16 @@ licence des données est distinguée de celle du logiciel. Terminologie
 
 \textbf{Preprocessing (automatic).} When a data resource is loaded,
 \texttt{MetaInfo} and \texttt{DataParser} read its descriptor, fetch the data
-and reshape them into a \revdel{normalised}\rev{standardised} table. The data are read from the Zenodo
+and reshape them into a \revdel{normalised}\rev{standardised} table\rev{,
+summing the rows of one place on one date when they are sub-units, such as
+provinces or age classes. A record that a source gives twice is kept once,
+as its descriptor declares, and a weekly test fails on any new one}.
+\revnote{Doublons (A4.3 ; R4.3) : audit des 23 bases ; la vaccination de
+Santé publique France (classe tous âges additionnée aux classes d'âge),
+l'Autriche d'\texttt{europa} (doublée de mars 2020 à juin 2021), la dernière
+date de \texttt{minciencia} et le PIB de deux territoires d'\texttt{owid}
+étaient comptés deux fois ; corrigé (commits \texttt{3d13436},
+\texttt{40873fb}).} The data are read from the Zenodo
 mirror when one exists, and from the provider otherwise; the reference tables
 of the geographic layer (geometries, populations, composition of the
 groupings) are always read from Zenodo. Data read from the archive are
