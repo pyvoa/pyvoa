@@ -493,7 +493,43 @@ populations\attn{source et année des populations, pays et subdivisions,
 et millésime des frontières et des groupements (A5.1, A3.1)}; for France and the United States, variants place the overseas
 territories next to the mainland or omit them. Finally, \texttt{GPDBuilder}
 joins the table to the geometries, yielding a single geopandas
-\texttt{GeoDataFrame}~\cite{geopandas} held internally.
+\texttt{GeoDataFrame}~\cite{geopandas} held internally. \rev{Table~\ref{tab:geoexamples}
+shows how names that differ, collide or follow a change of boundaries are
+settled.}
+
+\begin{table}[!ht]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\rev{\begin{tabular}{>{\raggedright\arraybackslash}p{3.3cm}>{\raggedright\arraybackslash}p{2.3cm}>{\raggedright\arraybackslash}p{3.8cm}>{\raggedright\arraybackslash}p{2.1cm}}
+\toprule
+\textbf{Name in the source} & \textbf{Resource} & \textbf{In pyvoa} & \textbf{Rule} \\
+\midrule
+\texttt{Korea, South} / \texttt{South Korea} & \texttt{jhu} / \texttt{owid} & South Korea (KOR) & alias \\
+\texttt{Congo (Kinshasa)}, \texttt{DR Congo} / \texttt{Congo} & \texttt{jhu}, \texttt{where} & DR Congo (COD) / Republic of the Congo (COG), as in ISO~3166 & alias \\
+\texttt{Micronesia} & \texttt{owid}, \texttt{where} & the country (FSM) in a resource; the UN M49 subregion in \texttt{where} & alias; groupings first in \texttt{where} \\
+\texttt{Kosovo} & \texttt{jhu}, \texttt{europa}, \texttt{mpoxgh} & left out, and refused in \texttt{where}: no ISO~3166 code & \texttt{drop} \\
+\texttt{Turkey} & \texttt{jhu}, \texttt{rki}, \texttt{where} & Türkiye (TUR), its ISO~3166 name since 2022 & \texttt{replace}, alias \\
+\texttt{Lubunga} & \texttt{ebolardc} & Lubunga (Tshopo), one of two health zones of that name & \texttt{replace} \\
+\texttt{P.A. Bolzano}, \texttt{P.A. Trento} & \texttt{dpc} & Trentino-Alto Adige, the region of these two autonomous provinces & \texttt{replace} \\
+\texttt{Telangana} (2014), \texttt{Ladakh} (2019) & \texttt{covid19india} & summed into Andhra Pradesh and Jammu and Kashmir, the units of a geometry older than them & \texttt{replace} \\
+\texttt{W.P.\ Kuala Lumpur}, \texttt{W.P.\ Putrajaya} & \texttt{moh} & Wilayah Persekutuan, one unit of the geometry & \texttt{replace} \\
+\texttt{GLP}, \texttt{MTQ}, \texttt{GUF}, \texttt{REU}, \texttt{MYT}, \texttt{PYF} & \texttt{owid}, \texttt{europa}, \texttt{mpoxgh} & France, rates averaged by population & \texttt{merge} \\
+\bottomrule
+\end{tabular}}
+\caption{\rev{Examples of geographic reconciliation: names that differ from
+one source to another, that are ambiguous, or that follow a change of
+boundaries, and the rule of the descriptor or of the geographic layer that
+settles them.}}
+\label{tab:geoexamples}
+\end{table}
+
+\revnote{Exemples de noms ambigus et de frontières (A3.1 c ; R1.4, R2.6,
+R6.6), vérifiés dans le code et les données le 30 novembre. En chemin :
+« Turkey », « Ivory Coast », « Burma »… étaient refusés dans \texttt{where},
+et « Kosovo » donnait la Serbie ; corrigé (commit \texttt{dd24a08}). Le cas
+de l'Inde montre une géométrie plus ancienne que les données : à reprendre
+avec les millésimes (d).}
 
 \revnote{Reproductibilité (A6.1, A6.2 ; R1.3, R2.5, R3.3, R4.2) : la
 garantie est précisée (même version, mêmes fichiers archivés, identifiés
@@ -598,8 +634,8 @@ and otherwise takes the last published value; other quantities, such as
 hospital occupancy, keep their last value. Nothing is filled before the
 first published value. Then}
 \begin{equation}
-\revcolor d_t = C_t - C_{t-1}, \qquad w_t = C_t - C_{t-7}, \qquad
-\bar{C}_t = \frac{1}{7}\sum_{k=0}^{6} C_{t-k}, \qquad
+\revcolor d_t = C_t - C_{t-1}, \quad w_t = C_t - C_{t-7}, \quad
+\bar{C}_t = \frac{1}{7}\sum_{k=0}^{6} C_{t-k}, \quad
 r_t = 10^{6}\,\frac{\sum_i x_{i,t}}{\sum_i P_i},
 \label{eq:derived}
 \end{equation}
