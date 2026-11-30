@@ -74,12 +74,34 @@ def _metadata(db):
         return json.load(handle)
 
 
+# the place names each database had pycountry guess while it loaded
+GUESSED = {}
+
+
 @functools.cache
 def _parsed(db):
-    """Return the parsed database, selecting it once for the whole module."""
+    """Return the parsed database, selecting it once for the whole module.
+
+    Every name pycountry's fuzzy search resolves meanwhile is recorded in
+    ``GUESSED``.
+    """
+    import pycountry
+
     import pyvoa.front as pf
 
-    pf.setwhom(db)
+    guessed, fuzzy = [], pycountry.countries.search_fuzzy
+
+    def recorded(query):
+        found = fuzzy(query)
+        guessed.append((query, [c.name for c in found]))
+        return found
+
+    pycountry.countries.search_fuzzy = recorded
+    try:
+        pf.setwhom(db)
+    finally:
+        pycountry.countries.search_fuzzy = fuzzy
+    GUESSED[db] = guessed
     return pf.getdatabase()
 
 
@@ -338,6 +360,21 @@ def test_no_record_is_given_twice(db):
             f"{db}, dataset {n}: {len(twice)} records given twice on {key}, "
             f"first {twice.head(3).reset_index().to_dict('records')}: sub-units "
             "to add to SUMMED, or a 'keeplast' for the descriptor")
+
+
+@pytest.mark.parametrize("db", DATABASES)
+def test_no_place_name_is_guessed(db):
+    """Every place name of a database resolves by a rule, none by a guess.
+
+    pycountry's fuzzy search resolved thirteen names, all rightly; they are
+    now in the common aliases of GeoManager.first_db_translation. A name a
+    source starts to use would be guessed again: it belongs there too, once
+    checked (audit of the geographic matching, November 2026).
+    """
+    _parsed(db)
+    assert GUESSED[db] == [], (
+        f"{db}: names left to pycountry's fuzzy search: {GUESSED[db]}; check "
+        "each and add it to the common aliases of first_db_translation")
 
 
 @pytest.mark.parametrize("db", DATABASES)

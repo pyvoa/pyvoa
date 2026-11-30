@@ -22,6 +22,10 @@
   cases in `europa` were twice too high from March 2020 to June 2021,
   `minciencia` doubled every commune on its last date, 8 January 2021, and
   `owid` the GDP of the Faroe Islands and East Timor.
+- places: thirteen country names that pycountry's fuzzy search used to
+  guess (rightly), from the sources, the list of the world's countries and
+  the groupings' pages, now resolve through common aliases; `where`
+  keeps reading 'Micronesia' as the UN M49 subregion.
 - errors: a variable the database, or the table passed as `input`, does not
   hold gives a `PyvoaError` naming the closest one there is, instead of a
   bare `KeyError` from pandas.

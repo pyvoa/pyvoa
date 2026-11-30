@@ -261,8 +261,11 @@ class GeoManager:
 
         # w0=w.copy()
 
-        if db:
-            w=self.first_db_translation(w,db)
+        # the common aliases apply to every name, a database's own on top;
+        # a grouping's name stays one when groupings are interpreted:
+        # 'Micronesia' is the UN M49 subregion there, the country elsewhere
+        regions=self._gr.get_region_list() if interpret_region else []
+        w=[v if v in regions else t for v,t in zip(w,self.first_db_translation(w,db))]
         n=[] # will contain standardized name of countries (if possible)
 
         #for c in w:
@@ -274,7 +277,10 @@ class GeoManager:
                 raise PyvoaError('Locations should be given as '
                     'strings or integers only')
             if (c in self._gr.get_region_list()) and interpret_region:
-                w=self._gr.get_countries_from_region(c)+w
+                # the members of a grouping go through the aliases as well:
+                # added after them, 'The Gambia' was left to the fuzzy search
+                members=[v.title() for v in self._gr.get_countries_from_region(c)]
+                w=self.first_db_translation(members,db)+w
             else:
                 if len(c)==0:
                     n1='' #None
@@ -331,8 +337,9 @@ class GeoManager:
         ----------
         w : list
             A list of country names to be translated.
-        db : str
-            The database to use for translations. Supported values are:
+        db : str or None
+            The database whose own aliases apply on top of the common ones.
+            Those with aliases of their own are:
             - 'jhu': Johns Hopkins University database.
             - 'worldometers': Worldometers database.
             - 'owid': Our World in Data database.
@@ -343,9 +350,32 @@ class GeoManager:
             A list of translated country names corresponding to the input list.
             If a country name does not have a translation in the specified database,
             the original name is returned.
+
+        Notes
+        -----
+        The common aliases settle the names pycountry would otherwise have to
+        guess with its fuzzy search, whatever the database, and a name typed
+        in ``where``: those of the sources (jhu's 'Russia'), of the list of the
+        world's countries ('State Of Palestine') and of the groupings ('The
+        Gambia'). All thirteen were guessed right, but a guess is not a rule
+        (audit of the geographic matching, November 2026).
         """
-        translation_dict={}
         # Caution : keys need to be in title mode, i.e. first letter capitalized
+        translation_dict={
+            "Brunei":"BRN",
+            "Cote D'Ivoire":"CIV",
+            "Falkland Islands":"FLK",
+            "Holy See":"VAT",
+            "Micronesia":"FSM",
+            "Russia":"RUS",
+            "Saint Barthelemy":"BLM",
+            "Saint Helena":"SHN",
+            "Saint Martin":"MAF",
+            "São Tomé And Príncipe":"STP",
+            "State Of Palestine":"PSE",
+            "The Gambia":"GMB",
+            "Turks And Caicos":"TCA",
+            }
         if db=='jhu':
             translation_dict.update({\
                 "Congo (Brazzaville)":"Republic of the Congo",\

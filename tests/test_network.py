@@ -356,6 +356,48 @@ def test_get_names_the_closest_variable_to_an_unknown_one():
         pf.get(which="cur_hops", when="31/12/2021")
 
 
+def test_world_and_grouping_names_resolve_without_a_guess(monkeypatch):
+    """The names pycountry used to guess now resolve by the common aliases.
+
+    Thirteen names went through its fuzzy search: four of jhu's, seven of the
+    list of the world's countries, two of the groupings' pages. The fuzzy
+    search is forbidden here, so a new name that needs it fails.
+    """
+    import pycountry
+
+    def forbidden(query):
+        raise AssertionError(f"{query!r} left to pycountry's fuzzy search")
+
+    monkeypatch.setattr(pycountry.countries, "search_fuzzy", forbidden)
+    expected = {
+        "Brunei": "BRN", "Cote d'Ivoire": "CIV", "Falkland Islands": "FLK",
+        "Holy See": "VAT", "Micronesia": "FSM", "Russia": "RUS",
+        "Saint Barthelemy": "BLM", "Saint Helena": "SHN", "Saint Martin": "MAF",
+        "São Tomé and Príncipe": "STP", "State of Palestine": "PSE",
+        "The Gambia": "GMB", "Turks and Caicos": "TCA",
+    }
+    iso3 = geo.GeoManager("iso3")
+    assert iso3.to_standard(list(expected), output="dict") == expected
+    names = geo.GeoManager("name")
+    for region in names.get_GeoRegion().get_region_list():
+        names.to_standard(region, output="list", interpret_region=True)
+    for db in ("owid", "europa", "mpoxgh"):
+        world = names.get_GeoRegion().get_countries_from_region("World")
+        names.to_standard(world, output="dict", db=db)
+
+
+def test_micronesia_is_the_country_or_the_m49_subregion_as_asked():
+    """An ambiguous name: the country, or the subregion when groupings are read.
+
+    The common aliases map 'Micronesia' to the Federated States; for
+    ``where``, which interprets groupings, it stays the UN M49 subregion.
+    """
+    iso3 = geo.GeoManager("iso3")
+    assert iso3.to_standard("Micronesia") == ["FSM"]
+    region = iso3.to_standard("Micronesia", output="list", interpret_region=True)
+    assert {"FSM", "GUM", "KIR", "MHL", "NRU", "PLW"} <= set(region)
+
+
 def test_spf_vaccination_counts_the_all_ages_class_once():
     """The vaccination file of spf gives each age class and, as class 0, all ages.
 
