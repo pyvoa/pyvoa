@@ -448,6 +448,48 @@ def test_micronesia_is_the_country_or_the_m49_subregion_as_asked():
     assert {"FSM", "GUM", "KIR", "MHL", "NRU", "PLW"} <= set(region)
 
 
+def test_a_sum_normalised_by_population_leaves_out_places_without_one():
+    """A sum normalised by population divides the count of the places that have one by it.
+
+    jhu-usa's territories have no population in the US geography: their cases
+    went into the sum alone, raising the national rate by 0.56% (reviewer 4
+    asked for "the sum of counts divided by the sum of eligible populations").
+    """
+    import pyvoa.front as pf
+
+    pf.setwhom("jhu-usa")
+    whole = pf.get(which="tot_cases", option=["sumall", "normalize:pop1M"],
+                   when="31/12/2021", output="pandas")
+    raw = pf.get(which="tot_cases", when="31/12/2021", output="pandas")
+    population = (geo.GeoCountry("USA").get_data()
+                  .assign(key=lambda d: d["name_subregion"].str.upper())
+                  .set_index("key")["population_subregion"].dropna())
+    counts = raw.assign(key=raw["where"].astype(str).str.upper()).set_index("key")["tot_cases"]
+    known = counts.index.intersection(population.index)
+    assert len(known) < len(counts)          # Puerto Rico, Guam... have none
+    rate = whole[next(c for c in whole.columns if "normalize" in c)].iloc[0]
+    assert rate == pytest.approx(counts[known].sum() / population[known].sum() * 1e6)
+
+
+def test_overlapping_groupings_and_mixed_levels_count_each_place_once():
+    """A country in two groupings, a department in its region: counted once."""
+    import pyvoa.front as pf
+
+    pf.setwhom("owid")
+    both = pf.get(which="total_cases", where=["European Union", "G7"], option="sumall",
+                  when="01/06/2022", output="pandas")
+    each = pf.get(which="total_cases", where=["European Union", "G7"],
+                  when="01/06/2022", output="pandas")
+    assert each["where"].is_unique and len(each) == 31
+    assert both["total_cases sumall"].iloc[0] == each["total_cases"].sum()
+    pf.setwhom("spf")
+    mixed = pf.get(which="cur_hosp", where=["Ile-de-France", "Paris"], option="sumall",
+                   when="31/12/2021", output="pandas")
+    region = pf.get(which="cur_hosp", where="Ile-de-France", option="sumall",
+                    when="31/12/2021", output="pandas")
+    assert mixed["cur_hosp sumall"].iloc[0] == region["cur_hosp sumall"].iloc[0]
+
+
 def test_spf_vaccination_counts_the_all_ages_class_once():
     """The vaccination file of spf gives each age class and, as class 0, all ages.
 

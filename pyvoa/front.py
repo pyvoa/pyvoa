@@ -932,6 +932,13 @@ class front:
         redistributes a decrease of a running total over the days before it,
         so as to keep the total. ``when`` is cut last: a value does not depend
         on the range asked for.
+
+        With 'sumall', a location named twice -- by itself and through a
+        grouping or a region it belongs to -- counts once, and
+        'normalize:...' gives the rate of the group: the count of its
+        locations whose population is known, over that population, not a sum
+        of rates. A location without a known population is left out of both,
+        and a warning names it.
         """
         return kwargs['input']
 

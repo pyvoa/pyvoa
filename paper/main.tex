@@ -498,8 +498,10 @@ territories next to the mainland or omit them. Finally, \texttt{GPDBuilder}
 joins the table to the geometries, yielding a single geopandas
 \texttt{GeoDataFrame}~\cite{geopandas} held internally. \rev{Table~\ref{tab:geoexamples}
 shows how names that differ, collide or follow a change of boundaries are
-settled. Across the 23 data resources, the descriptors yield 2\,507 location
-identifiers: 2\,494 match a unit of the geography, the others are left out
+settled. Across the 23 data resources, the 2\,946 location identifiers of
+the source files become 2\,507 under the rules of the descriptors (counties
+summed into states, territories into their country, spellings unified):
+2\,494 match a unit of the geography, the others are left out
 on purpose (national totals listed among regions, cruise ships, Berlin's
 districts given beside Berlin as a whole), and none is left unmatched
 (Supplementary Material~S3). An identifier that matched no unit would be
@@ -509,6 +511,11 @@ such as cases of no known province, are left out with a warning stating their
 share, 1.4\% of the Belgian cases of \texttt{sciensano} and about 3\% of the
 Chilean ones of \texttt{minciencia}: a sum over sub-national units then falls
 short of the national figure by as much.}
+\revnote{Somme normalisée (A3.1 f ; R4.4) : un lieu sans population connue
+(Porto Rico, Guam… dans \texttt{jhu-usa}) entrait au numérateur sans entrer
+au dénominateur : +0,56~\% sur le taux des États-Unis ; corrigé (commit
+ci-dessous). Recouvrements et niveaux mélangés vérifiés : chaque lieu compte
+une fois ; tests de régression.}
 \revnote{Identifiants non reconnus et lignes sans lieu (A3.1 e et f ; R2.6,
 R4.4, R6.6, E.1) : bilan chiffré de l'audit \texttt{geographie} ; option
 retenue par Tristan le 30 novembre : vérification hebdomadaire dans la CI et
@@ -660,7 +667,10 @@ r_t = 10^{6}\,\frac{\sum_i x_{i,t}}{\sum_i P_i},
 \end{equation}
 \rev{give \texttt{'daily'}, \texttt{'weekly'}, \texttt{'smooth7'}, and
 \texttt{'normalize:pop1M'} for a value $x$ summed over the selected locations
-$i$ of population $P_i$ (one location without \texttt{'sumall'}). Smoothing
+$i$ of population $P_i$ (one location without \texttt{'sumall'})\rev{: the
+rate of a group is its count over its population, not a sum of rates. A
+location without a known population is left out of both, with a warning, and
+a location named twice, by itself and through a grouping, counts once}. Smoothing
 comes before the difference, so that \texttt{what='daily',
 option='smooth7'} averages the last seven daily values. A value that would
 need days before the first one is left undefined. Negative differences,

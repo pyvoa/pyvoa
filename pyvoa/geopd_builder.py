@@ -627,6 +627,13 @@ class GPDBuilder:
                 # dates) took more memory than the machine had
                 # temp["geometry"] = temp["geometry"].buffer(0)
                 geometryjoined = temp.loc[temp.date == temp.date.max()]["geometry"].buffer(0).unary_union
+                if has_normalize:
+                    # the rate of a grouping is the count of the members whose
+                    # population is known over that population: a member
+                    # without one is left out of both, as normbypop() says.
+                    # Its count used to go into the sum alone -- Puerto Rico's,
+                    # Guam's... raised jhu-usa's rate by 0.56% (reviewer 4)
+                    temp = temp.loc[temp['population'].notna()]
                 # a location with no value on a date counts with its last one
                 # (Olivier Dadoun, d7197e3: the histograms of sumall), a
                 # running total with its value interpolated over a gap
@@ -963,7 +970,8 @@ class GPDBuilder:
     nopop = sorted(uniquepandy.loc[uniquepandy[pop_field].isna(), 'where'].astype(str).unique())
     if nopop and nopop != getattr(self, '_nopop_warned', None):
         PyvoaWarning('No population is known for '+', '.join(nopop)
-                     +': their normalised values are left empty.')
+                     +': their normalised values are left empty, and a sum'
+                     +' normalised by population (sumall) leaves them out.')
     self._nopop_warned = nopop
     if pop_field not in pandy.columns:
         pandy = pd.merge(pandy,uniquepandy,on='where',how='outer')

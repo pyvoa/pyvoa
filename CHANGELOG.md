@@ -22,6 +22,10 @@
   cases in `europa` were twice too high from March 2020 to June 2021,
   `minciencia` doubled every commune on its last date, 8 January 2021, and
   `owid` the GDP of the Faroe Islands and East Timor.
+- sumall + normalize: the rate of a group leaves out, from its count as from
+  its population, the locations whose population is unknown; their counts
+  went into the sum alone (jhu-usa's territories raised the national rate by
+  0.56%).
 - groupings: every grouping stands for its members on 1 January 2021, in
   the middle of the COVID-19 years most databases cover. Nine were read from
   web pages and gave their state when archived: ECOWAS lacked Mali and
