@@ -22,6 +22,9 @@
   cases in `europa` were twice too high from March 2020 to June 2021,
   `minciencia` doubled every commune on its last date, 8 January 2021, and
   `owid` the GDP of the Faroe Islands and East Timor.
+- charts: location names are cut at 25 characters by default instead of 20
+  (`maxlettersdisplayed`), so that every French department, US state or
+  Spanish province shows whole ("Alpes-de-Haute-Provence").
 - names: a location is named as its geography writes it -- "Bouches-du-Rhône",
   "Meißen", "Bosnia and Herzegovina" -- instead of title-cased ("Bouches-Du-Rhône",
   "Meissen", "Bosnia And Herzegovina"); some 270 names change, those the

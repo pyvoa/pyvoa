@@ -1127,7 +1127,7 @@ class front:
             The scale of the value axis. Defaults to 'linear'.
         maxlettersdisplayed : int, optional
             Length past which a location name is cut in the labels, legends and
-            tooltips of the chart, followed by '...'; 20 by default, 5 at least.
+            tooltips of the chart, followed by '...'; 25 by default, 5 at least.
             Two names cut to the same label keep their full length. The data
             themselves are not affected: :meth:`get` returns the names whole.
         maxcountrydisplayed : int, optional
@@ -1261,7 +1261,7 @@ class front:
             The scale of the value axis. Defaults to 'linear'.
         maxlettersdisplayed : int, optional
             Length past which a location name is cut in the labels, legends and
-            tooltips of the chart, followed by '...'; 20 by default, 5 at least.
+            tooltips of the chart, followed by '...'; 25 by default, 5 at least.
             Two names cut to the same label keep their full length. The data
             themselves are not affected: :meth:`get` returns the names whole.
         maxcountrydisplayed : int, optional
@@ -1410,7 +1410,7 @@ class front:
             The scale of the value axis. Defaults to 'linear'.
         maxlettersdisplayed : int, optional
             Length past which a location name is cut in the labels, legends and
-            tooltips of the chart, followed by '...'; 20 by default, 5 at least.
+            tooltips of the chart, followed by '...'; 25 by default, 5 at least.
             Two names cut to the same label keep their full length. The data
             themselves are not affected: :meth:`get` returns the names whole.
         maxcountrydisplayed : int, optional

@@ -1090,6 +1090,18 @@ def test_gather_others_ignores_minshare_without_a_positive_total():
     assert list(tools.gather_others(frame, "v", 12, 0.02)["where"]) == ["A", "B"]
 
 
+def test_the_default_cut_leaves_every_french_department_whole():
+    # 20 cut "Alpes-de-Haute-Provence" and "Territoire de Belfort" in the
+    # paper's Fig. 4 (reviewer 2, point 11)
+    from pyvoa.kwargs_options import InputOption
+
+    default = InputOption().d_graphicsinput_args["maxlettersdisplayed"]
+    assert default == 25
+    names = pd.Series(["Alpes-de-Haute-Provence", "Territoire de Belfort",
+                       "Collectivités d'outre-mer"])
+    assert list(tools.shorten_locations(names, default)) == list(names)
+
+
 def test_shorten_locations_never_cuts_below_five_letters():
     assert list(tools.shorten_locations(pd.Series(["Luxembourg"]), 2)) == ["Luxem..."]
 
