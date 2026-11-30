@@ -386,6 +386,31 @@ def test_world_and_grouping_names_resolve_without_a_guess(monkeypatch):
         names.to_standard(world, output="dict", db=db)
 
 
+def test_common_country_names_typed_in_where_resolve_by_a_rule(monkeypatch):
+    """Common English names resolve by the aliases; Kosovo is refused.
+
+    pycountry refused 'Turkey', 'Ivory Coast' or 'Burma', guessed 'Holland'
+    or 'Vatican', and guessed Kosovo as Serbia (audit of November 2026).
+    """
+    import pycountry
+
+    def forbidden(query):
+        raise AssertionError(f"{query!r} left to pycountry's fuzzy search")
+
+    monkeypatch.setattr(pycountry.countries, "search_fuzzy", forbidden)
+    expected = {
+        "Burma": "MMR", "Cape Verde": "CPV", "Congo": "COG", "DR Congo": "COD",
+        "Democratic Republic of the Congo": "COD", "East Timor": "TLS",
+        "Holland": "NLD", "Ivory Coast": "CIV", "Korea, South": "KOR",
+        "Macedonia": "MKD", "Palestine": "PSE", "Swaziland": "SWZ",
+        "The Bahamas": "BHS", "Turkey": "TUR", "UK": "GBR", "Vatican": "VAT",
+    }
+    iso3 = geo.GeoManager("iso3")
+    assert iso3.to_standard(list(expected), output="dict") == expected
+    with pytest.raises(geo.PyvoaError, match="Kosovo has no ISO 3166 code"):
+        iso3.to_standard("Kosovo")
+
+
 def test_micronesia_is_the_country_or_the_m49_subregion_as_asked():
     """An ambiguous name: the country, or the subregion when groupings are read.
 

@@ -284,6 +284,10 @@ class GeoManager:
             else:
                 if len(c)==0:
                     n1='' #None
+                elif c=='Kosovo':
+                    # pycountry's fuzzy search answered Serbia
+                    raise PyvoaError('Kosovo has no ISO 3166 code: pyvoa leaves it out of '
+                        'its databases, as their sources do or as their descriptors drop it.')
                 else:
                     try:
                         n0=pc.countries.lookup(c)
@@ -357,8 +361,12 @@ class GeoManager:
         guess with its fuzzy search, whatever the database, and a name typed
         in ``where``: those of the sources (jhu's 'Russia'), of the list of the
         world's countries ('State Of Palestine') and of the groupings ('The
-        Gambia'). All thirteen were guessed right, but a guess is not a rule
-        (audit of the geographic matching, November 2026).
+        Gambia'), all thirteen guessed right, and common English names
+        pycountry refused ('Turkey', 'Ivory Coast', 'Burma') or guessed
+        ('Holland', 'Vatican'). 'Congo' stays the Republic of the Congo, as in
+        ISO 3166; Kosovo, which ISO 3166 does not list and which pycountry
+        guessed as Serbia, is refused by ``to_standard`` (audit of the
+        geographic matching, November 2026).
         """
         # Caution : keys need to be in title mode, i.e. first letter capitalized
         translation_dict={
@@ -375,6 +383,25 @@ class GeoManager:
             "State Of Palestine":"PSE",
             "The Gambia":"GMB",
             "Turks And Caicos":"TCA",
+            # common English names that pycountry refused, or guessed, when
+            # typed in 'where' (same audit): none is ambiguous
+            "Burma":"MMR",
+            "Cape Verde":"CPV",
+            "Democratic Republic Of Congo":"COD",
+            "Democratic Republic Of The Congo":"COD",
+            "Dr Congo":"COD",
+            "East Timor":"TLS",
+            "Holland":"NLD",
+            "Ivory Coast":"CIV",
+            "Korea, North":"PRK",
+            "Korea, South":"KOR",
+            "Macedonia":"MKD",
+            "Palestine":"PSE",
+            "Swaziland":"SWZ",
+            "The Bahamas":"BHS",
+            "Turkey":"TUR",
+            "Uk":"GBR",
+            "Vatican":"VAT",
             }
         if db=='jhu':
             translation_dict.update({\

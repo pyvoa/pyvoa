@@ -25,7 +25,11 @@
 - places: thirteen country names that pycountry's fuzzy search used to
   guess (rightly), from the sources, the list of the world's countries and
   the groupings' pages, now resolve through common aliases; `where`
-  keeps reading 'Micronesia' as the UN M49 subregion.
+  keeps reading 'Micronesia' as the UN M49 subregion. Common English names
+  that `where` refused ('Turkey', 'Ivory Coast', 'Burma', 'East Timor',
+  'DR Congo'…) or guessed ('Holland', 'Vatican') resolve too, and 'Kosovo',
+  which ISO 3166 does not list and which was read as Serbia, is refused
+  with an explanation.
 - errors: a variable the database, or the table passed as `input`, does not
   hold gives a `PyvoaError` naming the closest one there is, instead of a
   bare `KeyError` from pandas.
