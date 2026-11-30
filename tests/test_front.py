@@ -277,6 +277,12 @@ def test_sumall_adds_only_the_series_already_started(late_frame):
     assert total['2021-03-05'] == 5.0 + 40.0
 
 
+def test_which_names_a_variable_an_in_house_frame_lacks(in_house_frame):
+    # it used to surface as a bare KeyError from pandas
+    with pytest.raises(pf.PyvoaError, match="'cur_rae' \\(did you mean 'cur_rea'\\?\\)"):
+        pf.get(input=in_house_frame, which='cur_rae')
+
+
 def test_where_names_what_an_in_house_frame_lacks(in_house_frame):
     with pytest.raises(pf.PyvoaError, match='Not in your table: Paris'):
         pf.get(input=in_house_frame, which='cur_rea', where=['Ain', 'Paris'])

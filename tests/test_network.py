@@ -347,6 +347,15 @@ def test_get_daily_on_a_single_date_matches_the_same_day_of_a_range():
             == _by_where(last.dropna(subset=["cur_hosp daily"]), "cur_hosp daily"))
 
 
+def test_get_names_the_closest_variable_to_an_unknown_one():
+    """A variable the database lacks gives a PyvoaError, not pandas' KeyError."""
+    import pyvoa.front as pf
+
+    pf.setwhom("spf")
+    with pytest.raises(pf.PyvoaError, match="did you mean 'cur_hosp'"):
+        pf.get(which="cur_hops", when="31/12/2021")
+
+
 def test_spf_vaccination_counts_the_all_ages_class_once():
     """The vaccination file of spf gives each age class and, as class 0, all ages.
 

@@ -22,6 +22,9 @@
   cases in `europa` were twice too high from March 2020 to June 2021,
   `minciencia` doubled every commune on its last date, 8 January 2021, and
   `owid` the GDP of the Faroe Islands and East Timor.
+- errors: a variable the database, or the table passed as `input`, does not
+  hold gives a `PyvoaError` naming the closest one there is, instead of a
+  bare `KeyError` from pandas.
 - examples: the frame printed after Fig. 4, in `paper_examples.py` and
   `PaperExamples.ipynb`, is read with the keywords of the histogram, without
   `what='daily'`: its column is `cur_hosp normalize:pop1M`, as in the paper.

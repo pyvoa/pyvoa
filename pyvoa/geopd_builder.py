@@ -14,6 +14,7 @@ https://pyvoa.org/
 """
 
 import datetime as dt
+import difflib
 import re
 
 import geopandas as gpd
@@ -690,6 +691,23 @@ class GPDBuilder:
        # what  = kwargs.get('what')
        when  = kwargs.get('when')
        where = kwargs.get('where')
+       # a variable the table does not hold is named here, with the closest
+       # one there is; it used to surface as a bare KeyError from pandas, as
+       # owid's 'gdp_per_capita', which pyvoa calls 'total_gdp_per_capita'
+       if kwargs['kwargsuser']['input'].empty:
+           available = list(self.listwhich(self.db))
+       else:
+           available = [c for c in input.columns if c not in ('date', 'where', 'code', 'geometry')]
+       unknown = [w for w in flat_list(which) if w not in available]
+       if unknown:
+           close = {w: difflib.get_close_matches(str(w), available, n=1) for w in unknown}
+           hints = [f"'{w}' (did you mean '{c[0]}'?)" if c else f"'{w}'"
+                    for w, c in close.items()]
+           if kwargs['kwargsuser']['input'].empty:
+               where_to_look = ' in ' + str(self.db) + ': listwhich() gives the ones available.'
+           else:
+               where_to_look = ': your table has ' + ', '.join(map(str, available)) + '.'
+           raise PyvoaError('Unknown variable ' + ', '.join(hints) + where_to_look)
        if kwargs['kwargsuser']['input'].empty:
            remove_all_execept_which = [x for x in self.listwhich(self.db) if x not in which]
            input = input.drop(columns=remove_all_execept_which)
