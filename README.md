@@ -113,8 +113,8 @@ pyvoa includes 23 databases. `pf.listwhom()` returns the keys listed below, and 
 
 By default, data are retrieved from Zenodo mirrors where available, preserving reproducibility even after the original files become unavailable. The *Availability* column indicates where each database can be accessed:
 
-- **both**: available from a Zenodo mirror and a live online source. Nineteen databases fall into this category, although an accessible source is not necessarily still updated.
-- **both (live recommended)**: `measles-usa`, included among those nineteen, tracks an ongoing epidemic. Its mirror preserves a snapshot, while the live online source provides more recent data.
+- **archive and live**: available from a Zenodo mirror and a live online source. Nineteen databases fall into this category, although an accessible source is not necessarily still updated.
+- **archive and live (live recommended)**: `measles-usa`, included among those nineteen, tracks an ongoing epidemic. Its mirror preserves a snapshot, while the live online source provides more recent data.
 - **archive only**: the original sources are no longer accessible for three databases. `phe` lost its API host, while files used by `minciencia` and `moh` were renamed or withdrawn.
 - **live only**: `ebolardc` has no Zenodo mirror, so archive mode automatically falls back to the live online source. The database transcribes situation reports from the Institut National de Santé Publique, whose permission is required before republication.
 
@@ -124,29 +124,29 @@ The *Licence* column refers to the data licence specified by the provider and re
 
 | Key | Disease | Coverage | Period (archived data) | Granularity | Source | Licence | Availability |
 |---|---|---|---|---|---|---|---|
-| `covid19india` | COVID-19 | India | 2020-01-30 – 2021-06-01 | region | covid19india.org | CC BY 4.0 | both |
-| `covidtracking` | COVID-19 | United States | 2020-01-14 – 2021-03-07 | subregion (states) | The COVID Tracking Project | CC BY 4.0 | both |
-| `dgs` | COVID-19 | Portugal | 2020-11-11 – 2022-03-03 | region | Direção-Geral da Saúde, via DSSG Portugal | GPL-3.0 (DSSG compilation; DGS data without a published licence) | both |
-| `dpc` | COVID-19 | Italy | 2020-02-24 – 2025-01-08 | region | Dipartimento della Protezione Civile | CC BY 4.0 | both |
+| `covid19india` | COVID-19 | India | 2020-01-30 – 2021-06-01 | region | covid19india.org | CC BY 4.0 | archive and live |
+| `covidtracking` | COVID-19 | United States | 2020-01-14 – 2021-03-07 | subregion (states) | The COVID Tracking Project | CC BY 4.0 | archive and live |
+| `dgs` | COVID-19 | Portugal | 2020-11-11 – 2022-03-03 | region | Direção-Geral da Saúde, via DSSG Portugal | GPL-3.0 (DSSG compilation; DGS data without a published licence) | archive and live |
+| `dpc` | COVID-19 | Italy | 2020-02-24 – 2025-01-08 | region | Dipartimento della Protezione Civile | CC BY 4.0 | archive and live |
 | `ebolardc` | Ebola disease (Bundibugyo virus) | Democratic Republic of the Congo | from 2026-05-14 (live) | subregion (health zones) | Institut National de Santé Publique, via INRB/UMIE | INSP terms: attribution and permission required before republication | live only |
-| `escovid19data` | COVID-19 | Spain | 2020-02-09 – 2023-07-02 | subregion (provinces) | escovid19data | CC BY 4.0 | both |
-| `europa` | COVID-19 | worldwide, except Czechia (missing upstream) | 2020-01-03 – 2023-05-03 | country | European Commission, Joint Research Centre | CC BY 4.0 | both |
-| `govcy` | COVID-19 | Cyprus | 2020-03-09 – 2022-04-14 | country | Government of Cyprus | CC BY 4.0 | both |
-| `imed` | COVID-19 | Greece | 2020-02-26 – 2022-12-20 | subregion | iMEdD Lab | CC BY-NC 4.0 | both |
-| `jhu` | COVID-19 | worldwide | 2020-01-22 – 2023-03-09 | country | Johns Hopkins University CSSE | CC BY 4.0 | both |
-| `jhu-usa` | COVID-19 | United States | 2020-01-22 – 2023-03-09 | subregion (states) | Johns Hopkins University CSSE | CC BY 4.0 | both |
-| `jpnmhlw` | COVID-19 | Japan | 2020-05-09 – 2023-05-09 | subregion (prefectures) | Ministry of Health, Labour and Welfare | CC BY 4.0 (via Public Data License 1.0) | both |
-| `measles-usa` | measles | United States | 2025-01-16 – 2026-10-02 | subregion (states) | Johns Hopkins University Measles Tracking Team | CC BY 4.0 | both (live recommended) |
+| `escovid19data` | COVID-19 | Spain | 2020-02-09 – 2023-07-02 | subregion (provinces) | escovid19data | CC BY 4.0 | archive and live |
+| `europa` | COVID-19 | worldwide, except Czechia (missing upstream) | 2020-01-03 – 2023-05-03 | country | European Commission, Joint Research Centre | CC BY 4.0 | archive and live |
+| `govcy` | COVID-19 | Cyprus | 2020-03-09 – 2022-04-14 | country | Government of Cyprus | CC BY 4.0 | archive and live |
+| `imed` | COVID-19 | Greece | 2020-02-26 – 2022-12-20 | subregion | iMEdD Lab | CC BY-NC 4.0 | archive and live |
+| `jhu` | COVID-19 | worldwide | 2020-01-22 – 2023-03-09 | country | Johns Hopkins University CSSE | CC BY 4.0 | archive and live |
+| `jhu-usa` | COVID-19 | United States | 2020-01-22 – 2023-03-09 | subregion (states) | Johns Hopkins University CSSE | CC BY 4.0 | archive and live |
+| `jpnmhlw` | COVID-19 | Japan | 2020-05-09 – 2023-05-09 | subregion (prefectures) | Ministry of Health, Labour and Welfare | CC BY 4.0 (via Public Data License 1.0) | archive and live |
+| `measles-usa` | measles | United States | 2025-01-16 – 2026-10-02 | subregion (states) | Johns Hopkins University Measles Tracking Team | CC BY 4.0 | archive and live (live recommended) |
 | `minciencia` | COVID-19 | Chile | 2020-03-30 – 2021-01-08 | subregion | Ministerio de Ciencia, Tecnología, Conocimiento e Innovación | CC0 1.0 | archive only |
 | `moh` | COVID-19 | Malaysia | 2020-01-25 – 2025-05-31 | subregion (states) | Ministry of Health | Open Data 1.0 Government of Malaysia | archive only |
-| `mpoxgh` | mpox | worldwide | 2022-05-01 – 2026-04-30 | country | Global.health, via Our World in Data | CC BY 4.0 | both |
-| `owid` | COVID-19 | worldwide | 2020-01-01 – 2024-08-14 | country | Our World in Data | CC BY 4.0 | both |
+| `mpoxgh` | mpox | worldwide | 2022-05-01 – 2026-04-30 | country | Global.health, via Our World in Data | CC BY 4.0 | archive and live |
+| `owid` | COVID-19 | worldwide | 2020-01-01 – 2024-08-14 | country | Our World in Data | CC BY 4.0 | archive and live |
 | `phe` | COVID-19 | United Kingdom | 2020-01-30 – 2023-11-22 | subregion | Public Health England / UKHSA | OGL v3.0 | archive only |
-| `rki` | COVID-19 | Germany | 2020-03-02 – 2023-01-26 | subregion (*Kreise*) | Robert Koch Institute, via covid-19-germany-gae (J.-P. Gehrcke) | dl-de/by-2-0 | both |
-| `sciensano` | COVID-19 | Belgium | 2020-03-01 – 2025-04-30 | region | Sciensano | CC0 1.0 | both |
-| `spf` | COVID-19 | France | 2020-03-18 – 2023-07-10 | subregion (*départements*) | Santé publique France | Licence Ouverte / Etalab 2.0 | both |
-| `spfnational` | COVID-19 | France | 2020-03-18 – 2023-06-30 | country | Santé publique France | Licence Ouverte / Etalab 2.0 | both |
-| `sumeau` | COVID-19 (SARS-CoV-2 in wastewater) | France | 2022-08-01 – 2026-10-12 | country | Santé publique France (SUM'Eau) | Licence Ouverte / Etalab 2.0 | both |
+| `rki` | COVID-19 | Germany | 2020-03-02 – 2023-01-26 | subregion (*Kreise*) | Robert Koch Institute, via covid-19-germany-gae (J.-P. Gehrcke) | dl-de/by-2-0 | archive and live |
+| `sciensano` | COVID-19 | Belgium | 2020-03-01 – 2025-04-30 | region | Sciensano | CC0 1.0 | archive and live |
+| `spf` | COVID-19 | France | 2020-03-18 – 2023-07-10 | subregion (*départements*) | Santé publique France | Licence Ouverte / Etalab 2.0 | archive and live |
+| `spfnational` | COVID-19 | France | 2020-03-18 – 2023-06-30 | country | Santé publique France | Licence Ouverte / Etalab 2.0 | archive and live |
+| `sumeau` | COVID-19 (SARS-CoV-2 in wastewater) | France | 2022-08-01 – 2026-10-12 | country | Santé publique France (SUM'Eau) | Licence Ouverte / Etalab 2.0 | archive and live |
 
 The *Period* column gives the first and last dates of the archived data, as `tests/test_sources.py` compares them with their source. Several providers have stopped updating their COVID-19 datasets; in live mode, a database its provider still updates extends past this period, and `pf.setwhom()` displays the latest date when a database is selected. The disease, the licence and the availability of each database also come from its JSON descriptor: `pf.listwhom(detailed=True)` returns them, with no network needed, and `pf.setwhom()` recalls them when it selects a database, unless the verbosity is 0.
 

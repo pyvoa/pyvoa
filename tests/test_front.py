@@ -363,7 +363,7 @@ def test_listwhom_detailed_tells_disease_licence_and_availability():
     assert whom.loc["imed", "licence"] == "CC BY-NC 4.0"
     assert whom.loc["ebolardc", "availability"] == "live only"
     assert whom.loc["phe", "availability"] == "archive only"
-    assert whom.loc["owid", "availability"] == "both"
+    assert whom.loc["owid", "availability"] == "archive and live"
     assert (whom["licence"] != "").all() and (whom["disease"] != "").all()
 
 
@@ -382,5 +382,5 @@ def test_the_summary_of_setwhom_gives_the_catalogue_entry(
     front.get_echoinfo({"lwhich": ["tot_cases"], "lwhere": ["Achaia"],
                         "mypd": pd.DataFrame({"date": dates})})
     out = capsys.readouterr().out
-    for said in ("Disease :  COVID-19", "CC BY-NC 4.0", "Availability :  both"):
+    for said in ("Disease :  COVID-19", "CC BY-NC 4.0", "Availability :  archive and live"):
         assert (said in out) is shown

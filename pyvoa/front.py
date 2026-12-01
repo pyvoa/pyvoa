@@ -1570,7 +1570,7 @@ class front:
             The database names, sorted; or, if ``detailed``, a DataFrame indexed
             by them, with their 'disease', their 'iso3' code, their
             'granularity', the 'licence' of their data and their
-            'availability': 'both' (archive and live), 'archive only' or 'live
+            'availability': 'archive and live', 'archive only' or 'live
             only'. These come from the JSON descriptors, so they are listed
             without any network. The variables are not listed: they are only
             known once a database is parsed, see :meth:`listwhich`.
@@ -1612,7 +1612,7 @@ class front:
         dict
             'disease', 'iso3', 'granularity', 'licence' and 'availability':
             'live only' without a Zenodo mirror, 'archive only' with a dataset
-            dead upstream, 'both' otherwise.
+            dead upstream, 'archive and live' otherwise.
         """
         datasets = meta['datasets']
         if not all('zenodo.org' in d['urldata'] for d in datasets):
@@ -1620,7 +1620,7 @@ class front:
         elif any(d.get('archiveonly') for d in datasets):
             availability = 'archive only'
         else:
-            availability = 'both'
+            availability = 'archive and live'
         return {'disease': meta.get('disease', ''),
                 'iso3': meta['geoinfo']['iso3'],
                 'granularity': meta['geoinfo']['granularity'],

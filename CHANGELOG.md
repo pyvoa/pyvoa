@@ -42,7 +42,7 @@
   resolved to their newest releases, against the published vulnerabilities.
 - catalogue: every descriptor declares its `disease` and the `licence` of its
   data, and `pf.listwhom(detailed=True)` returns them with the availability
-  of each database (both, archive only, live only), from the descriptors
+  of each database (archive and live, archive only, live only), from the descriptors
   alone, with no network; `pf.setwhom()` recalls them in the summary it
   prints, unless the verbosity is 0. The README table gains the disease and the period
   of the archived data; `tests/test_readme.py` checks the disease and the

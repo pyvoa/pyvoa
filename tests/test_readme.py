@@ -20,7 +20,8 @@ ROOT = Path(__file__).resolve().parents[1]
 README = ROOT / "README.md"
 DATADIR = ROOT / "pyvoa" / "data"
 
-READ_FROM = {"both", "both (live recommended)", "archive only", "live only"}
+READ_FROM = {"archive and live", "archive and live (live recommended)", "archive only",
+             "live only"}
 
 
 @pytest.fixture(scope="module")
