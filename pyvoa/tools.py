@@ -59,6 +59,9 @@ _verbose_mode = 1 # default
 _live_mode = False
 
 maintmpdir=os.path.join(Path.home(),".cache")
+# seconds to connect, and to wait for the next bytes, before a download gives
+# up: without it a server that stops answering would hang the session
+DOWNLOAD_TIMEOUT=(30,300)
 tmpdir=os.path.join(maintmpdir,"pyvoa.data"+"_"+getuser())
 pklpath=tmpdir
 
@@ -634,6 +637,13 @@ def get_local_from_url(url,expiration_time=0,suffix='',live=False):
     follows it, and passes live=True for the data files it reads upstream.
     Every other download, the geographic references above all, comes from
     the archive whatever the mode.
+
+    A download gives up after DOWNLOAD_TIMEOUT (30 s to connect, 300 s
+    without receiving anything). An error page is never stored, and a file
+    is written aside then renamed, so that a cut-short write leaves no
+    truncated copy. When the server cannot be reached and a copy is stored,
+    that copy is used, with a warning giving its date; without one, a
+    PyvoaError is raised.
     """
     # Archived files never change, so they are downloaded once and for all.
     # In live mode the caller's expiration time is honoured, so that upstream
@@ -671,6 +681,7 @@ def get_local_from_url(url,expiration_time=0,suffix='',live=False):
             verb('Should use '+local_filename+', but it appears as empty. That\'s why we do not use it.')
 
     # if not : download the file in tmp area
+    cached=local_filename if local_file_exists else None
     local_filename=local_tmp_filename
     try:
         #headers = {'User-Agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_10_1) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/39.0.2171.95 Safari/537.36'}
@@ -680,24 +691,33 @@ def get_local_from_url(url,expiration_time=0,suffix='',live=False):
             archived='https://zenodo.org/api/records/23601685/files/'+local_base_filename+'/content'
             verb('Instead of using original URL '+url)
             verb('using zenodo archived file '+archived)
-            urlfile = requests.get(archived, allow_redirects=True,headers=headers)
+            urlfile = requests.get(archived, allow_redirects=True,headers=headers,timeout=DOWNLOAD_TIMEOUT)
             if not urlfile.ok or len(urlfile.content) < 1000:
                 # nothing archived under that name, as for a database added
                 # after the last archive was published : take the original one
                 verb('No archived version of '+url+' . Using the original source.')
                 urlfile = None
         if urlfile is None:
-            urlfile = requests.get(url, allow_redirects=True,headers=headers) # adding headers for server which does not accept no browser presentation
+            urlfile = requests.get(url, allow_redirects=True,headers=headers,timeout=DOWNLOAD_TIMEOUT) # adding headers for server which does not accept no browser presentation
             # an error page (a 429 or a 503 of Zenodo under load) must not be
             # cached as if it were the data : in archive mode it would never be
             # downloaded again
             urlfile.raise_for_status()
-        with open(local_filename,'wb') as fp:
+        # written aside then renamed: a write cut short never leaves a
+        # truncated file, which the cache would take for the data for good
+        # with open(local_filename,'wb') as fp:
+        with open(local_filename+'.part','wb') as fp:
             fp.write(urlfile.content)
+        os.replace(local_filename+'.part',local_filename)
         verb('Download content of '+url+' . Locally stored as cached data in '+local_filename)
     except requests.exceptions.RequestException :
         if local_file_exists and expiration_time >=0 :
-            info('Cannot access to '+url+' . Will use locally stored cached version.')
+            # info('Cannot access to '+url+' . Will use locally stored cached version.')
+            # said at the default verbosity, with the date of the copy, since
+            # the data may then be older than the user expects
+            PyvoaWarning('Cannot reach '+url+' . Using the copy stored on '+
+                time.strftime('%Y-%m-%d %H:%M',time.localtime(os.path.getmtime(cached)))+'.')
+            return cached
         else:
             raise PyvoaError('Cannot access to the url '+\
                 url+' . Please check your internet connection or url path.')

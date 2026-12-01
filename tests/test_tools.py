@@ -7,6 +7,7 @@ creation fail.
 
 import datetime
 import io
+import os
 import subprocess
 import sys
 
@@ -667,6 +668,65 @@ def test_get_local_from_url_does_not_cache_an_error_page(cache_dir, monkeypatch)
     path = tools.get_local_from_url("https://zenodo.org/records/1/files/data.csv")
     with open(path, "rb") as handle:
         assert handle.read() == b"x" * 2000
+
+
+def test_a_download_gives_up_after_a_timeout(cache_dir, monkeypatch):
+    # without one, a server that stops answering hangs the session
+    seen = []
+    monkeypatch.setattr(
+        tools.requests, "get",
+        lambda url, **kwargs: seen.append(kwargs.get("timeout")) or _FakeResponse(b"x" * 2000),
+    )
+    tools.get_local_from_url("https://example.org/data.csv")
+    assert seen and all(t == tools.DOWNLOAD_TIMEOUT for t in seen)
+
+
+def test_a_download_cut_short_leaves_no_file_in_the_cache(cache_dir, monkeypatch):
+    # a truncated file of more than 1000 characters would be taken for the
+    # data for good in archive mode: the file is written aside then renamed
+    class _Broken(_FakeResponse):
+        @property
+        def content(self):
+            raise OSError("connection reset while reading")
+
+        @content.setter
+        def content(self, value):
+            pass
+
+    monkeypatch.setattr(tools.requests, "get", lambda url, **kwargs: _Broken(b""))
+    with pytest.raises(PyvoaError):
+        tools.get_local_from_url("https://zenodo.org/records/1/files/data.csv")
+    assert [p for p in cache_dir.iterdir() if not p.name.endswith(".part")] == []
+
+    monkeypatch.setattr(
+        tools.requests, "get", lambda url, **kwargs: _FakeResponse(b"x" * 2000)
+    )
+    path = tools.get_local_from_url("https://zenodo.org/records/1/files/data.csv")
+    assert [p.name for p in cache_dir.iterdir() if p.name.endswith(".part")] == []
+    with open(path, "rb") as handle:
+        assert handle.read() == b"x" * 2000
+
+
+def test_an_unreachable_source_falls_back_on_the_stored_copy_with_its_date(
+    cache_dir, monkeypatch, capsys,
+):
+    monkeypatch.setattr(
+        tools.requests, "get", lambda url, **kwargs: _FakeResponse(b"x" * 2000)
+    )
+    first = tools.get_local_from_url("https://example.org/live.csv", 10, live=True)
+    # an expired copy, and a source that no longer answers
+    os.utime(first, (1_700_000_000, 1_700_000_000))
+
+    def unreachable(url, **kwargs):
+        raise tools.requests.exceptions.ConnectionError("unreachable")
+
+    monkeypatch.setattr(tools.requests, "get", unreachable)
+    tools.set_verbose_mode(1)
+    capsys.readouterr()
+    again = tools.get_local_from_url("https://example.org/live.csv", 10, live=True)
+    out = capsys.readouterr().out
+    assert again == first
+    assert "Cannot reach" in out and "2023-11-1" in out
 
 
 def test_live_mode_defaults_to_the_archive():

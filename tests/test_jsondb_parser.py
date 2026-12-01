@@ -320,6 +320,26 @@ def offline_parser(monkeypatch):
     return jsondb_parser.DataParser("good_db")
 
 
+def test_a_column_the_source_no_longer_has_is_named_in_the_error(
+    monkeypatch, tmp_path,
+):
+    """A source that changed its format gives an error naming the file and the column."""
+    with open(DATA / "good_db.json", encoding="utf-8") as handle:
+        metadata = json.load(handle)
+    sep = metadata["datasets"][0].get("separator", ";")
+    source = pd.read_csv(DATA / "tiny.csv", sep=sep).drop(columns="deaths")
+    changed = tmp_path / "changed.csv"
+    source.to_csv(changed, sep=sep, index=False)
+    monkeypatch.setattr(MetaInfo, "getcurrentmetadata", lambda self, namedb: metadata)
+    monkeypatch.setattr(jsondb_parser, "get_local_from_url",
+                        lambda url, *args, **kwargs: str(changed))
+    monkeypatch.setattr(jsondb_parser.coge, "GeoManager", _FakeGeoManager)
+    monkeypatch.setattr(jsondb_parser.coge, "GeoInfo", _FakeGeoInfo)
+    with pytest.raises(PyvoaError, match="deaths") as raised:
+        jsondb_parser.DataParser("good_db")
+    assert metadata["datasets"][0]["urldata"] in str(raised.value)
+
+
 def test_dataparser_builds_the_expected_columns(offline_parser):
     columns = set(offline_parser.get_maingeopandas().columns)
     assert {"date", "where", "code", "tot_cases", "tot_deaths"} <= columns

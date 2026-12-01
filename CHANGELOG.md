@@ -22,6 +22,17 @@
   cases in `europa` were twice too high from March 2020 to June 2021,
   `minciencia` doubled every commune on its last date, 8 January 2021, and
   `owid` the GDP of the Faroe Islands and East Timor.
+- downloads: a download gives up after 30 s without a connection or 300 s
+  without data, instead of waiting for ever; a file is written aside then
+  renamed, so that a write cut short leaves no truncated copy in the cache;
+  when a provider cannot be reached and a copy is stored, the warning says
+  so at the default verbosity, with the date of that copy.
+- errors: a source that changed its format stops the parsing with an error
+  naming the database, the file and pandas' own words ("columns expected but
+  not found: ['deaths']"), instead of a generic message; a failed download
+  is no longer reported as a format change.
+- CI: a weekly `audit` job runs pip-audit on the dependencies of pyvoa,
+  resolved to their newest releases, against the published vulnerabilities.
 - catalogue: every descriptor declares its `disease` and the `licence` of its
   data, and `pf.listwhom(detailed=True)` returns them with the availability
   of each database (both, archive only, live only), from the descriptors

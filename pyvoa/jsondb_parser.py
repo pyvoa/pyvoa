@@ -365,6 +365,10 @@ class DataParser:
         try:
             # specific reading of data according to the db
             self.mainpandas = self.get_parsing()
+        except PyvoaError:
+            # it names the file and the cause already (a download that failed,
+            # a column the source no longer has)
+            raise
         except Exception as e:
             raise PyvoaError("An error occured while parsing data of "+self.db+". This may be due to a data format modification. "
                 "You may contact contact@pyvoa.org . Thanks.") from e
@@ -562,8 +566,15 @@ class DataParser:
                  pdata = pdatatemp.copy()
               else:
                  pdata=pd.concat([pdata,pdatatemp])
+          except PyvoaError:
+              # a download that failed has said so already
+              raise
           except Exception as e:
-              raise PyvoaError('Something went wrong during the parsing') from e
+              # raise PyvoaError('Something went wrong during the parsing') from e
+              # the file and pandas' own words, e.g. "Usecols do not match
+              # columns, columns expected but not found: ['deaths']"
+              raise PyvoaError(self.db+': cannot read '+url+' : '+type(e).__name__+': '+str(e)+
+                  ' . The source may have changed its format: you may tell contact@pyvoa.org .') from e
 
           if drop and not debug:
               for key,val in drop.items():
