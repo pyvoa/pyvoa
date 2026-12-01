@@ -38,6 +38,11 @@
   naming the database, the file and pandas' own words ("columns expected but
   not found: ['deaths']"), instead of a generic message; a failed download
   is no longer reported as a format change.
+- CI: a weekly `live` job runs `tests/test_sources.py` in live mode
+  (`PYVOA_SOURCES_LIVE=1`), every database read from its provider against
+  an independent read of the same files, so that a provider changing its
+  format is seen before a user meets it; the `network` job checks the
+  archive.
 - CI: a weekly `audit` job runs pip-audit on the dependencies of pyvoa,
   resolved to their newest releases, against the published vulnerabilities.
 - catalogue: every descriptor declares its `disease` and the `licence` of its

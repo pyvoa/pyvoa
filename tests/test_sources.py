@@ -23,6 +23,11 @@ shows up as a new gap rather than hiding behind a tolerance.
 These tests parse all the databases, which downloads their payloads and takes
 a few minutes: they are marked ``network`` and run in the scheduled job.
 
+With the environment variable ``PYVOA_SOURCES_LIVE=1`` the module runs in
+live mode: each database is read from its provider (its archive when the
+provider's file is gone, ``archiveonly``), so that a change of format
+upstream shows here before a user meets it. The weekly job runs it so.
+
 What the comparisons covered is written once the module has run: as JSON to
 the file the environment variable ``PYVOA_SOURCES_REPORT`` names, and as a
 table to the summary of a GitHub job. Per database: the variables and the
@@ -391,16 +396,43 @@ def report_markdown(report, run):
     return "\n".join(lines) + "\n"
 
 
+LIVE = os.environ.get("PYVOA_SOURCES_LIVE") == "1"
+
+
+@pytest.fixture(autouse=True)
+def _live_if_asked(archived_data_source):
+    """Switch to live mode for each test when ``PYVOA_SOURCES_LIVE`` is 1.
+
+    After conftest's ``archived_data_source``, which sets the archive for
+    every test and restores the mode afterwards.
+    """
+    from pyvoa.tools import set_live_mode
+
+    if LIVE:
+        set_live_mode(True)
+    yield
+
+
 @pytest.fixture(scope="module", autouse=True)
 def _write_report():
     """Write what the comparisons covered, once the module has run."""
     yield
+    write_report(LIVE)
+
+
+def write_report(live):
+    """Write REPORT to PYVOA_SOURCES_REPORT and to the summary of a GitHub job.
+
+    Parameters
+    ----------
+    live : bool
+        whether the module ran in live mode, said in the heading.
+    """
     if not REPORT:
         return
     from pyvoa import __version__
-    from pyvoa.tools import get_live_mode
 
-    run = {"pyvoa": __version__, "mode": "live" if get_live_mode() else "archive",
+    run = {"pyvoa": __version__, "mode": "live" if live else "archive",
            "pandas": pd.__version__, "rtol": RTOL}
     path = os.environ.get("PYVOA_SOURCES_REPORT")
     if path:
