@@ -365,3 +365,22 @@ def test_listwhom_detailed_tells_disease_licence_and_availability():
     assert whom.loc["phe", "availability"] == "archive only"
     assert whom.loc["owid", "availability"] == "both"
     assert (whom["licence"] != "").all() and (whom["disease"] != "").all()
+
+
+@pytest.mark.parametrize("verbosity, shown", [(1, True), (0, False)])
+def test_the_summary_of_setwhom_gives_the_catalogue_entry(
+    monkeypatch, capsys, verbosity, shown,
+):
+    # the disease and the licence listwhom gives, said when a database is
+    # selected, unless pyvoa is silent
+    from pyvoa import tools
+
+    front = pf.__pyvoafront_instance__
+    monkeypatch.setattr(front, "db", "imed")
+    monkeypatch.setattr(tools, "_verbose_mode", verbosity)
+    dates = pd.to_datetime(["2020-02-26", "2022-12-20"])
+    front.get_echoinfo({"lwhich": ["tot_cases"], "lwhere": ["Achaia"],
+                        "mypd": pd.DataFrame({"date": dates})})
+    out = capsys.readouterr().out
+    for said in ("Disease :  COVID-19", "CC BY-NC 4.0", "Availability :  both"):
+        assert (said in out) is shown

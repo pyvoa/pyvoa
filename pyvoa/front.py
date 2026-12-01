@@ -429,10 +429,11 @@ class front:
     def get_echoinfo(self, dico = None):
          """Print a summary of the selected database.
 
-         Reports the variables it offers, a handful of example locations, and
-         the first and last dates it covers. Output goes through info(), so it
-         is silent unless the verbosity allows it. :meth:`setwhom` calls it with
-         what it has just parsed or read back.
+         Reports its catalogue entry, as :meth:`listwhom` gives it -- disease,
+         coverage, licence of the data, availability --, the variables it
+         offers, a handful of example locations, and the first and last dates
+         it covers. Output goes through info(), so it is silent at verbosity
+         0. :meth:`setwhom` calls it with what it has just parsed or read back.
 
          Parameters
          ----------
@@ -459,6 +460,12 @@ class front:
          mypd    = dico['mypd']
 
          info('Few information concernant the selected database : ', self.db)
+         # its catalogue entry, from the descriptor (reviewer 4, point 10)
+         entry = self._whom_entry(self.meta.getcurrentmetadata(self.db))
+         info('Disease : ', entry['disease'])
+         info('Coverage : ', entry['iso3'] + ', ' + entry['granularity'])
+         info('Licence of the data : ', entry['licence'])
+         info('Availability : ', entry['availability'])
          info('Available key-words, which ∈', sorted(lwhich))
          if isinstance(lwhere, list):
                sample = random.choices(lwhere, k=min(5, len(lwhere)))
@@ -1580,41 +1587,45 @@ class front:
         namedb.sort()
 
         if detailed:
-            dico = {}
-            namels, iso3ls, grls = [],[],[]
-            diseasels, licencels, availls = [],[],[]
-            # varls = []
+            entries = {}
             for i in namedb:
-
                 mypd = allpd.loc[allpd.name.isin([i])]
                 if mypd.validejson.values  == 'GOOD':
-                    meta = mypd.parsingjson.values[0]
-                    namels.append(i)
-                    iso3 = meta['geoinfo']['iso3']
-                    iso3ls.append(iso3)
-                    gr = meta['geoinfo']['granularity']
-                    grls.append(gr)
-                    diseasels.append(meta.get('disease', ''))
-                    licencels.append(meta.get('licence', ''))
-                    # no Zenodo mirror: read live, whatever the mode; a
-                    # dataset dead upstream: read from the archive only
-                    datasets = meta['datasets']
-                    if not all('zenodo.org' in d['urldata'] for d in datasets):
-                        availls.append('live only')
-                    elif any(d.get('archiveonly') for d in datasets):
-                        availls.append('archive only')
-                    else:
-                        availls.append('both')
-
-            dico.update({'dbname': namels})
-            dico.update({'disease': diseasels})
-            dico.update({'iso3': iso3ls})
-            dico.update({'granularity': grls})
-            dico.update({'licence': licencels})
-            dico.update({'availability': availls})
-            return pd.DataFrame.from_dict(dico, orient='index').T.reset_index(drop=True).set_index('dbname')
+                    entries[i] = self._whom_entry(mypd.parsingjson.values[0])
+            whom = pd.DataFrame.from_dict(entries, orient='index')
+            whom.index.name = 'dbname'
+            return whom
         else:
             return namedb
+
+    @staticmethod
+    def _whom_entry(meta):
+        """Return the catalogue entry of a database, from its JSON description.
+
+        Parameters
+        ----------
+        meta : dict
+            the JSON description of the database.
+
+        Returns
+        -------
+        dict
+            'disease', 'iso3', 'granularity', 'licence' and 'availability':
+            'live only' without a Zenodo mirror, 'archive only' with a dataset
+            dead upstream, 'both' otherwise.
+        """
+        datasets = meta['datasets']
+        if not all('zenodo.org' in d['urldata'] for d in datasets):
+            availability = 'live only'
+        elif any(d.get('archiveonly') for d in datasets):
+            availability = 'archive only'
+        else:
+            availability = 'both'
+        return {'disease': meta.get('disease', ''),
+                'iso3': meta['geoinfo']['iso3'],
+                'granularity': meta['geoinfo']['granularity'],
+                'licence': meta.get('licence', ''),
+                'availability': availability}
 
     def listwhat(self,):
         """List the ways a variable can be reported.
