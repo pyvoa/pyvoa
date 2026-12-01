@@ -791,8 +791,11 @@ R3.5, R4.6, R6.8, E.1) : méthode de comparaison aux sources décrite,
 résultats chiffrés de la version publiée.}
 
 \rev{\textbf{Robustness and security.} A download gives up after 30~s
-without a connection or 300~s without data, and neither an error page nor a
-file cut short is ever cached. When a provider cannot be reached, the stored
+without a connection or 300~s without data, a server that answers it is
+overloaded is tried twice more, and neither an error page nor a file cut
+short is ever cached; a file is read from its provider instead of the
+archive only when the archive has no copy of it, never because the archive
+is failing. When a provider cannot be reached, the stored
 copy is used, with a warning giving its date; without one, an explicit error
 is raised. A source whose format has changed stops the parsing with an error
 naming the file and the missing column, rather than yielding an incomplete

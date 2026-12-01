@@ -48,6 +48,14 @@
   key a shipped descriptor uses and the guide does not list. The validation
   now stops at the first dataset or column missing a required key: a later
   one that passed used to hide it.
+- archive: a file is read from its provider instead of the archive only when
+  the archive has no copy of it (Zenodo answers 404). Zenodo failing (a 500,
+  a 429 under load) used to send pyvoa to the provider as well, which in
+  archive mode cached a live page under the archive's name, for good: on CI
+  a population page that now writes "Turkey (Türkiye)" broke `owid`, and a
+  dead provider's page stood for the geography of Chile. A server answering
+  429 or 5xx is now tried twice more, after 5 then 20 seconds, and an error
+  is raised if it keeps failing.
 - downloads: a download gives up after 30 s without a connection or 300 s
   without data, instead of waiting for ever; a file is written aside then
   renamed, so that a write cut short leaves no truncated copy in the cache;

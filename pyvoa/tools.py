@@ -62,6 +62,34 @@ maintmpdir=os.path.join(Path.home(),".cache")
 # seconds to connect, and to wait for the next bytes, before a download gives
 # up: without it a server that stops answering would hang the session
 DOWNLOAD_TIMEOUT=(30,300)
+# the pauses, in seconds, before trying again a server that answered it is
+# overloaded or failing (429, 5xx), as Zenodo does at times: two more tries
+DOWNLOAD_RETRY_PAUSES=(5,20)
+OVERLOADED=(429,500,502,503,504)
+
+
+def _download(url, headers):
+    """GET url, trying it again after a pause while it answers 429 or 5xx.
+
+    Parameters
+    ----------
+    url : str
+        the address to fetch.
+    headers : dict
+        the request headers.
+
+    Returns
+    -------
+    requests.Response
+        the last answer, whatever its status.
+    """
+    for pause in DOWNLOAD_RETRY_PAUSES:
+        answer = requests.get(url, allow_redirects=True, headers=headers, timeout=DOWNLOAD_TIMEOUT)
+        if answer.status_code not in OVERLOADED:
+            return answer
+        verb(f'{url} answered {answer.status_code}: trying again in {pause} s')
+        time.sleep(pause)
+    return requests.get(url, allow_redirects=True, headers=headers, timeout=DOWNLOAD_TIMEOUT)
 tmpdir=os.path.join(maintmpdir,"pyvoa.data"+"_"+getuser())
 pklpath=tmpdir
 
@@ -664,7 +692,11 @@ def get_local_from_url(url,expiration_time=0,suffix='',live=False):
     the archive whatever the mode.
 
     A download gives up after DOWNLOAD_TIMEOUT (30 s to connect, 300 s
-    without receiving anything). An error page is never stored, and a file
+    without receiving anything); a server that answers it is overloaded or
+    failing (429, 5xx) is tried twice more, after DOWNLOAD_RETRY_PAUSES. Out
+    of live mode, the original url is read only when the archive has no
+    copy of the file (404): never because Zenodo is failing, which raises
+    instead. An error page is never stored, and a file
     is written aside then renamed, so that a cut-short write leaves no
     truncated copy. When the server cannot be reached and a copy is stored,
     that copy is used, with a warning giving its date; without one, a
@@ -716,14 +748,22 @@ def get_local_from_url(url,expiration_time=0,suffix='',live=False):
             archived='https://zenodo.org/api/records/23601685/files/'+local_base_filename+'/content'
             verb('Instead of using original URL '+url)
             verb('using zenodo archived file '+archived)
-            urlfile = requests.get(archived, allow_redirects=True,headers=headers,timeout=DOWNLOAD_TIMEOUT)
-            if not urlfile.ok or len(urlfile.content) < 1000:
+            # urlfile = requests.get(archived, allow_redirects=True,headers=headers,timeout=DOWNLOAD_TIMEOUT)
+            urlfile = _download(archived, headers)
+            # if not urlfile.ok or len(urlfile.content) < 1000:
+            if urlfile.status_code == 404 or (urlfile.ok and len(urlfile.content) < 1000):
                 # nothing archived under that name, as for a database added
                 # after the last archive was published : take the original one
                 verb('No archived version of '+url+' . Using the original source.')
                 urlfile = None
+            else:
+                # Zenodo failing (a 500, a 429 under load) is no reason to read
+                # the provider instead: its live page, cached under the
+                # archive's name, would stand for the archive for good -- the
+                # CI met it, with a population page that has renamed Turkey
+                urlfile.raise_for_status()
         if urlfile is None:
-            urlfile = requests.get(url, allow_redirects=True,headers=headers,timeout=DOWNLOAD_TIMEOUT) # adding headers for server which does not accept no browser presentation
+            urlfile = _download(url, headers) # adding headers for server which does not accept no browser presentation
             # an error page (a 429 or a 503 of Zenodo under load) must not be
             # cached as if it were the data : in archive mode it would never be
             # downloaded again
