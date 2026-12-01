@@ -763,8 +763,15 @@ locations, every indicator must equal the source date by date, to a relative
 tolerance of $10^{-6}$, once the rows deliberately left out (such as a
 national total listed among regions) are set aside. For release 1.1.0, the
 suite counts \attn{N} tests, passed on \attn{K} configurations with a line
-coverage of \attn{X}\%, and the 23 resources agree with their sources over
-\attn{V} compared values (Supplementary Material~S3)}.
+coverage of \attn{X}\%. The 23 resources agree with their sources at each of
+the 112\,914 dates compared over their 123 indicators, and \texttt{get()}
+returns the last parsed value for each of the 11\,695 pairs of a place and
+an indicator; the largest relative difference, $2\times10^{-16}$, is
+floating-point rounding (Supplementary Material~S3, which gives per resource
+the period compared and the rows set aside)}.
+\revnote{Accord avec les sources (A2.1, 1er décembre) : chiffres
+provisoires, relevés par \texttt{test\_sources} sur le code de la branche ;
+à refaire sur la 1.1.0, dont le job réseau de la CI archive le rapport.}
 
 \attnpar{Chiffres à produire sur la version 1.1.0 et rapport à archiver en
 S3 (A1.1, A2.1) ; bilan de la correspondance géographique (A3.1) et mesures

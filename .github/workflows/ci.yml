@@ -262,5 +262,17 @@ jobs:
           uv pip install --system --resolution lowest-direct -e ".[dev]"
           uv pip list --system
 
+      # tests/test_sources.py writes what its comparisons covered to the job
+      # summary and to sources-report.json, kept with the run
       - name: Run the tests that hit upstream servers
+        env:
+          PYVOA_SOURCES_REPORT: sources-report.json
         run: pytest -q -m network
+
+      - name: Upload the agreement with the sources
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: sources-report-${{ matrix.deps }}
+          path: sources-report.json
+          if-no-files-found: warn

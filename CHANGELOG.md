@@ -22,6 +22,12 @@
   cases in `europa` were twice too high from March 2020 to June 2021,
   `minciencia` doubled every commune on its last date, 8 January 2021, and
   `owid` the GDP of the Faroe Islands and East Timor.
+- tests: `tests/test_sources.py` now says what its comparisons covered --
+  per database, the indicators and the period compared, how many date totals
+  and last values were checked and the largest relative gap, the rows left
+  out on purpose or giving no place, and the records given twice that
+  `keeplast` gathered -- as JSON to the file `PYVOA_SOURCES_REPORT` names and
+  as a table in the summary of the weekly network job, which keeps the JSON.
 - where: a subdivision given by its code now selects it -- '91' as 'Essonne',
   '2a' or '2A' as 'Corse-du-Sud', 'PT.LI' as 'Lisboa' -- where the selection
   used to come back empty. In a database of subregions a code is read as a

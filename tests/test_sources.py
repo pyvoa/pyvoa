@@ -22,12 +22,20 @@ shows up as a new gap rather than hiding behind a tolerance.
 
 These tests parse all the databases, which downloads their payloads and takes
 a few minutes: they are marked ``network`` and run in the scheduled job.
+
+What the comparisons covered is written once the module has run: as JSON to
+the file the environment variable ``PYVOA_SOURCES_REPORT`` names, and as a
+table to the summary of a GitHub job. Per database: the variables and the
+period compared, how many date totals and last values were compared and the
+largest relative gap found in each, the rows left out on purpose, the rows
+that give no place and the records given twice that ``keeplast`` gathered.
 """
 
 from __future__ import annotations
 
 import functools
 import json
+import os
 from pathlib import Path
 
 import numpy as np
@@ -39,6 +47,11 @@ pytestmark = pytest.mark.network
 DATADIR = Path(__file__).resolve().parents[1] / "pyvoa" / "data"
 DATABASES = sorted(p.stem for p in DATADIR.glob("*.json"))
 RTOL = 1e-6
+
+# what the comparisons covered, database by database (action A2.1 of the
+# SoftwareX revision), and the rows 'keeplast' gathered, by dataset
+REPORT = {}
+GATHERED = {}
 
 # the locations of a source that pyvoa leaves out, as the raw file spells them
 LEFT_OUT = {
@@ -169,6 +182,7 @@ def read_source(dataset):
         if again.any():
             last = (raw.loc[again].groupby(record, sort=False, dropna=False)
                     .last().reset_index())
+            GATHERED[dataset["urldata"]] = int(again.sum()) - len(last)
             raw = pd.concat([raw.loc[~again], last], ignore_index=True)
     return raw, alias
 
@@ -315,6 +329,89 @@ def raw_totals(raw, variables, dataset):
     return raw.groupby("date")[list(variables)].sum(min_count=1)
 
 
+def _entry(db):
+    """Return the record of what the comparisons of ``db`` covered."""
+    return REPORT.setdefault(db, {
+        "variables": [], "first": None, "last": None,
+        "totals": 0, "totals_gap": 0.0, "last_values": 0, "last_values_gap": 0.0,
+        "rows": 0, "left_out": 0, "no_place": 0, "gathered": 0})
+
+
+def _relative_gap(a, b):
+    """Return the largest relative difference of two aligned series, 0 where both are 0."""
+    a, b = np.asarray(a, dtype=float), np.asarray(b, dtype=float)
+    scale = np.maximum(np.abs(a), np.abs(b))
+    gap = np.divide(np.abs(a - b), scale, out=np.zeros_like(scale), where=scale > 0)
+    return float(gap.max()) if gap.size else 0.0
+
+
+def report_markdown(report, run):
+    """Return the record of the comparisons as a Markdown table.
+
+    Parameters
+    ----------
+    report : dict
+        ``REPORT``, or the union of several runs' ``databases``.
+    run : dict
+        the version of pyvoa, the mode and the tolerance of the run.
+
+    Returns
+    -------
+    str
+        a heading, the table, one row per database and a total.
+    """
+    def gap(x):
+        return "0" if x == 0 else f"{x:.1e}"
+
+    title = (f"### Agreement with the sources (pyvoa {run['pyvoa']}, {run['mode']} "
+             f"data, relative tolerance {run['rtol']:g})")
+    head = ("| Database | Variables | Period | Date totals compared | Largest gap "
+            "| Last values compared | Largest gap | Rows | Left out on purpose "
+            "| Without a place | Given twice, gathered |")
+    lines = [title, "", head, "|---|---:|---|---:|---:|---:|---:|---:|---:|---:|---:|"]
+    total = dict.fromkeys(("variables", "totals", "last_values", "rows",
+                           "left_out", "no_place", "gathered"), 0)
+    worst = {"totals_gap": 0.0, "last_values_gap": 0.0}
+    for db in sorted(report):
+        e = report[db]
+        lines.append(
+            f"| `{db}` | {len(e['variables'])} | {e['first'] or ''} – {e['last'] or ''} "
+            f"| {e['totals']:,} | {gap(e['totals_gap'])} | {e['last_values']:,} "
+            f"| {gap(e['last_values_gap'])} | {e['rows']:,} | {e['left_out']:,} "
+            f"| {e['no_place']:,} | {e['gathered']:,} |")
+        for k, n in total.items():
+            total[k] = n + (len(e[k]) if k == "variables" else e[k])
+        for k, w in worst.items():
+            worst[k] = max(w, e[k])
+    lines.append(
+        f"| **{len(report)} databases** | {total['variables']} | | {total['totals']:,} "
+        f"| {gap(worst['totals_gap'])} | {total['last_values']:,} "
+        f"| {gap(worst['last_values_gap'])} | {total['rows']:,} | {total['left_out']:,} "
+        f"| {total['no_place']:,} | {total['gathered']:,} |")
+    return "\n".join(lines) + "\n"
+
+
+@pytest.fixture(scope="module", autouse=True)
+def _write_report():
+    """Write what the comparisons covered, once the module has run."""
+    yield
+    if not REPORT:
+        return
+    from pyvoa import __version__
+    from pyvoa.tools import get_live_mode
+
+    run = {"pyvoa": __version__, "mode": "live" if get_live_mode() else "archive",
+           "pandas": pd.__version__, "rtol": RTOL}
+    path = os.environ.get("PYVOA_SOURCES_REPORT")
+    if path:
+        with open(path, "w", encoding="utf-8") as handle:
+            json.dump({"run": run, "databases": REPORT}, handle, indent=1)
+    summary = os.environ.get("GITHUB_STEP_SUMMARY")
+    if summary:
+        with open(summary, "a", encoding="utf-8") as handle:
+            handle.write(report_markdown(REPORT, run))
+
+
 def _datasets(db):
     """Yield each dataset of a database with its raw read."""
     metadata = _metadata(db)
@@ -404,8 +501,15 @@ def test_raw_dates_parse_as_the_parser_reads_them(db):
 def test_totals_equal_the_raw_file(db):
     parsed = _parsed(db).copy()
     parsed["date"] = pd.to_datetime(parsed["date"]).dt.normalize()
+    entry = _entry(db)
     for dataset, raw, variables in _datasets(db):
-        raw = raw[~raw["where"].isin(LEFT_OUT.get(db, set()))]
+        out = raw["where"].isin(LEFT_OUT.get(db, set()))
+        entry["rows"] += len(raw)
+        entry["left_out"] += int(out.sum())
+        entry["gathered"] += GATHERED.get(dataset["urldata"], 0)
+        raw = raw[~out]
+        # the rows that give no place, which neither side counts
+        entry["no_place"] += int(raw["where"].isna().sum())
         ref = raw_totals(raw, variables, dataset)
         mine = parsed.groupby("date")[[v for v in variables if v in parsed.columns]]\
             .sum(min_count=1)
@@ -414,6 +518,13 @@ def test_totals_equal_the_raw_file(db):
             both = pd.concat([ref[v].rename("raw"), mine[v].rename("pyvoa")],
                              axis=1, join="inner").dropna()
             assert not both.empty, f"{db}: {v} has no date in common with the source"
+            if v not in entry["variables"]:
+                entry["variables"].append(v)
+            entry["totals"] += len(both)
+            entry["totals_gap"] = max(entry["totals_gap"], _relative_gap(both.raw, both.pyvoa))
+            first, last = str(both.index.min().date()), str(both.index.max().date())
+            entry["first"] = min(entry["first"] or first, first)
+            entry["last"] = max(entry["last"] or last, last)
             bad = both[~np.isclose(both.raw, both.pyvoa, rtol=RTOL, atol=1e-9)]
             assert bad.empty, (
                 f"{db}: {v} differs from the source on {len(bad)} of "
@@ -434,6 +545,10 @@ def test_get_hands_out_the_last_parsed_value(db):
         last_get = got.sort_values("date").groupby("where")[v].last()
         both = pd.concat([last_db.rename("db"), last_get.rename("viaget")],
                          axis=1, join="inner").dropna()
+        entry = _entry(db)
+        entry["last_values"] += len(both)
+        entry["last_values_gap"] = max(entry["last_values_gap"],
+                                       _relative_gap(both.db, both.viaget))
         bad = both[~np.isclose(both.db, both.viaget, rtol=RTOL, atol=1e-9)]
         assert bad.empty, (
             f"{db}: get({v!r}) differs for {len(bad)} of {len(both)} locations, "
