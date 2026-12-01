@@ -51,6 +51,21 @@ def test_checkmetadatastructure_reports_the_missing_key(fixture, missing):
     assert missing in msg
 
 
+@pytest.mark.parametrize("broken, missing", [("urldata", "urldata"), ("name", "name")])
+def test_a_later_dataset_does_not_hide_a_key_missing_from_an_earlier_one(broken, missing):
+    # the last dataset checked used to decide alone
+    meta = _load("good_db.json")
+    first = json.loads(json.dumps(meta["datasets"][0]))
+    if broken == "urldata":
+        del first["urldata"]
+    else:
+        del first["columns"][0]["name"]
+    meta["datasets"] = [first, meta["datasets"][0]]
+    sig, msg = MetaInfo.checkmetadatastructure(meta)
+    assert sig == 0
+    assert missing in msg and "dataset 0" in msg
+
+
 def test_checkmetadatastructure_requires_datasets():
     sig, msg = MetaInfo.checkmetadatastructure({"geoinfo": {}})
     assert sig == 0

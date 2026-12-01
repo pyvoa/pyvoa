@@ -304,6 +304,8 @@ class MetaInfo:
                  msg = 'Missing in your json file : '+i
           return [sig,msg]
 
+      # each level stops at its first failure: a later dataset or column that
+      # passes no longer hides a key missing from an earlier one
       jsonkeys0 = ['geoinfo','datasets']
       sig, msg = test(metastructure,jsonkeys0)
       if sig == 1:
@@ -311,13 +313,15 @@ class MetaInfo:
           sig, msg = test(metastructure['geoinfo'],geoinfokeys)
           if sig == 1:
               datasetskeys = ['urldata','columns']
-              for i in metastructure['datasets']:
+              for n, i in enumerate(metastructure['datasets']):
                   sig, msg = test(i,datasetskeys)
-                  if sig == 1:
-                      columnskeys = ['name']
-                      for i in metastructure['datasets']:
-                          for j in i['columns']:
-                              sig,msg = test(j,columnskeys)
+                  if sig == 0:
+                      return [sig, msg+' (dataset '+str(n)+')']
+                  columnskeys = ['name']
+                  for j in i['columns']:
+                      sig,msg = test(j,columnskeys)
+                      if sig == 0:
+                          return [sig, msg+' (a column of dataset '+str(n)+')']
       return [sig,msg]
 
 

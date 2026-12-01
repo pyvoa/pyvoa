@@ -22,6 +22,13 @@
   cases in `europa` were twice too high from March 2020 to June 2021,
   `minciencia` doubled every commune on its last date, 8 January 2021, and
   `owid` the GDP of the Faroe Islands and East Timor.
+- descriptors: `CONTRIBUTING.md` (section 6) documents every key of the JSON
+  descriptors -- required or not, meaning, example, the order in which the
+  parser applies them, the validation and the limits of the mechanism --
+  around the descriptor of `measles-usa`; `tests/test_readme.py` fails on a
+  key a shipped descriptor uses and the guide does not list. The validation
+  now stops at the first dataset or column missing a required key: a later
+  one that passed used to hide it.
 - downloads: a download gives up after 30 s without a connection or 300 s
   without data, instead of waiting for ever; a file is written aside then
   renamed, so that a write cut short leaves no truncated copy in the cache;

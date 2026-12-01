@@ -128,3 +128,23 @@ def test_databases_whose_live_source_is_gone_are_marked_archive_only(
             f"{path.name}: README says {announced!r}, "
             f"but {'a' if gone else 'no'} dataset is marked archiveonly"
         )
+
+
+def test_the_contributing_guide_lists_every_key_of_the_descriptors() -> None:
+    """Every key a shipped descriptor uses is in the reference of CONTRIBUTING.md.
+
+    The guide is where a contributor learns the keys (reviewer 4, point 5, of
+    the SoftwareX revision): a key added to a descriptor must be added there.
+    """
+    guide = (ROOT / "CONTRIBUTING.md").read_text(encoding="utf-8")
+    listed = set(re.findall(r"^\| \*{0,2}`([a-z0-9_]+)`", guide, re.MULTILINE))
+    used = set()
+    for path in sorted(DATADIR.glob("*.json")):
+        with open(path, encoding="utf-8") as handle:
+            meta = json.load(handle)
+        used |= set(meta) | set(meta["geoinfo"])
+        for dataset in meta["datasets"]:
+            used |= set(dataset)
+            for column in dataset["columns"]:
+                used |= set(column)
+    assert not used - listed, f"keys missing from CONTRIBUTING.md: {sorted(used - listed)}"
