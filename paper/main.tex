@@ -504,13 +504,22 @@ summed into states, territories into their country, spellings unified):
 2\,494 match a unit of the geography, the others are left out
 on purpose (national totals listed among regions, cruise ships, Berlin's
 districts given beside Berlin as a whole), and none is left unmatched
-(Supplementary Material~S3). An identifier that matched no unit would be
+(Supplementary Material~S3). Nor is a unit of the geography left without
+data a failed match: each is either absent from its source (mpox was
+reported in 141 countries, the 2026 Ebola outbreak reached 71 of the 519
+health zones, and the file behind \texttt{europa} never lists Czechia), or
+folded into another unit by the provider or by the descriptor, as overseas
+territories are into their country. An identifier that matched no unit would be
 left out too: pyvoa lists it when run verbosely, and the weekly test of
 Section~\ref{sec:history} fails on it. Rows that give no location at all,
 such as cases of no known province, are left out with a warning stating their
 share, 1.4\% of the Belgian cases of \texttt{sciensano} and about 3\% of the
 Chilean ones of \texttt{minciencia}: a sum over sub-national units then falls
 short of the national figure by as much.}
+\revnote{Couverture (A3.1, 1er décembre) : les 671 unités restées sans
+donnée ont été classées une à une dans les sources ; 52 sont rangées dans
+une autre unité, 619 absentes de la source, aucune ne vient d'un
+rattachement manqué. Détail par base en S3.}
 \revnote{Somme normalisée (A3.1 f ; R4.4) : un lieu sans population connue
 (Porto Rico, Guam… dans \texttt{jhu-usa}) entrait au numérateur sans entrer
 au dénominateur : +0,56~\% sur le taux des États-Unis ; corrigé (commit

@@ -130,7 +130,7 @@ The *Licence* column refers to the data licence specified by the provider and re
 | `dpc` | Italy | region | Dipartimento della Protezione Civile | CC BY 4.0 | both |
 | `ebolardc` | Democratic Republic of the Congo | subregion (health zones) | Institut National de Santé Publique, via INRB/UMIE | INSP terms: attribution and permission required before republication | live only |
 | `escovid19data` | Spain | subregion (provinces) | escovid19data | CC BY 4.0 | both |
-| `europa` | worldwide | country | European Commission, Joint Research Centre | CC BY 4.0 | both |
+| `europa` | worldwide, except Czechia (missing upstream) | country | European Commission, Joint Research Centre | CC BY 4.0 | both |
 | `govcy` | Cyprus | country | Government of Cyprus | CC BY 4.0 | both |
 | `imed` | Greece | subregion | iMEdD Lab | CC BY-NC 4.0 | both |
 | `jhu` | worldwide | country | Johns Hopkins University CSSE | CC BY 4.0 | both |
