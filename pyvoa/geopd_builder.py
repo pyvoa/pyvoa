@@ -1085,63 +1085,66 @@ class GPDBuilder:
 
         return smoothed
 
-   def get_posteriors(self,sr, window=7, min_periods=1):
-        """Estimate the posterior distribution of the reproduction number Rt.
-
-        Bayesian day-by-day update over a grid of possible Rt values, with a
-        gamma prior and a Poisson likelihood whose rate follows from the
-        previous day's count and a serial interval of seven days. Adapted from
-        the kaggle notebook credited above the method.
-
-        Parameters
-        ----------
-        sr : pd.Series
-            the smoothed daily counts.
-        window : int
-            the smoothing window, kept for signature
-            compatibility.
-        min_periods : int
-            likewise.
-
-        Returns
-        -------
-        tuple
-            (posteriors over the Rt grid for each day, the log
-            likelihood of the series).
-        """
-        from scipy import stats as sps
-        # We create an array for every possible value of Rt
-        R_T_MAX = 12
-        r_t_range = np.linspace(0, R_T_MAX, R_T_MAX*100+1)
-
-        # Gamma is 1/serial interval
-        # https://wwwnc.cdc.gov/eid/article/26/6/20-0357_article
-        GAMMA = 1/7
-
-        lam = sr[:-1].values * np.exp(GAMMA * (r_t_range[:, None] - 1))
-
-        # Note: if you want to have a Uniform prior you can use the following line instead.
-        # I chose the gamma distribution because of our prior knowledge of the likely value
-        # of R_t.
-
-        # prior0 = np.full(len(r_t_range), np.log(1/len(r_t_range)))
-        prior0 = np.log(sps.gamma(a=3).pdf(r_t_range) + 1e-14)
-
-        likelihoods = pd.DataFrame(
-            # Short-hand way of concatenating the prior and likelihoods
-            data = np.c_[prior0, sps.poisson.logpmf(sr[1:].values, lam)],
-            index = r_t_range,
-            columns = sr.index)
-
-        # Perform a rolling sum of log likelihoods. This is the equivalent
-        # of multiplying the original distributions. Exponentiate to move
-        # out of log.
-        posteriors = likelihoods.rolling(window,
-                                     axis=1,
-                                     min_periods=min_periods).sum()
-        posteriors = np.exp(posteriors)
-
-        # Normalize to 1.0
-        posteriors = posteriors.div(posteriors.sum(axis=0), axis=1)
-
-        return posteriors
+   # get_posteriors() is called from nowhere: a Bayesian estimate of the
+   # reproduction number never wired to any option. Commented out, with the
+   # import of scipy it held, which pyvoa does not declare (December 2026).
+   # def get_posteriors(self,sr, window=7, min_periods=1):
+   #      """Estimate the posterior distribution of the reproduction number Rt.
+   #
+   #      Bayesian day-by-day update over a grid of possible Rt values, with a
+   #      gamma prior and a Poisson likelihood whose rate follows from the
+   #      previous day's count and a serial interval of seven days. Adapted from
+   #      the kaggle notebook credited above the method.
+   #
+   #      Parameters
+   #      ----------
+   #      sr : pd.Series
+   #          the smoothed daily counts.
+   #      window : int
+   #          the smoothing window, kept for signature
+   #          compatibility.
+   #      min_periods : int
+   #          likewise.
+   #
+   #      Returns
+   #      -------
+   #      tuple
+   #          (posteriors over the Rt grid for each day, the log
+   #          likelihood of the series).
+   #      """
+   #      from scipy import stats as sps
+   #      # We create an array for every possible value of Rt
+   #      R_T_MAX = 12
+   #      r_t_range = np.linspace(0, R_T_MAX, R_T_MAX*100+1)
+   #
+   #      # Gamma is 1/serial interval
+   #      # https://wwwnc.cdc.gov/eid/article/26/6/20-0357_article
+   #      GAMMA = 1/7
+   #
+   #      lam = sr[:-1].values * np.exp(GAMMA * (r_t_range[:, None] - 1))
+   #
+   #      # Note: if you want to have a Uniform prior you can use the following line instead.
+   #      # I chose the gamma distribution because of our prior knowledge of the likely value
+   #      # of R_t.
+   #
+   #      # prior0 = np.full(len(r_t_range), np.log(1/len(r_t_range)))
+   #      prior0 = np.log(sps.gamma(a=3).pdf(r_t_range) + 1e-14)
+   #
+   #      likelihoods = pd.DataFrame(
+   #          # Short-hand way of concatenating the prior and likelihoods
+   #          data = np.c_[prior0, sps.poisson.logpmf(sr[1:].values, lam)],
+   #          index = r_t_range,
+   #          columns = sr.index)
+   #
+   #      # Perform a rolling sum of log likelihoods. This is the equivalent
+   #      # of multiplying the original distributions. Exponentiate to move
+   #      # out of log.
+   #      posteriors = likelihoods.rolling(window,
+   #                                   axis=1,
+   #                                   min_periods=min_periods).sum()
+   #      posteriors = np.exp(posteriors)
+   #
+   #      # Normalize to 1.0
+   #      posteriors = posteriors.div(posteriors.sum(axis=0), axis=1)
+   #
+   #      return posteriors

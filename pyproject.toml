@@ -59,6 +59,9 @@ dependencies = [
     # separate distribution for them any more.
     "matplotlib>=3.8.4",
     "bokeh>=3.1",
+    # imported by visu_matplotlib (the logo), so declared, though matplotlib
+    # brings it anyway; 8.3.2 is the oldest release with wheels for Python 3.10
+    "pillow>=8.3.2",
 ]
 
 [project.optional-dependencies]

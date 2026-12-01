@@ -22,6 +22,11 @@
   cases in `europa` were twice too high from March 2020 to June 2021,
   `minciencia` doubled every commune on its last date, 8 January 2021, and
   `owid` the GDP of the Faroe Islands and East Timor.
+- dependencies: `pillow>=8.3.2` is declared, since pyvoa imports it (the logo
+  of the matplotlib charts); matplotlib brought it anyway. The floor is the
+  oldest release with wheels for Python 3.10. `get_posteriors()`, which no
+  code called, is commented out, and with it the only import of scipy,
+  which pyvoa never declared.
 - names: `listwhere()` writes the names as `get()` does in a national or
   sub-national database -- Greece's prefectures, which the geography gives
   in capitals, title-cased in both (one rule, `tools.shown_name()`); a
