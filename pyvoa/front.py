@@ -1150,8 +1150,10 @@ class front:
             series and the histograms by location keep that many; the pie
             charts and the histograms by value gather the others into a
             'SumOthers' slice, which a pie chart also gives every location
-            under 2 % of the total, too thin a slice for its label. Must be a
-            positive integer.
+            under 2 % of the total, too thin a slice for its label. With
+            matplotlib, a pie chart writes the percentage on the slices of 5 %
+            or more, and gives every slice with its percentage in the legend.
+            Must be a positive integer.
         pyvoalogo : bool, optional
             Stamp the pyvoa logo on the figure. Defaults to False.
         return_pltaxis : bool, optional
@@ -1288,8 +1290,10 @@ class front:
             series and the histograms by location keep that many; the pie
             charts and the histograms by value gather the others into a
             'SumOthers' slice, which a pie chart also gives every location
-            under 2 % of the total, too thin a slice for its label. Must be a
-            positive integer.
+            under 2 % of the total, too thin a slice for its label. With
+            matplotlib, a pie chart writes the percentage on the slices of 5 %
+            or more, and gives every slice with its percentage in the legend.
+            Must be a positive integer.
         pyvoalogo : bool, optional
             Stamp the pyvoa logo on the figure. Defaults to False.
         return_pltaxis : bool, optional
@@ -1441,8 +1445,10 @@ class front:
             series and the histograms by location keep that many; the pie
             charts and the histograms by value gather the others into a
             'SumOthers' slice, which a pie chart also gives every location
-            under 2 % of the total, too thin a slice for its label. Must be a
-            positive integer.
+            under 2 % of the total, too thin a slice for its label. With
+            matplotlib, a pie chart writes the percentage on the slices of 5 %
+            or more, and gives every slice with its percentage in the legend.
+            Must be a positive integer.
         pyvoalogo : bool, optional
             Stamp the pyvoa logo on the figure. Defaults to False.
         return_pltaxis : bool, optional

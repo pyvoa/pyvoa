@@ -23,6 +23,7 @@ from PIL import Image
 from pyvoa.__version__ import __version__
 from pyvoa.kwargs_options import TILE_ATTRIBUTION, InputOption
 from pyvoa.tools import (
+    PIE_LABELSHARE,
     PyvoaError,
     equal_area_projection,
     min_max_range,
@@ -284,7 +285,9 @@ class visu_matplotlib:
         The 'maxcountrydisplayed' (12 by default) largest locations get a
         slice each, and AllVisu gathers the others into a 'SumOthers' slice,
         with every location under 2 % of the total, whose percentage would be
-        written over its neighbours'. The legend lists the slices drawn.
+        written over its neighbours'. A slice under 5 % of the total
+        (PIE_LABELSHARE) has its percentage in the legend only, which lists
+        every slice drawn with its share.
 
         Returns
         -------
@@ -306,10 +309,17 @@ class visu_matplotlib:
         # latter the slices took the default cycle, and the colour of each
         # location and the white of 'SumOthers' were lost. The thin edge keeps
         # the white slice visible.
-        ax =  input.plot(kind="pie",y=which, colors=list(color), autopct='%1.1f%%', legend=True,
+        # the percentage is written on a slice of PIE_LABELSHARE or more only:
+        # the labels of the thinner ones fell over one another
+        # ax =  input.plot(kind="pie",y=which, colors=list(color), autopct='%1.1f%%', legend=True,
+        ax =  input.plot(kind="pie",y=which, colors=list(color), legend=True,
+        autopct=lambda p: f'{p:.1f}%' if p >= 100*PIE_LABELSHARE else '',
         title=title, ylabel='', labeldistance=None,ax=ax,
         wedgeprops={'edgecolor': '#BBBBBB', 'linewidth': 0.5})
-        ax.legend(bbox_to_anchor=(1., 0.9), loc='upper left',title=which)
+        total = input[which].sum()
+        labels = [f'{w} ({100*v/total:.1f}%)' for w, v in zip(input.index, input[which])]
+        # ax.legend(bbox_to_anchor=(1., 0.9), loc='upper left',title=which)
+        ax.legend(labels, bbox_to_anchor=(1., 0.9), loc='upper left',title=which)
         ax.set_title(title)
         if return_pltaxis:
             return ax

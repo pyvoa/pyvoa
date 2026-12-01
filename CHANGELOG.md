@@ -22,6 +22,11 @@
   cases in `europa` were twice too high from March 2020 to June 2021,
   `minciencia` doubled every commune on its last date, 8 January 2021, and
   `owid` the GDP of the Faroe Islands and East Timor.
+- pie charts: the slices of one chart get colours of their own -- past twenty
+  locations front's colours repeated, and two slices could share one --,
+  the percentage is written on a slice of 5 % or more only, so that the
+  labels of thin slices no longer overlap, and the legend gives every slice
+  with its percentage (matplotlib).
 - descriptors: `CONTRIBUTING.md` (section 6) documents every key of the JSON
   descriptors -- required or not, meaning, example, the order in which the
   parser applies them, the validation and the limits of the mechanism --

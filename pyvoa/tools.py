@@ -348,6 +348,10 @@ def rank_locations(frame, which):
 # percentages of the smallest locations were drawn over one another, on both
 # backends
 PIE_MINSHARE = 0.02
+# the share under which a slice keeps its percentage for the legend only:
+# the labels of the slices between 2 and 5 % were written over one another
+# (reviewer 3 of the SoftwareX revision, point 10)
+PIE_LABELSHARE = 0.05
 
 def gather_others(frame, which, keep, minshare=0.):
     """Keep the first locations of one date, and gather the others into 'SumOthers'.

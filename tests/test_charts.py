@@ -229,6 +229,37 @@ def test_hist_by_value_draws_values_that_are_all_equal(cache_dir, tmp_path, vis,
     plt.close("all")
 
 
+def test_pie_slices_have_colours_of_their_own_and_thin_ones_no_label(cache_dir):
+    # past twenty locations front's colours repeat, and two slices of the
+    # Ebola figure were the same grey; slices under 5 % had their labels
+    # written over one another (reviewer 3, point 10)
+    import matplotlib.colors as mcolors
+
+    # front colours the places in their order in the frame, from twenty
+    # colours: the large slices go to places twenty apart, which share one
+    names = [f"Zone {k:02d}" for k in range(30)]
+    large = (0, 20, 1, 21, 2, 22, 3, 23, 4, 24, 5, 25)
+    big = [20.0, 15.0, 12.0, 9.0, 7.0, 4.5, 4.0, 3.5, 3.0, 2.5, 2.2, 2.1]
+    shares = [big[large.index(k)] if k in large else 0.85 for k in range(30)]
+    frame = pd.DataFrame({
+        "date": pd.to_datetime(["2021-03-01"] * 30 + ["2021-03-02"] * 30),
+        "where": names * 2,
+        "cur_rea": [1.0] * 30 + shares,
+    })
+    pf.setvis("matplotlib")
+    pf.hist(input=frame, which="cur_rea", typeofhist="pie")
+    ax = plt.gcf().axes[0]
+    wedges = [p for p in ax.patches if p.__class__.__name__ == "Wedge"]
+    colours = [mcolors.to_hex(w.get_facecolor()) for w in wedges]
+    coloured = [c for c in colours if c != "#ffffff"]
+    assert len(coloured) == len(set(coloured))
+    labels = [t.get_text() for t in ax.texts if t.get_text()]
+    assert labels and all(float(t.rstrip("%")) >= 5 for t in labels)
+    legend = [t.get_text() for t in ax.get_legend().get_texts()]
+    assert any(t.endswith("(4.5%)") for t in legend)
+    plt.close("all")
+
+
 @pytest.mark.parametrize("vis", ["matplotlib", "bokeh"])
 @pytest.mark.parametrize(("values", "message"), [
     ([0.0, 0.0, 0.0], "zero or missing"),

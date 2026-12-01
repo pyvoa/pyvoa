@@ -69,6 +69,36 @@ import importlib.resources as pkg_resources
 import pyvoa
 
 
+def distinct_colours(frame):
+    """Give the slices of one pie chart colours of their own, when theirs repeat.
+
+    front gives each location one colour over the whole frame, from a palette
+    of twenty: past twenty locations, colours repeat, and two slices of a pie
+    chart could share one, which its legend then cannot tell apart (Nizi and
+    Mangala, both grey, in the Ebola figure of the SoftwareX paper). Every
+    slice but 'SumOthers', white, then takes a colour of tab20 in rank order.
+
+    Parameters
+    ----------
+    frame : pandas.DataFrame
+        the slices of one date, ranked, with their 'where' and 'colors'.
+
+    Returns
+    -------
+    pandas.DataFrame
+        the frame, recoloured only if two slices shared a colour.
+    """
+    if 'colors' not in frame.columns:
+        return frame
+    others = frame['where'] == 'SumOthers'
+    if not frame.loc[~others, 'colors'].duplicated().any():
+        return frame
+    frame = frame.copy()
+    palette = [matplotlib.colors.rgb2hex(c) for c in plt.get_cmap('tab20').colors]
+    frame.loc[~others, 'colors'] = [palette[i % len(palette)] for i in range(int((~others).sum()))]
+    return frame
+
+
 class AllVisu:
     """Dispatcher routing a chart request to the backend that draws it.
 
@@ -199,7 +229,9 @@ class AllVisu:
         (``tools.gather_others``), along with, on a pie chart, every location
         under ``tools.PIE_MINSHARE`` (2 %) of the total. Each location of a histogram or a pie chart
         is given the colour front gave it over the whole frame, so that it
-        keeps it from one date to another; 'SumOthers' is white.
+        keeps it from one date to another; 'SumOthers' is white. Without a
+        date slider, the slices of a pie chart whose colours repeat take
+        distinct ones instead (:func:`distinct_colours`).
         """
         @wraps(func)
         def inner_hm(self, **kwargs):
@@ -247,6 +279,7 @@ class AllVisu:
                 elif typeofhist == 'pie':
                     # a slice too thin for its label joins 'SumOthers' too
                     input = gather_others(input, which, maxcountry, PIE_MINSHARE)
+                    input = distinct_colours(input)
 
             if kwargs['what'] in ['daily','weekly']:
                cols = [c for c in input.columns if c.endswith(kwargs['what'])]

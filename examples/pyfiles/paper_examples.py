@@ -68,6 +68,10 @@ FIGDIR = _default_figdir()
 # savefig resolution, 100 dpi by default. Elsevier asks for at least 300 dpi
 # for such halftone artwork, so every figure is saved at 300.
 matplotlib.rcParams['savefig.dpi'] = 300
+# Larger type than matplotlib's 10 points: the figures are printed at a
+# column's width or less, where 10 points became hard to read (reviewers 1
+# and 2 of the SoftwareX revision).
+matplotlib.rcParams['font.size'] = 13
 
 # Nothing is factored out into a constant. Each listing spells its arguments
 # out literally, so that the .tex and this file can be diffed line by line; a
