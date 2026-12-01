@@ -510,6 +510,28 @@ def test_places_are_named_as_their_geography_writes_them(db, typed, shown):
     assert set(z["where"].astype(str)) == {shown}
 
 
+@pytest.mark.parametrize("db, typed, shown", [
+    ("spf", "91", {"Essonne"}),
+    ("spf", "2a", {"Corse-du-Sud"}),
+    ("spf", "11", {"Aude"}),
+    ("rki", "14627", {"Meißen"}),
+    ("dgs", "pt.li", {"Lisboa"}),
+    ("dgs", "lisboa", {"Lisboa"}),
+])
+def test_a_place_is_found_by_its_code_or_its_name_in_any_case(db, typed, shown):
+    """A code selects its unit: a subregion's in a database of subregions.
+
+    '91' came back empty, the code passing as a subregion but the selection
+    comparing names; '11' is the Aude there, not Ile-de-France. 'lisboa', in
+    lower case, brought an empty "Portugal continental" along.
+    """
+    import pyvoa.front as pf
+
+    pf.setwhom(db)
+    z = pf.get(where=typed, output="pandas")
+    assert set(z["where"].astype(str)) == shown
+
+
 def test_spf_vaccination_counts_the_all_ages_class_once():
     """The vaccination file of spf gives each age class and, as class 0, all ages.
 

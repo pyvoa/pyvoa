@@ -845,9 +845,13 @@ class front:
             holds; :meth:`listwhere` lists them. A grouping of countries --
             'G20', 'European Union', 'Western Europe' -- stands for its members
             on 1 January 2021, whatever the dates asked for; give the countries
-            themselves for another membership. In a table passed as ``input``,
-            the names are those of its 'where' column, compared regardless of
-            case.
+            themselves for another membership. A place is given by its name,
+            regardless of case, or by its code: '91' and 'Essonne' select the
+            same departement, '2a' and '2A' Corse-du-Sud. In a database of
+            subregions a code is a subregion's -- '11' is the Aude, not
+            Île-de-France, whose region code it is too; in a database of
+            regions, a region's. In a table passed as ``input``, the names are
+            those of its 'where' column, compared regardless of case.
         which : str or list of str, optional
             The variable(s) to read. Defaults to the death count when the
             database has one -- the first of 'tot_deaths', 'total_deaths',
@@ -1055,9 +1059,13 @@ class front:
             holds; :meth:`listwhere` lists them. A grouping of countries --
             'G20', 'European Union', 'Western Europe' -- stands for its members
             on 1 January 2021, whatever the dates asked for; give the countries
-            themselves for another membership. In a table passed as ``input``,
-            the names are those of its 'where' column, compared regardless of
-            case.
+            themselves for another membership. A place is given by its name,
+            regardless of case, or by its code: '91' and 'Essonne' select the
+            same departement, '2a' and '2A' Corse-du-Sud. In a database of
+            subregions a code is a subregion's -- '11' is the Aude, not
+            Île-de-France, whose region code it is too; in a database of
+            regions, a region's. In a table passed as ``input``, the names are
+            those of its 'where' column, compared regardless of case.
         which : str or list of str, optional
             The variable(s) to read. Defaults to the death count when the
             database has one -- the first of 'tot_deaths', 'total_deaths',
@@ -1214,9 +1222,13 @@ class front:
             holds; :meth:`listwhere` lists them. A grouping of countries --
             'G20', 'European Union', 'Western Europe' -- stands for its members
             on 1 January 2021, whatever the dates asked for; give the countries
-            themselves for another membership. In a table passed as ``input``,
-            the names are those of its 'where' column, compared regardless of
-            case.
+            themselves for another membership. A place is given by its name,
+            regardless of case, or by its code: '91' and 'Essonne' select the
+            same departement, '2a' and '2A' Corse-du-Sud. In a database of
+            subregions a code is a subregion's -- '11' is the Aude, not
+            Île-de-France, whose region code it is too; in a database of
+            regions, a region's. In a table passed as ``input``, the names are
+            those of its 'where' column, compared regardless of case.
         which : str or list of str, optional
             The variable(s) to read. Defaults to the death count when the
             database has one -- the first of 'tot_deaths', 'total_deaths',
@@ -1367,9 +1379,13 @@ class front:
             holds; :meth:`listwhere` lists them. A grouping of countries --
             'G20', 'European Union', 'Western Europe' -- stands for its members
             on 1 January 2021, whatever the dates asked for; give the countries
-            themselves for another membership. In a table passed as ``input``,
-            the names are those of its 'where' column, compared regardless of
-            case.
+            themselves for another membership. A place is given by its name,
+            regardless of case, or by its code: '91' and 'Essonne' select the
+            same departement, '2a' and '2A' Corse-du-Sud. In a database of
+            subregions a code is a subregion's -- '11' is the Aude, not
+            Île-de-France, whose region code it is too; in a database of
+            regions, a region's. In a table passed as ``input``, the names are
+            those of its 'where' column, compared regardless of case.
         which : str or list of str, optional
             The variable(s) to read. Defaults to the death count when the
             database has one -- the first of 'tot_deaths', 'total_deaths',

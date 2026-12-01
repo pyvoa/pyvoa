@@ -36,6 +36,7 @@ from pyvoa.tools import (
    info,
    kwargs_values_testing,
    readpkl,
+   tostdstring,
    verb,
 )
 
@@ -380,7 +381,10 @@ class GPDBuilder:
         """Expand a list of locations into the individual places it covers.
 
         A region name is replaced by the subregions it contains, so that a
-        selection such as 'Occitanie' becomes the departements below it. Names
+        selection such as 'Occitanie' becomes the departements below it. A
+        code becomes the name of its unit, regardless of case: at subregion
+        granularity a subregion's ('11' is the Aude, not Île-de-France), at
+        region granularity a region's. Names
         already at the requested level are kept as they are.
 
         Parameters
@@ -405,20 +409,35 @@ class GPDBuilder:
         exploded = []
         for i in listloc:
             if typeloc == 'subregion':
-                if self.geo.is_region(i):
+                # a code is read as a subregion's: '11' is the Aude, not
+                # Île-de-France, whose region code it is too; the name the
+                # geography gives replaces the code, since the selection below
+                # compares names
+                sub = self.geo.is_subregion(i)
+                if sub and tostdstring(sub) != tostdstring(i):
+                    tmp = sub
+                elif self.geo.is_region(i):
                     i = [self.geo.is_region(i)]
                     tmp = self.geo.get_subregions_from_list_of_region_names(i,output='name')
-                elif self.geo.is_subregion(i):
-                   tmp = i
+                elif sub:
+                    # tmp = i
+                    tmp = sub
                 else:
                     raise PyvoaError(i + ': not subregion nor region ... what is it ?')
             elif typeloc == 'region':
                 tmp = self.geo.get_region_list()
+                codes = tmp.code_region.astype(str).str.upper()
 
-                if i.isdigit():
-                    tmp = list(tmp.loc[tmp.code_region==i]['name_region'])
+                # if i.isdigit():
+                if (codes == i.upper()).any():
+                    # a region's code, regardless of case ('PT.LI', 'pt.li')
+                    tmp = list(tmp.loc[codes == i.upper()]['name_region'])
                 elif self.geo.is_region(i):
-                    tmp = self.geo.get_regions_from_macroregion(name=i,output='name')
+                    # the geography's own name: get_regions_from_macroregion
+                    # compares it as written, and 'lisboa' brought back
+                    # "Portugal continental" with Lisboa
+                    # tmp = self.geo.get_regions_from_macroregion(name=i,output='name')
+                    tmp = self.geo.get_regions_from_macroregion(name=self.geo.is_region(i),output='name')
                     if self.currentmetadata['geoinfo']['iso3'] in ['USA', 'FRA', 'ESP', 'PRT']:
                         tmp = tmp[:-1]
                 else:

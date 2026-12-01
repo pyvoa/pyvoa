@@ -22,6 +22,12 @@
   cases in `europa` were twice too high from March 2020 to June 2021,
   `minciencia` doubled every commune on its last date, 8 January 2021, and
   `owid` the GDP of the Faroe Islands and East Timor.
+- where: a subdivision given by its code now selects it -- '91' as 'Essonne',
+  '2a' or '2A' as 'Corse-du-Sud', 'PT.LI' as 'Lisboa' -- where the selection
+  used to come back empty. In a database of subregions a code is read as a
+  subregion's ('11' is the Aude, not Île-de-France); in a database of regions,
+  as a region's. A region named in lower case ('lisboa') no longer brings an
+  empty "Portugal continental" with it.
 - charts: location names are cut at 25 characters by default instead of 20
   (`maxlettersdisplayed`), so that every French department, US state or
   Spanish province shows whole ("Alpes-de-Haute-Provence").

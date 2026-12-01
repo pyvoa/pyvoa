@@ -2161,13 +2161,17 @@ class GeoCountry:
         This function first converts the input region to a standardized string format.
         It then checks if the standardized input matches any of the names in the subregion list.
         If a match is found, it returns the corresponding name. If no match is found, it checks
-        if the input region code corresponds to a single subregion and returns its name if so.
+        if the input region code corresponds to a single subregion and returns its name if so;
+        codes are compared regardless of case ('2A' or '2a').
         """
         r2=tostdstring(r)
         for i in self.get_subregion_list().name_subregion.to_list():
             if tostdstring(i) == r2:
                 return i
-        a=self.get_subregion_list()[self.get_subregion_list().code_subregion==r].name_subregion.values
+        # a code, regardless of case ('2A' or '2a')
+        # a=self.get_subregion_list()[self.get_subregion_list().code_subregion==r].name_subregion.values
+        subs=self.get_subregion_list()
+        a=subs[subs.code_subregion.astype(str).str.upper()==str(r).upper()].name_subregion.values
         if a.size == 1:
             return a[0]
         return False
