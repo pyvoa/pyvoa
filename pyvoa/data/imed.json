@@ -1,4 +1,6 @@
 {
+  "disease": "COVID-19",
+  "licence": "CC BY-NC 4.0",
   "header": "Greece, imed database selected",
     "geoinfo": {
     "granularity": "subregion",

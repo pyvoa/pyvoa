@@ -29,8 +29,16 @@ def readme() -> str:
 
 
 @pytest.fixture(scope="module")
+def columns(readme: str) -> list[str]:
+    """Return the names of the database table's columns after 'Key'."""
+    m = re.search(r"^\|\s*Key\s*\|(.*)\|\s*$", readme, re.MULTILINE)
+    assert m, "no header line '| Key | ...' in README.md"
+    return [c.strip() for c in m.group(1).split("|")]
+
+
+@pytest.fixture(scope="module")
 def rows(readme: str) -> dict[str, list[str]]:
-    """Return the database table, as {key: [coverage, granularity, source, read from]}."""
+    """Return the database table, as {key: its cells after the key, 'read from' last}."""
     found = {}
     for line in readme.splitlines():
         m = re.match(r"^\|\s*`([^`]+)`\s*\|(.*)\|\s*$", line)
@@ -63,6 +71,25 @@ def test_announced_count_matches_the_table(readme: str, rows: dict) -> None:
 def test_every_row_says_where_the_data_are_read_from(rows: dict[str, list[str]]) -> None:
     wrong = {db: cells[-1] for db, cells in rows.items() if cells[-1] not in READ_FROM}
     assert not wrong, f"unknown 'read from' value: {wrong}, expected one of {READ_FROM}"
+
+
+@pytest.mark.parametrize("column, key", [("Disease", "disease"), ("Licence", "licence")])
+def test_disease_and_licence_are_those_of_the_descriptor(
+    rows: dict[str, list[str]], columns: list[str], column: str, key: str,
+) -> None:
+    """The descriptor is the source of both: listwhom(detailed=True) reads them there.
+
+    Every descriptor declares them, so that the catalogue is known offline
+    (reviewer 4, point 10, of the SoftwareX revision).
+    """
+    at = columns.index(column)
+    for path in sorted(DATADIR.glob("*.json")):
+        with open(path, encoding="utf-8") as handle:
+            meta = json.load(handle)
+        assert meta.get(key), f"{path.name} declares no {key!r}"
+        assert rows[path.stem][at] == meta[key], (
+            f"{path.name}: {key} {meta[key]!r}, README {rows[path.stem][at]!r}"
+        )
 
 
 def test_databases_with_no_mirror_are_marked_live_only(

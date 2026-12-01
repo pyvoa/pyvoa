@@ -189,7 +189,8 @@ standardised interface. A new data provider should:
 
 1. be **publicly accessible**, with a stable URL, and **openly licensed** — or
    at least reusable with attribution for non-commercial purposes, as `imed`
-   (CC BY-NC 4.0) is. The licence goes in the README table, whatever it is. A
+   (CC BY-NC 4.0) is. The licence goes in the descriptor's `licence` key and
+   in the README table, word for word, whatever it is. A
    provider who asks to be consulted before any republication can be read live
    but not mirrored on Zenodo, as `ebolardc` is;
 2. be documented in the pull request: provider, licence, update frequency,
@@ -199,10 +200,13 @@ standardised interface. A new data provider should:
 4. come with tests that do not depend on network availability (use a small
    fixture file rather than a live download);
 5. be added to the table of supported databases in `README.md`, with its
-   source, licence and availability, and the count announced above the table
-   updated: `tests/test_readme.py` checks both against `pyvoa/data/`. The
-   database itself appears in `pf.listwhom()` as soon as its JSON description
-   is in `pyvoa/data/`.
+   disease, coverage, period of archived data, source, licence and
+   availability, and the count announced above the table updated:
+   `tests/test_readme.py` checks the count, and the disease and the licence
+   against the descriptor's `disease` and `licence` keys, which every shipped
+   descriptor declares. The database itself appears in `pf.listwhom()` as
+   soon as its JSON description is in `pyvoa/data/`, and
+   `pf.listwhom(detailed=True)` gives its disease, licence and availability.
 
 ## 7. Documentation and teaching material
 

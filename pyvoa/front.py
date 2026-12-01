@@ -1561,9 +1561,19 @@ class front:
         -------
         list of str or pandas.DataFrame
             The database names, sorted; or, if ``detailed``, a DataFrame indexed
-            by them, with their 'iso3' code and their 'granularity'. Their
-            variables are not listed: they are only known once a database is
-            parsed, see :meth:`listwhich`.
+            by them, with their 'disease', their 'iso3' code, their
+            'granularity', the 'licence' of their data and their
+            'availability': 'both' (archive and live), 'archive only' or 'live
+            only'. These come from the JSON descriptors, so they are listed
+            without any network. The variables are not listed: they are only
+            known once a database is parsed, see :meth:`listwhich`.
+
+        Notes
+        -----
+        The licence is the provider's, kept with the Zenodo mirror where there
+        is one; it governs reuse of the data, not pyvoa's MIT licence. Some
+        restrict it: ``imed`` forbids commercial use, ``ebolardc`` asks for
+        permission before republication.
         """
         allpd  = self.meta.getallmetadata()
         namedb = allpd.name.to_list()
@@ -1572,20 +1582,36 @@ class front:
         if detailed:
             dico = {}
             namels, iso3ls, grls = [],[],[]
+            diseasels, licencels, availls = [],[],[]
             # varls = []
             for i in namedb:
 
                 mypd = allpd.loc[allpd.name.isin([i])]
                 if mypd.validejson.values  == 'GOOD':
+                    meta = mypd.parsingjson.values[0]
                     namels.append(i)
-                    iso3 = mypd.parsingjson.values[0]['geoinfo']['iso3']
+                    iso3 = meta['geoinfo']['iso3']
                     iso3ls.append(iso3)
-                    gr = mypd.parsingjson.values[0]['geoinfo']['granularity']
+                    gr = meta['geoinfo']['granularity']
                     grls.append(gr)
+                    diseasels.append(meta.get('disease', ''))
+                    licencels.append(meta.get('licence', ''))
+                    # no Zenodo mirror: read live, whatever the mode; a
+                    # dataset dead upstream: read from the archive only
+                    datasets = meta['datasets']
+                    if not all('zenodo.org' in d['urldata'] for d in datasets):
+                        availls.append('live only')
+                    elif any(d.get('archiveonly') for d in datasets):
+                        availls.append('archive only')
+                    else:
+                        availls.append('both')
 
             dico.update({'dbname': namels})
+            dico.update({'disease': diseasels})
             dico.update({'iso3': iso3ls})
             dico.update({'granularity': grls})
+            dico.update({'licence': licencels})
+            dico.update({'availability': availls})
             return pd.DataFrame.from_dict(dico, orient='index').T.reset_index(drop=True).set_index('dbname')
         else:
             return namedb
@@ -1790,8 +1816,9 @@ class front:
             current one, and return None. Only has an effect together with
             ``detailed``.
         detailed : bool, optional
-            Also print the ISO3 code, the granularity and the variables of the
-            database. Defaults to False.
+            Also print the catalogue entry of the database, as
+            :meth:`listwhom` gives it: disease, ISO3 code, granularity, licence
+            of the data and availability. Defaults to False.
         return_error : bool, optional
             Whether the absence of a selected database is an error. True, the
             default, raises; False returns None instead.

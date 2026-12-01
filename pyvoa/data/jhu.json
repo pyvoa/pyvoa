@@ -1,4 +1,6 @@
 {
+  "disease": "COVID-19",
+  "licence": "CC BY 4.0",
   "header": "JHU Word DB no more available...",
     "geoinfo": {
     "granularity": "country",

@@ -1,4 +1,6 @@
 {
+  "disease": "COVID-19",
+  "licence": "CC BY 4.0 (via Public Data License 1.0)",
   "header": "jpnmhlw database",
     "geoinfo": {
     "granularity": "subregion",

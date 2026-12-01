@@ -22,6 +22,12 @@
   cases in `europa` were twice too high from March 2020 to June 2021,
   `minciencia` doubled every commune on its last date, 8 January 2021, and
   `owid` the GDP of the Faroe Islands and East Timor.
+- catalogue: every descriptor declares its `disease` and the `licence` of its
+  data, and `pf.listwhom(detailed=True)` returns them with the availability
+  of each database (both, archive only, live only), from the descriptors
+  alone, with no network. The README table gains the disease and the period
+  of the archived data; `tests/test_readme.py` checks the disease and the
+  licence against the descriptors.
 - tests: `tests/test_sources.py` now says what its comparisons covered --
   per database, the indicators and the period compared, how many date totals
   and last values were checked and the largest relative gap, the rows left

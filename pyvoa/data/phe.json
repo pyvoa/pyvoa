@@ -1,4 +1,6 @@
 {
+  "disease": "COVID-19",
+  "licence": "OGL v3.0",
   "header": "Public Health England",
     "geoinfo": {
     "granularity": "subregion",

@@ -1,4 +1,6 @@
 {
+  "disease": "mpox",
+  "licence": "CC BY 4.0",
   "header": "MonkeyPox",
     "geoinfo": {
     "granularity": "country",

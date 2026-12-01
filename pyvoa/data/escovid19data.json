@@ -1,4 +1,6 @@
 {
+  "disease": "COVID-19",
+  "licence": "CC BY 4.0",
   "header": "escovid19data",
     "geoinfo": {
     "granularity": "subregion",

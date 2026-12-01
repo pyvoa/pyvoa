@@ -1,4 +1,6 @@
 {
+  "disease": "COVID-19",
+  "licence": "dl-de/by-2-0",
   "header": "Robert Koch Institut data base",
     "geoinfo": {
     "granularity": "subregion",

@@ -1,4 +1,6 @@
 {
+  "disease": "COVID-19",
+  "licence": "Licence Ouverte / Etalab 2.0",
   "header": "SPFNational",
   "geoinfo": {
     "granularity": "country",

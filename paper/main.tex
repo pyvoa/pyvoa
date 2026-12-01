@@ -442,12 +442,17 @@ archive only, their provider having withdrawn the files, and 1 from its
 provider only, its publisher asking to be consulted before any republication;
 the repository README\rev{, cited at release 1.1.0,} lists the status\rev{, the
 disease, the period covered} and the licence of each\rev{; that licence, not
-pyvoa's MIT licence, governs the reuse of the data. A complete descriptor and
-its keys are given in Supplementary Material~S1}.
-\attn{S1 à produire (A13.1) ; colonnes maladie et période à ajouter au README
-et référence au README de la version 1.1.0 (A9.1).}
-\revnote{Catalogue et licences (A9.1, A13.1 ; R2.2, R3.9, R4.5, R4.10) : le
-catalogue reste celui du README, cité à la version publiée et complété ; la
+pyvoa's MIT licence, governs the reuse of the data. The descriptor declares
+the disease and the licence too, so that \texttt{pf.listwhom(detailed=True)}
+returns them with the status of each resource, without a network
+connection. A complete descriptor and its keys are given in Supplementary
+Material~S1}.
+\attn{S1 à produire (A13.1) ; référence au README de la version 1.1.0
+(A9.1).}
+\revnote{Catalogue et licences (A9.1, A9.2, A13.1 ; R2.2, R3.9, R4.5, R4.10) : le
+catalogue reste celui du README, cité à la version publiée et complété des
+colonnes maladie et période ; maladie et licence sont aussi dans les
+descripteurs, donc dans l'API hors réseau (R4.10) ; la
 licence des données est distinguée de celle du logiciel. Terminologie
 (R2.12) : une \emph{data resource} est ce que le code appelle
 \emph{database}, faite d'un ou plusieurs \emph{datasets} (fichiers).}

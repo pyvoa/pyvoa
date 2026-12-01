@@ -353,3 +353,15 @@ def test_pip_git_commit_ignores_another_copy(monkeypatch, tmp_path):
     monkeypatch.setattr(pf.metadata, 'distribution',
                         lambda name: FakeDistribution(tmp_path / 'other' / 'front.py', direct_url))
     assert pf._pip_git_commit((tmp_path / 'pyvoa' / 'front.py').resolve()) == ('', '')
+
+
+def test_listwhom_detailed_tells_disease_licence_and_availability():
+    # read from the descriptors, offline (reviewer 4, point 10)
+    whom = pf.listwhom(detailed=True)
+    assert {"disease", "licence", "availability"} <= set(whom.columns)
+    assert whom.loc["mpoxgh", "disease"] == "mpox"
+    assert whom.loc["imed", "licence"] == "CC BY-NC 4.0"
+    assert whom.loc["ebolardc", "availability"] == "live only"
+    assert whom.loc["phe", "availability"] == "archive only"
+    assert whom.loc["owid", "availability"] == "both"
+    assert (whom["licence"] != "").all() and (whom["disease"] != "").all()
