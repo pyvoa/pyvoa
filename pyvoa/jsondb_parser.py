@@ -35,6 +35,7 @@ from pyvoa.tools import (
   get_live_mode,
   get_local_from_url,
   prioritize_keyword,
+  shown_name,
   week_to_date,
 )
 
@@ -827,8 +828,7 @@ class DataParser:
       # "Meissen" of the geography's names: they are shown as it gives them,
       # unless it gives them in capitals, as Greece's prefectures
       # pandas_db['where']=pandas_db['where'].str.title()
-      pandas_db['where']=pandas_db['code'].map(shownname).map(
-          lambda n: n.title() if isinstance(n, str) and n.isupper() else n)
+      pandas_db['where']=pandas_db['code'].map(shownname).map(shown_name)
       # True where the source has the row, NaN where the left merge added it:
       # eq(True) makes that a bool column, where fillna(False) left an object one
       pandas_db['from_db']=pandas_db['from_db'].eq(True)

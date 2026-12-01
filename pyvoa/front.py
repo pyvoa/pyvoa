@@ -58,6 +58,7 @@ from pyvoa.tools import (
     kwargs_values_testing,
     prioritize_keyword,
     set_live_mode,
+    shown_name,
 )
 
 # Aliased, and deliberately so. The loop at the foot of this module copies every
@@ -501,7 +502,9 @@ class front:
         Returns
         -------
         list of str or str
-            The locations, sorted.
+            The locations, sorted. In a national or sub-national database they
+            are written as :meth:`get` writes them: the geography's names, a
+            name it gives in capitals title-cased (Greece's prefectures).
         """
         lwhere = None
         if self.reload:
@@ -512,6 +515,13 @@ class front:
             # a single list
             if isinstance(lwhere, dict):
                 lwhere = lwhere[bool(cluster_and_not)]
+        # the names written as get() writes them: Greece's prefectures, which
+        # the geography gives in capitals, title-cased. Only for a national or
+        # sub-national database, whose names all come from its geography: a
+        # world-wide one lists groupings such as 'OECD' too
+        iso3 = self.meta.getcurrentmetadata(self.db)['geoinfo']['iso3']
+        if isinstance(lwhere, list) and iso3 not in ('WLD', 'EUR'):
+            lwhere = sorted(shown_name(w) for w in lwhere)
         return lwhere
 
     def help(self,):

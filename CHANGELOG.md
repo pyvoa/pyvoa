@@ -22,6 +22,12 @@
   cases in `europa` were twice too high from March 2020 to June 2021,
   `minciencia` doubled every commune on its last date, 8 January 2021, and
   `owid` the GDP of the Faroe Islands and East Timor.
+- names: `listwhere()` writes the names as `get()` does in a national or
+  sub-national database -- Greece's prefectures, which the geography gives
+  in capitals, title-cased in both (one rule, `tools.shown_name()`); a
+  world-wide database keeps its groupings ('OECD') as they are.
+- pie charts, bokeh: the hover tool gives the share of the slice, with or
+  without the date slider.
 - cache: a database parsed in live mode keeps pickles of its own
   (`<db>_live.pkl`). They were shared: after a live parse, `setwhom(db,
   reload=False)` in archive mode read the live data back without a word.

@@ -287,6 +287,27 @@ def tostdstring(s):
     """Standardization of string for country,region or subregion tests."""
     return unidecode.unidecode(' '.join(s.replace('-',' ').split())).upper()
 
+def shown_name(name):
+    """Return a place name as pyvoa shows it.
+
+    The geography's own spelling is kept ('Bouches-du-Rhône', 'Meißen'),
+    unless the geography gives the name in capitals only, as it does Greece's
+    prefectures: such a name is title-cased, so that get() and listwhere()
+    write it alike. Anything but a string is returned as it is.
+
+    Parameters
+    ----------
+    name : str
+        a place name, as the geography gives it.
+
+    Returns
+    -------
+    str
+        the name as shown.
+    """
+    return name.title() if isinstance(name, str) and name.isupper() else name
+
+
 def shorten_locations(where, maxletters):
     """Cut long location names down to a chart label.
 

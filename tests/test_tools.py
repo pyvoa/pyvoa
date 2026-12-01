@@ -1150,6 +1150,16 @@ def test_gather_others_ignores_minshare_without_a_positive_total():
     assert list(tools.gather_others(frame, "v", 12, 0.02)["where"]) == ["A", "B"]
 
 
+@pytest.mark.parametrize("given, shown", [
+    ("ΑΙΤΩΛΟΑΚΑΡΝΑΝΙΑΣ", "Αιτωλοακαρνανιας"),
+    ("Bouches-du-Rhône", "Bouches-du-Rhône"),
+    ("Meißen", "Meißen"),
+    (None, None),
+])
+def test_a_name_is_shown_as_the_geography_writes_it_unless_in_capitals(given, shown):
+    assert tools.shown_name(given) == shown
+
+
 def test_the_default_cut_leaves_every_french_department_whole():
     # 20 cut "Alpes-de-Haute-Provence" and "Territoire de Belfort" in the
     # paper's Fig. 4 (reviewer 2, point 11)

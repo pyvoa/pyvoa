@@ -532,6 +532,17 @@ def test_a_place_is_found_by_its_code_or_its_name_in_any_case(db, typed, shown):
     assert set(z["where"].astype(str)) == shown
 
 
+def test_listwhere_writes_the_names_as_get_does():
+    """Greece's prefectures: listwhere() gave them in capitals, get() title-cased."""
+    import pyvoa.front as pf
+
+    pf.setwhom("imed")
+    got = set(pf.get(output="pandas")["where"].astype(str))
+    listed = set(pf.listwhere())
+    assert got <= listed
+    assert "Αιτωλοακαρνανιας" in listed and "ΑΙΤΩΛΟΑΚΑΡΝΑΝΙΑΣ" not in listed
+
+
 def test_spf_vaccination_counts_the_all_ages_class_once():
     """The vaccination file of spf gives each age class and, as class 0, all ages.
 
