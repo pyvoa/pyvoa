@@ -609,7 +609,7 @@ Conversely, a resource without a mirror is always read from its provider
 (Section~\ref{sec:ex-beyond}). Downloaded files are cached locally, with
 archived and live copies stored separately\rev{: an archived file is
 downloaded once and for all, a live one again after 10\,000~s. The parsed
-resource is cached too: \texttt{setwhom()} saves it, and
+resource is cached too, for each mode: \texttt{setwhom()} saves it, and
 \texttt{reload=False} reads it back without downloading or parsing anything.
 In verbose mode, pyvoa states which file it reads, from the archive or from
 the provider}.

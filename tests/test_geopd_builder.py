@@ -77,3 +77,16 @@ def test_normbypop_says_when_a_geography_has_no_population():
     builder = _builder(_Country(with_population=False))
     with pytest.raises(PyvoaError, match='No population is known for the subregions of Congo, The Democratic Republic of the'):
         builder.normbypop(_frame(['Bunia'], ['GPI6I83O7L6']), 'cases', 'normalize:pop')
+
+
+@pytest.mark.parametrize("live, name", [(False, "dataspf.pkl"), (True, "dataspf_live.pkl")])
+def test_the_pickles_of_a_live_parse_are_kept_apart(cache_dir, live, name):
+    # shared, a live parse left its data where reload=False read them back in
+    # archive mode, without a word
+    from pyvoa import tools
+
+    builder = GPDBuilder.__new__(GPDBuilder)
+    builder.db = "spf"
+    tools.set_live_mode(live)
+    with pytest.raises(PyvoaError, match=name.replace(".", r"\.")):
+        builder.factory(reload=False)

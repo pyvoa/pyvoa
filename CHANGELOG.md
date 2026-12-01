@@ -22,6 +22,9 @@
   cases in `europa` were twice too high from March 2020 to June 2021,
   `minciencia` doubled every commune on its last date, 8 January 2021, and
   `owid` the GDP of the Faroe Islands and East Timor.
+- cache: a database parsed in live mode keeps pickles of its own
+  (`<db>_live.pkl`). They were shared: after a live parse, `setwhom(db,
+  reload=False)` in archive mode read the live data back without a word.
 - pie charts: the slices of one chart get colours of their own -- past twenty
   locations front's colours repeated, and two slices could share one --,
   the percentage is written on a slice of 5 % or more only, so that the

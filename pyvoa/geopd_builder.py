@@ -32,6 +32,7 @@ from pyvoa.tools import (
    dumppkl,
    extract_dates,
    flat_list,
+   get_live_mode,
    getnonnegfunc,
    info,
    kwargs_values_testing,
@@ -216,7 +217,9 @@ class GPDBuilder:
        With ``reload=False``, reads them back instead, without parsing: build
        the GPDBuilder with ``parse=False`` for that. Either way, builds the
        AllVisu that draws them, and keeps the two lists for
-       :meth:`getsavedlists`.
+       :meth:`getsavedlists`. A database parsed in live mode has pickles of
+       its own (``<db>_live.pkl``), so that ``reload=False`` reads back the
+       parse of the mode in force, never the other's.
 
        Parameters
        ----------
@@ -235,7 +238,10 @@ class GPDBuilder:
            With ``reload=False``, if the database was never saved on this
            machine.
        """
-       f = self.db+'.pkl'
+       # the live parse has pickles of its own: shared, a live parse left its
+       # data where reload=False read them back in archive mode, unannounced
+       # f = self.db+'.pkl'
+       f = self.db+('_live' if get_live_mode() else '')+'.pkl'
        self.namepkldata = 'data'+f
        self.namepklgeo  = 'geo'+f
        if reload:
