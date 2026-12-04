@@ -51,6 +51,8 @@
   `matplotlib.rcParams['font.size']` now scales the axis labels, the legends,
   the colour bar and the credit line of a map too, which kept 8- and 6-point
   sizes. Nothing changes at the default size.
+- maps, matplotlib: borders of 0.25 point instead of 0.2, the thinnest line
+  publishers advise for print.
 - pie charts, matplotlib: the percentages are written at 0.7 of the radius
   instead of 0.6, where a slice is wider; those of two neighbouring slices of
   5 to 9 % touched once the chart was printed at a column's width.

@@ -34,6 +34,9 @@ from pyvoa.tools import (
     scientific_label,
 )
 
+# the width of the borders of a map, in points
+MAP_BORDER = 0.25
+
 
 class visu_matplotlib:
     """The matplotlib backend, drawing static charts.
@@ -594,12 +597,15 @@ class visu_matplotlib:
         input = input[
             input['from_db'].astype(bool)
             ]
+        # borders of a quarter of a point (MAP_BORDER), the thinnest line
+        # publishers advise for print: at 0.2 they fell below it once a map
+        # was printed at its size
         if not input_missing.empty:
             plot = input_missing.plot(
                 ax=ax,
                 color='#FCE4EC',
                 edgecolor='black',
-                linewidth=0.2,
+                linewidth=MAP_BORDER,
             )
             ax.text(0.5, 0.05, "In pink: no data available",
             ha='center', va='bottom', color='#E91E63', fontsize='medium', transform=ax.transAxes,
@@ -613,7 +619,7 @@ class visu_matplotlib:
             vmin=min_col,
             vmax=max_col,
             edgecolor='black',
-            linewidth=0.2,
+            linewidth=MAP_BORDER,
             legend_kwds={
                 'label': which,
                 'orientation': "horizontal",

@@ -137,6 +137,9 @@ def test_matplotlib_map_is_drawn_and_saved(no_tile_download, tmp_path,
         return_pltaxis=True, pyvoalogo=False)
     # a tile, when asked for, is drawn under the shapes
     assert len(ax.images) == (1 if tile else 0)
+    # borders of a quarter of a point, the thinnest line advised for print
+    widths = {w for c in ax.collections for w in c.get_linewidths()}
+    assert widths == {0.25}
     name = tmp_path / "map.png"
     ax.figure.savefig(name, bbox_inches="tight")
     assert name.stat().st_size > 0
