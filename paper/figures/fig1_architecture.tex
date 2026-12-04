@@ -1,9 +1,10 @@
 % Fig. 1 of the software paper: the architecture of pyvoa.
 %
 % Its stages (acquisition, storage, preprocessing, output) and the components
-% Section 2.1 describes, which reviewer 2 asked to see in it (R2.9). Drawn at
-% the size it is printed, within the 390-point text width of the manuscript,
-% in the DejaVu Sans of Figs. 2 to 6; main.tex includes it with no width=.
+% Section 2.1 describes, which reviewer 2 asked to see in it (R2.9): few words,
+% a pictogram where one says it. Drawn at the size it is printed, within the
+% 390-point text width of the manuscript, in the DejaVu Sans of Figs. 2 to 6;
+% main.tex includes it with no width=.
 %
 %   make -C paper architecture   writes figures/fig1_architecture.pdf
 %
@@ -20,20 +21,100 @@
 \usepackage[none]{hyphenat}
 \usepackage{tikz}
 \usetikzlibrary{arrows.meta,backgrounds,calc,fit,positioning}
+% the frames of the boxes between the stages, behind, and what they hold
+\pgfdeclarelayer{boxes}
+\pgfsetlayers{background,boxes,main}
 
-% the burgundy of the pyvoa logo, and the tints of the stages
+% the burgundy of the pyvoa logo, and the tints of the stages, grey and rose
+% by turns, the tab of each stage's name darker
 \definecolor{pyvoa}{HTML}{8C1436}
-\colorlet{band1}{black!5}
-\colorlet{band2}{pyvoa!7}
+\colorlet{band1}{black!9}
+\colorlet{band2}{pyvoa!13}
+\colorlet{tab1}{black!20}
+\colorlet{tab2}{pyvoa!28}
 
 \newcommand{\cls}[1]{\textbf{\texttt{#1}}}
+
+\tikzset{
+  % ---- pictograms: their west end at the origin, centred on it in height
+  cylinder/.pic={% a database, its base at the origin
+    \filldraw[fill=pyvoa, draw=white, line width=.3pt]
+      (-.13,0) arc[start angle=180, end angle=360, x radius=.13, y radius=.045]
+      -- (.13,.3) arc[start angle=0, end angle=180, x radius=.13, y radius=.045]
+      -- cycle;
+    \fill[pyvoa!45] (0,.3) ellipse[x radius=.13, y radius=.045];},
+  databases/.pic={%
+    \pic at (.13,-.05) {cylinder}; \pic at (.43,-.05) {cylinder};
+    \pic at (.28,-.25) {cylinder};},
+  globe/.pic={%
+    \begin{scope}[shift={(.25,0)}, draw=pyvoa, line width=.4pt]
+      \filldraw[fill=pyvoa!12, line width=.5pt] (0,0) circle[radius=.25];
+      \draw (0,0) ellipse[x radius=.1, y radius=.25];
+      \draw (-.25,0) -- (.25,0) (-.207,.14) -- (.207,.14) (-.207,-.14) -- (.207,-.14);
+    \end{scope}},
+  archive/.pic={% the stacked disks of a perennial store
+    \begin{scope}[shift={(.15,-.22)}]
+      \fill[pyvoa] (-.15,0) arc[start angle=180, end angle=360, x radius=.15, y radius=.05]
+        -- (.15,.42) arc[start angle=0, end angle=180, x radius=.15, y radius=.05] -- cycle;
+      \fill[pyvoa!45] (0,.42) ellipse[x radius=.15, y radius=.05];
+      \draw[white, line width=.5pt]
+        (-.15,.14) arc[start angle=180, end angle=360, x radius=.15, y radius=.05]
+        (-.15,.28) arc[start angle=180, end angle=360, x radius=.15, y radius=.05];
+    \end{scope}},
+  folder/.pic={%
+    \filldraw[fill=pyvoa!15, draw=pyvoa, line width=.5pt, line join=round]
+      (0,-.17) -- (0,.17) -- (.17,.17) -- (.21,.12) -- (.48,.12) -- (.48,-.17) -- cycle;
+    \draw[pyvoa, line width=.5pt] (0,.07) -- (.48,.07);},
+  json/.pic={%
+    \node[inner sep=0, anchor=west, text=pyvoa,
+          font=\fontsize{13}{13}\selectfont\ttfamily\bfseries] at (0,0) {\{\,\}};},
+  table/.pic={%
+    \fill[pyvoa] (0,.11) rectangle (.6,.22);
+    \draw[pyvoa, line width=.4pt] (0,-.22) rectangle (.6,.22);
+    \draw[pyvoa, line width=.3pt] (0,0) -- (.6,0) (0,-.11) -- (.6,-.11)
+      (.2,-.22) -- (.2,.11) (.4,-.22) -- (.4,.11);},
+  timeseries/.pic={%
+    \draw[black!55, line width=.4pt] (0,.22) -- (0,-.22) -- (.6,-.22);
+    \draw[pyvoa, line width=.8pt, line join=round, line cap=round]
+      plot[smooth, tension=.55] coordinates
+      {(.04,-.18) (.15,-.15) (.24,-.02) (.31,.17) (.38,.03) (.46,-.11) (.57,-.15)};},
+  histogram/.pic={%
+    \draw[black!55, line width=.4pt] (0,.22) -- (0,-.22) -- (.6,-.22);
+    \foreach \x/\h in {.05/.4, .16/.31, .27/.22, .38/.15, .49/.09}
+      \fill[pyvoa] (\x,-.22) rectangle ++(.09,\h);},
+  choropleth/.pic={% four regions, their borders white as on a map of pyvoa
+    \begin{scope}[shift={(0,-.235)}, draw=white, line width=.4pt, line join=round]
+      \filldraw[fill=pyvoa!25] (0,.12) -- (.18,0) -- (.3,.22) -- (.12,.44) -- cycle;
+      \filldraw[fill=pyvoa!85] (.18,0) -- (.42,.04) -- (.3,.22) -- cycle;
+      \filldraw[fill=pyvoa!50] (.42,.04) -- (.6,.15) -- (.58,.38) -- (.3,.22) -- cycle;
+      \filldraw[fill=pyvoa!65] (.58,.38) -- (.4,.47) -- (.12,.44) -- (.3,.22) -- cycle;
+    \end{scope}},
+}
+
+% \iconbox{name}{west of the pictogram}{pictogram}{style of the text}{text}{more to fit}
+% a pictogram and its text in one box, named name
+\newcommand{\iconbox}[6]{%
+  \begin{scope}[local bounding box=#1-i]\pic at #2 {#3};\end{scope}
+  \node[txt, #4, anchor=west] (#1-t) at ([xshift=2mm]#1-i.east) {#5};
+  \begin{pgfonlayer}{boxes}
+    \node[frame, fit={(#1-i) (#1-t) #6}] (#1) {};
+  \end{pgfonlayer}}
+% \outbox{name}{centre}{pictogram}{text}: a pictogram above its text
+\newcommand{\outbox}[4]{%
+  \begin{scope}[local bounding box=#1-i]\pic at ($#2 + (-.3, 0)$) {#3};\end{scope}
+  \node[txt, align=center, anchor=north] (#1-t) at ([yshift=-1.5mm]#1-i.south) {#4};
+  \begin{pgfonlayer}{boxes}
+    \node[frame, fit={(#1-i) (#1-t) ($#2 + (-1.3, 0)$) ($#2 + (1.3, 0)$)}] (#1) {};
+  \end{pgfonlayer}}
 
 \begin{document}
 \begin{tikzpicture}[
     x=1cm, y=1cm,
     every node/.style={font=\fontsize{8}{9.6}\selectfont},
-    comp/.style={draw=pyvoa, line width=.6pt, rounded corners=2pt,
-                 fill=white, align=left, inner sep=3pt, anchor=north west},
+    txt/.style={align=left, inner sep=1pt},
+    frame/.style={draw=pyvoa, line width=.6pt, rounded corners=2pt, fill=white,
+                  inner sep=2.5pt},
+    comp/.style={frame, align=left, inner sep=3pt, anchor=north west},
     flow/.style={-{Stealth[length=4pt]}, line width=.8pt, draw=pyvoa},
     live/.style={flow, dashed},
     tag/.style={font=\fontsize{7}{8.4}\selectfont\itshape, text=pyvoa!80!black,
@@ -41,115 +122,91 @@
     stage/.style={rotate=90, font=\fontsize{8.5}{10}\selectfont\bfseries,
                   text=pyvoa, align=center},
   ]
-  % the columns: the geographic layer, then the descriptors, then the parser
-  \coordinate (L) at (0.9, 0);
-  \coordinate (M) at (5.85, 0);
-  \coordinate (N) at (9.3, 0);
-
   % ---- 1. acquisition --------------------------------------------------
-  \node[comp, text width=4.35cm, minimum height=1.3cm] (ref) at (0.9, 0)
-    {\textbf{Reference sources}: geometries, populations, composition of the groupings};
-  \node[comp, text width=7.05cm, minimum height=1.3cm] (prov) at (5.85, 0)
-    {\textbf{Data providers}: 23 data resources (JHU, OWID, Santé publique
-     France, RKI, Sciensano\ldots), files served over HTTPS};
+  \iconbox{ref}{(1.0, -0.5)}{globe}{text width=3.65cm}
+    {\textbf{Reference sources}\\geometries, populations, groupings}{}
+  \iconbox{prov}{(6.15, -0.5)}{databases}{text width=5.4cm}
+    {\textbf{Data providers}\\23 data resources: JHU, OWID, RKI\ldots}{(12.9, -0.5)}
 
   % ---- 2. storage -----------------------------------------------------
-  \coordinate (z0) at (prov.south -| L);
-  \node[comp, text width=9.05cm, below=6.5mm of z0, anchor=north west] (zen)
-    {\textbf{Zenodo archive}, at CERN: versioned copies of the files, one DOI
-     per record; their checksums ship with each release (S2)};
-  \coordinate (c0) at (zen.south -| L);
-  \node[comp, text width=12.0cm, below=6.5mm of c0, anchor=north west] (cache)
-    {\textbf{Local cache}: the files downloaded, archived and live copies apart;
-     the parsed resources, read back by \texttt{setwhom(reload=False)}};
+  \iconbox{zen}{(2.2, -2.2)}{archive}{}
+    {\textbf{Zenodo archive}, at CERN\\versioned copies, one DOI per record}{(8.4, -2.2)}
+  \iconbox{cache}{(1.0, -3.5)}{folder}{}
+    {\textbf{Local cache}: the files downloaded, the resources parsed}{(12.9, -3.5)}
 
-  \coordinate (xref) at (2.9, 0);
-  \coordinate (xdep) at (7.4, 0);
-  \coordinate (xget) at (5.2, 0);
-  \coordinate (xlive) at (10.75, 0);
-  \draw[flow] (ref.south -| xref) -- node[tag, right] {deposited} (zen.north -| xref);
-  \draw[flow] (prov.south -| xdep) -- node[tag, right] {deposited} (zen.north -| xdep);
-  \draw[live] (prov.south -| xlive) -- node[tag, right]
-    {live mode,\\\texttt{setlive(True)},\\or no mirror} (cache.north -| xlive);
-  \draw[flow] (zen.south -| xget) -- node[tag, right]
-    {downloaded once, checksum checked} (cache.north -| xget);
+  \draw[flow] (ref.south -| 3.4, 0) -- (zen.north -| 3.4, 0);
+  \draw[flow] (prov.south -| 7.6, 0) -- (zen.north -| 7.6, 0);
+  \node[tag] at ($(ref.south -| 5.3, 0)!.5!(zen.north -| 5.3, 0)$) {deposited};
+  \draw[flow] (zen.south -| 5.3, 0) -- node[tag, right] {checksum checked}
+    (cache.north -| 5.3, 0);
+  \draw[live] (prov.south -| 11.3, 0) -- node[tag, right] {live mode}
+    (cache.north -| 11.3, 0);
 
   % ---- 3. preprocessing -----------------------------------------------
-  \coordinate (p0) at (cache.south -| L);
-  \node[comp, text width=4.0cm, below=11mm of p0, anchor=north west, xshift=1.5mm] (gm)
-    {\cls{GeoManager}: codings (\texttt{iso2}, \texttt{iso3}, \texttt{num}, \texttt{name}), aliases of names};
-  \node[comp, text width=4.0cm, below=3pt of gm.south west, anchor=north west] (gr)
-    {\cls{GeoRegion}: groupings (UN M49, European Union, G20\ldots)};
-  \node[comp, text width=4.0cm, below=3pt of gr.south west, anchor=north west] (gc)
-    {\cls{GeoCountry}: sub-national units, their geometries and populations};
+  \node[comp, text width=3.75cm] (gm) at (1.05, -4.55) {\cls{GeoManager}: names, codes};
+  \node[comp, text width=3.75cm, below=3pt of gm.south west, anchor=north west] (gr)
+    {\cls{GeoRegion}: groupings};
+  \node[comp, text width=3.75cm, below=3pt of gr.south west, anchor=north west] (gc)
+    {\cls{GeoCountry}: subdivisions};
   \node[draw=pyvoa, densely dotted, line width=.6pt, rounded corners=3pt,
         inner sep=4pt, fit=(gm) (gr) (gc)] (geo) {};
   \node[tag, anchor=south west] at (geo.north west) {geographic layer};
 
-  \coordinate (d0) at (gm.north -| M);
-  \node[comp, text width=2.85cm, anchor=north west] (desc) at (d0)
-    {\textbf{JSON descriptors}\\\texttt{pyvoa/data/*.json}};
-  \node[comp, text width=2.85cm, below=6mm of desc.south west, anchor=north west] (meta)
-    {\cls{MetaInfo}: reads and checks them};
-  \coordinate (q0) at (meta.west -| N);
-  \node[comp, text width=3.45cm, anchor=west] (parser) at (q0)
-    {\cls{DataParser}: downloads the files, applies the rules of the descriptor,
-     yields a standardised table};
-
-  \coordinate (xgeo) at (3.2, 0);
-  \coordinate (xpar) at (11.15, 0);
-  \draw[flow] (cache.south -| xgeo) -- node[tag, right] {reference files} (geo.north -| xgeo);
-  \draw[flow] (cache.south -| xpar) -- node[tag, right] {data files} (parser.north -| xpar);
-  \draw[flow] (desc) -- (meta);
+  \iconbox{desc}{(5.95, 0 |- gm.center)}{json}{}{\textbf{JSON descriptors}}{}
+  \node[comp, anchor=south west] (meta) at (desc.west |- gc.south) {\cls{MetaInfo}: checks them};
+  \node[comp, text width=3.0cm, anchor=west] (parser) at (9.6, 0 |- gr.center)
+    {\cls{DataParser}: reads the files into a standardised table};
+  \draw[flow] (desc.south -| meta.north) -- (meta.north);
   \draw[flow] (meta.east) -- (parser.west |- meta.east);
 
-  \coordinate (b0) at (geo.south -| L);
-  \node[comp, text width=12.0cm, below=6mm of b0, anchor=north west] (gpd)
-    {\cls{GPDBuilder}: joins the table to the geometries in one GeoDataFrame, and
-     derives what a query asks for (\texttt{what}, \texttt{option}, \texttt{when})};
-  \draw[flow] (geo.south -| xgeo) -- (gpd.north -| xgeo);
-  \draw[flow] (parser.south -| xpar) -- (gpd.north -| xpar);
+  \draw[flow] (cache.south -| 3.4, 0) -- (geo.north -| 3.4, 0);
+  \draw[flow] (cache.south -| 11.3, 0) -- (parser.north -| 11.3, 0);
+
+  \coordinate (b0) at (geo.south -| 0.9, 0);
+  \node[comp, minimum width=12.0cm, below=6mm of b0, anchor=north west] (gpd)
+    {\cls{GPDBuilder}: the table and the geometries joined in one GeoDataFrame};
+  \draw[flow] (geo.south -| 3.4, 0) -- (gpd.north -| 3.4, 0);
+  \draw[flow] (parser.south -| 11.3, 0) -- (gpd.north -| 11.3, 0);
 
   % ---- 4. output -------------------------------------------------------
-  \coordinate (f0) at (gpd.south -| L);
-  \node[comp, text width=12.0cm, below=6.5mm of f0, anchor=north west] (front)
-    {\cls{pyvoa.front} (\texttt{pf}), the user interface: \texttt{setwhom()},
-     \texttt{setlive()} and \texttt{setvis()} set the session; \texttt{get()},
-     \texttt{plot()}, \texttt{hist()} and \texttt{map()} take the same five keywords};
-  \coordinate (xmid) at (7.0, 0);
-  \draw[flow] (gpd.south -| xmid) -- (front.north -| xmid);
+  \node[comp, anchor=north, below=6.5mm of gpd.south] (front)
+    {\cls{pyvoa.front}: the user interface};
+  \draw[flow] (gpd.south -| front.north) -- (front.north);
 
-  \coordinate (o0) at (front.south -| L);
-  \node[comp, text width=5.8cm, below=6mm of o0, anchor=north west, minimum height=0.95cm] (tables)
-    {\textbf{Tables}: \texttt{get()} returns a GeoDataFrame, DataFrame, list, dict
-     or array; \texttt{saveoutput()} writes CSV or Excel};
-  \coordinate (o1) at (front.south -| M);
-  \node[comp, text width=5.85cm, minimum height=0.95cm, anchor=north west] (charts)
-    at ($(tables.north west) + (6.2, 0)$)
-    {\textbf{Charts}: \texttt{plot()}, \texttt{hist()} and \texttt{map()} draw with
-     matplotlib or bokeh; \texttt{savefig()} writes them};
-  \coordinate (xtab) at (3.85, 0);
-  \coordinate (xcha) at (10.1, 0);
-  \draw[flow] (front.south -| xtab) -- (tables.north -| xtab);
-  \draw[flow] (front.south -| xcha) -- (charts.north -| xcha);
+  \path (front.south) ++(0, -3mm) coordinate (bus);
+  \foreach \name/\x/\icon/\what in {
+      tables/2.3/table/{\texttt{get()}\\tables, CSV, Excel},
+      plot/5.4/timeseries/{\texttt{plot()}\\time series},
+      hist/8.5/histogram/{\texttt{hist()}\\histograms},
+      map/11.6/choropleth/{\texttt{map()}\\maps}}
+  {
+    \path (\x, 0 |- bus) ++(0, -9mm) coordinate (\name-c);
+    \outbox{\name}{(\name-c)}{\icon}{\what}
+    \draw[flow] (\x, 0 |- bus) -- (\name.north);
+  }
+  \draw[pyvoa, line width=.8pt] (front.south) -- (bus) (2.3, 0 |- bus) -- (11.6, 0 |- bus);
+  \node[tag, anchor=north] (backends) at ($(plot.south)!.5!(map.south)$)
+    {drawn with matplotlib or bokeh};
 
   % ---- the stages, behind ---------------------------------------------
-  % each band runs halfway to the next; the label of the geographic layer
-  % sits above its box
+  % a white line between two bands; the first runs down to the Zenodo
+  % archive, tall enough for its name, the others halfway to the next; the
+  % label of the geographic layer sits above its box
   \coordinate (R) at (13.2, 0);
-  \coordinate (C) at (0.42, 0);
+  \coordinate (C) at (0.36, 0);
+  \coordinate (T) at (0.72, 0);
   \coordinate (Z) at (0, 0);
-  \path (prov.north) ++(0, 5pt) coordinate (t1);
-  \path ($(prov.south)!.5!(zen.north)$) coordinate (t2);
+  \path (ref.north) ++(0, 8pt) coordinate (t1);
+  \path (zen.north) ++(0, 6pt) coordinate (t2);
   \path (geo.north) ++(0, 10pt) coordinate (g);
   \path ($(cache.south)!.5!(g)$) coordinate (t3);
   \path ($(gpd.south)!.5!(front.north)$) coordinate (t4);
-  \path (tables.south) ++(0, -5pt) coordinate (t5);
+  \path (backends.south) ++(0, -3pt) coordinate (t5);
   \begin{scope}[on background layer]
-    \fill[band1] (t1 -| Z) rectangle (t2 -| R);
-    \fill[band2] (t2 -| Z) rectangle (t3 -| R);
-    \fill[band1] (t3 -| Z) rectangle (t4 -| R);
-    \fill[band2] (t4 -| Z) rectangle (t5 -| R);
+    \foreach \top/\bottom/\tint in {t1/t2/1, t2/t3/2, t3/t4/1, t4/t5/2} {
+      \fill[band\tint] (\top -| Z) rectangle ([yshift=.8pt]\bottom -| R);
+      \fill[tab\tint] (\top -| Z) rectangle ([yshift=.8pt]\bottom -| T);
+    }
   \end{scope}
   \node[stage] at ($(t1 -| C)!.5!(t2 -| C)$) {Acquisition};
   \node[stage] at ($(t2 -| C)!.5!(t3 -| C)$) {Storage};
