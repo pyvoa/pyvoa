@@ -214,9 +214,9 @@ standardised interface. A new data provider should:
 6. once its files are mirrored on Zenodo, have their checksums recorded:
    `make -C paper manifest` writes again `pyvoa/archive.json`, the MD5
    checksums pyvoa checks every file it reads from the archive against,
-   downloaded or in the cache, and Supplementary Material S2 of the manuscript, from the Zenodo API. Run
-   it too whenever a `urldata` or the Bulk record of `pyvoa/tools.py`
-   changes: `tests/test_tools.py` fails on an archived file a descriptor
+   downloaded or in the cache, and Supplementary Material S2 of the
+   manuscript, from the Zenodo API. Run it too whenever a `urldata` or the
+   Bulk record of `pyvoa/tools.py` changes: `tests/test_tools.py` fails on an archived file a descriptor
    reads without its checksum, and `tests/test_paper.py` when
    `archive.json` and S2 differ.
 
@@ -326,9 +326,9 @@ invalid: `pf.setwhom()` on it raises an error naming the first missing key,
 or the JSON error. A source that no longer matches its descriptor (a column
 renamed or gone) stops the parsing with an error naming the file and the
 column. `tests/test_sources.py` compares every shipped database, as parsed,
-with an independent reading of its files, weekly; it reads the archived
-files, so an upstream change of format is seen there only for the databases
-read live (`ebolardc`, and `measles-usa` in `tests/test_network.py`).
+with an independent reading of its files, weekly and twice: on the archived
+files, and on the providers' files as live mode reads them, so that an
+upstream change of format is seen within a week.
 
 **Limits.** A descriptor covers delimited text files reachable by a plain
 download. A source behind an authentication, a paginated API, nested JSON,

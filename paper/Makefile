@@ -4,6 +4,7 @@
 #   make final   manuscript without them: the file to submit
 #   make figures re-run the examples that produce figures/
 #   make catalogue  write the rows of the catalogue table from pyvoa
+#   make descriptor write Supplementary Material S1, the JSON descriptor
 #   make manifest   write Supplementary Material S2, the archived files read
 #   make check   run the paper/code consistency tests alone
 #   make clean   remove build artefacts, keep the PDFs
@@ -31,7 +32,7 @@ FIGURES  = figures/fig2_timeseries_weu.pdf figures/fig3_map_g20.pdf \
 # elsarticle-num.bst, which ships with the class), then pdflatex twice.
 HAVE_LATEXMK := $(shell command -v $(LATEXMK) 2>/dev/null)
 
-.PHONY: all draft final check figures catalogue manifest clean clean-figures distclean
+.PHONY: all draft final check figures catalogue descriptor manifest clean clean-figures distclean
 
 all: draft
 
@@ -76,6 +77,12 @@ figures:
 # read from the descriptors, and tests/test_paper.py fails when they differ.
 catalogue:
 	$(PYTHON) catalogue.py
+
+# Supplementary Material S1: section 6 of CONTRIBUTING.md, the JSON
+# descriptor, with that of measles-usa as shipped; its PDF needs pandoc and
+# lualatex. tests/test_paper.py fails when the Markdown no longer follows.
+descriptor:
+	$(PYTHON) -I descriptor.py
 
 # Supplementary Material S2: every file pyvoa reads from the Zenodo archive,
 # with its record and checksum, from the Zenodo API (network). Needs the

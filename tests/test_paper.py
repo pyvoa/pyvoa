@@ -212,6 +212,28 @@ def test_the_archive_manifest_lists_every_file_read() -> None:
     )
 
 
+def test_s1_is_the_descriptor_section_of_the_contributing_guide() -> None:
+    """Supplementary Material S1 is the guide to the JSON descriptor.
+
+    Reviewer 4 of the SoftwareX revision asks for a complete descriptor, its
+    keys, its validation and its limits (R4.5). They are in section 6 of
+    ``CONTRIBUTING.md``, where contributors read them; ``make -C paper
+    descriptor`` writes S1 from it, with the descriptor of ``measles-usa`` as
+    it is shipped. The test fails when the guide or that descriptor changes
+    without S1 following.
+    """
+    sys.path.insert(0, str(ROOT / "paper"))
+    try:
+        import descriptor
+    finally:
+        sys.path.remove(str(ROOT / "paper"))
+
+    assert descriptor.SORTIE.read_text(encoding="utf-8") == descriptor.text(), (
+        "S1 differs from CONTRIBUTING.md or pyvoa/data/measles-usa.json: "
+        "run make -C paper descriptor"
+    )
+
+
 def test_the_checksums_pyvoa_ships_are_those_of_the_manifest() -> None:
     """``pyvoa/archive.json`` lists the files of S2, with the same checksums.
 

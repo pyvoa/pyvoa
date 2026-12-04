@@ -20,6 +20,24 @@ of the examples live, and the manuscript refers to them:
 the names the .tex includes. Re-run it after any release, and after any change
 to a listing.
 
+## Supplementary material
+
+`supplementary/` holds what the manuscript gives as supplementary material,
+written from the repository, never by hand:
+
+    make descriptor   S1-json-descriptor.md and .pdf: the JSON descriptor of a
+                      data resource, section 6 of CONTRIBUTING.md, with the
+                      descriptor of measles-usa as shipped (descriptor.py;
+                      the PDF needs pandoc and lualatex, and is not tracked)
+    make manifest     S2-archive-manifest.csv and .md: every file a release
+                      reads from the Zenodo archive, with its record, DOI and
+                      MD5 checksum, from the Zenodo API, and
+                      pyvoa/archive.json (manifest.py; network)
+
+`tests/test_paper.py` fails when S1 no longer follows the guide or the
+descriptor, and when S2 misses a file a descriptor reads or differs from
+`pyvoa/archive.json`.
+
 ## Why the manuscript is in this repository
 
 Every factual claim the paper makes about pyvoa is derived from the code next to
