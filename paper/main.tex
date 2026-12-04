@@ -458,7 +458,8 @@ catalogue} et vérifiée par \texttt{tests/test\_paper.py} ; il donne le
 fournisseur, la maladie, la licence et la disponibilité (R2.2, R4.10), la
 note la résolution temporelle, mesurée sur les fichiers sources (audit
 \texttt{resolution.py}) ; la période reste dans le README, cité à la version
-publiée. La licence des données est distinguée de celle du logiciel.
+publiée, et les indicateurs dans \texttt{listwhich()} (112 en tout, jusqu'à
+24 pour \texttt{spf} : une colonne les rendrait illisibles). La licence des données est distinguée de celle du logiciel.
 Terminologie (R2.12) : une \emph{data resource} est ce que le code appelle
 \emph{database}, faite d'un ou plusieurs \emph{datasets} (fichiers).}
 
@@ -516,7 +517,8 @@ weekly, and \texttt{minciencia}, every two to five days.}
 \caption{\rev{The data resources of pyvoa, as
 \texttt{pf.listwhom(detailed=True)} returns them at release~1.1.0; the
 repository README of the same release gives the period each
-covers~\cite{pyvoa_github}.}}
+covers~\cite{pyvoa_github}, and \texttt{pf.listwhich()} the indicators of
+the resource selected.}}
 \label{tab:catalogue}
 \end{sidewaystable}
 
