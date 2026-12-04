@@ -369,16 +369,17 @@ sources, each read by R code of its own, into one COVID-19 database at three
 administrative levels, with worldwide identifiers, and keeps a daily
 snapshot of it, from April 2020 to October 2024. PANDEM-Source~\cite{orchard2024},
 developed in the European PANDEM-2 project, describes each source by a JSON
-schema, as \texttt{pyvoa} does, and gathers data on COVID-19 and influenza
-into a local database;
+schema, as \texttt{pyvoa} does, maps the locations of its sources onto
+Eurostat's NUTS regions and onto country codes, and gathers data on
+COVID-19 and influenza into a local database;
 it has not been updated since 2023. Other collections have stopped as well:
 \texttt{covidregionaldata}~\cite{palmer2021}, sub-national COVID-19 data in
 R, was archived in 2022, and the COVID-19 Open-Data
 repository~\cite{wahltinez2022} has been frozen since September 2022. The
-recent Python library \texttt{epidatasets}~\cite{coelho2026} gives unified
-access to some forty epidemiological sources, each read by a Python module
-of its own that keeps the source's locations, with a cache but no
-archive.}
+recent Python library \texttt{epidatasets}~\cite{coelho2026} lists 43
+epidemiological sources, 37 of which return the data of their source, each
+read by a Python module of its own that keeps the source's locations, with
+a cache but no archive.}
 \revnote{Proposition (A12.3 ; R6.1, R6.2) : outils comparables, recherche
 ciblée du 4 décembre (sous-agent, \texttt{suivi/audits/outils.md}) ; faits
 clés revérifiés le même jour (instantanés et date du dernier fichier de
@@ -386,9 +387,12 @@ COVID-19 Data Hub, ses 54 sources, schémas JSON de PANDEM-Source, archivage
 de \texttt{covidregionaldata}, DOI). Aucun rapporteur ne nomme ces outils.
 À trier à la lecture finale : COVID-19 Data Hub d'abord, PANDEM-Source
 ensuite, le reste en une phrase ou rien. \texttt{epidatasets} vérifié dans
-son code le 4 décembre : 43 modules de sources, dont 7 vides ou à
-inscription ; sa table ISO2 vers ISO3 n'est utilisée par aucun ; un cache
-de 24~h, pas d'archive.}
+son code le 4 décembre : 43 modules de sources, dont 6 ne renvoient que des
+données d'exemple (\texttt{africa\_cdc}, \texttt{ecdc\_atlas},
+\texttt{ecdc\_opendata}, \texttt{epipulse}, \texttt{indonesia\_moh},
+\texttt{thailand\_ddc}) et 3 en partie ; sa table ISO2 vers ISO3 n'est
+utilisée par aucun ; un cache de 24~h, pas d'archive. PANDEM-Source
+vérifié de même (voir la note du Tableau~2).}
 
 
 \texttt{pyvoa} was designed to combine data access, geographic reconciliation,
@@ -402,10 +406,11 @@ Table~\ref{tab:comparison} summarises the main differences between
 \begin{table}[!ht]
 \centering
 \footnotesize
-% 2 points, not 3: the text width holds the rows and the column proposed
-% for A12.3 (measured: the widest cells are the tool names)
-\setlength{\tabcolsep}{2pt}
-\begin{tabular}{lccccccc}
+% the rows and columns proposed for A12.3 fill the text width: the cells
+% in 9 points rather than 10, no gap at the edges, the 3-point gaps kept
+\setlength{\tabcolsep}{3pt}
+{\fontsize{9}{11}\selectfont
+\begin{tabular}{@{}lccccccc@{}}
 \toprule
 \textbf{Tool} & \textbf{Lang.} & \rev{\textbf{Dis.}} & \rev{\textbf{Res.}} &
 \rev{\textbf{Ext.}} & \textbf{Geo.} & \textbf{Viz.} & \textbf{Preservation} \\
@@ -421,11 +426,13 @@ COVIDcast~\cite{reinhart2021}
 \rev{COVID-19 Data Hub~\cite{guidotti2020}}
     & \rev{R/Python} & \rev{1} & \rev{52$^{*}$} & \rev{Code} & \rev{Yes} & \rev{No} & \rev{Daily snapshots} \\
 \rev{PANDEM-Source~\cite{orchard2024}}
-    & \rev{Python} & \rev{2} & \rev{10$^{*}$} & \rev{JSON} & \rev{Partial} & \rev{Yes} & \rev{Local database} \\
+    & \rev{Python} & \rev{2} & \rev{10$^{*}$} & \rev{JSON} & \rev{Yes (EU)} & \rev{Yes} & \rev{Local database} \\
+\rev{\texttt{epidatasets}~\cite{coelho2026}}
+    & \rev{Python} & \rev{Many} & \rev{37} & \rev{Code} & \rev{No} & \rev{Partial} & \rev{No} \\
 \texttt{pyvoa} (this work)
     & Python & \rev{4} & 23 & \rev{JSON} & Yes & Yes & Zenodo archive \\
 \bottomrule
-\end{tabular}
+\end{tabular}}
 
 \caption{Comparison of tools for accessing, analysing, and visualising pandemic
 data. \rev{``Dis.'': diseases covered today;} \revdel{``Resources''}\rev{``Res.''}: distinct data resources accessible through the tool's interface\rev{
@@ -445,11 +452,19 @@ feature; otherwise the cell says how the feature is implemented.}}
 
 \revnote{Tableau~2 (A12.2, R3.7) : légende précisée, absence d'une fonction
 et façon de la réaliser distinguées. Proposé, à trier (A12.3 ; R6.1, R6.2) :
-lignes COVID-19 Data Hub et PANDEM-Source ; colonnes \emph{Dis.} et
-\emph{Ext.} (à la demande de Tristan) ; COVIDcast mis à jour (19 sources au
-4 décembre, non plus les 12 de 2021) ; COVID19Py : 3 ressources, service
-arrêté (décision de Tristan). Comptes, sources et vérifications : analyse,
-action A12.3. \attn{PANDEM-Source : « Partial » à vérifier.}}
+lignes COVID-19 Data Hub, PANDEM-Source et \texttt{epidatasets} ; colonnes
+\emph{Dis.} et \emph{Ext.} (à la demande de Tristan) ; COVIDcast mis à jour
+(19 sources au 4 décembre, non plus les 12 de 2021) ; COVID19Py : 3
+ressources, service arrêté (décision de Tristan). PANDEM-Source, vérifié
+dans son code : les lieux de chaque source sont validés sur un référentiel
+(NUTS d'Eurostat, codes pays de GeoNames), noms et codes locaux traduits,
+agrégés le long des NUTS : géographie commune, infranationale en Europe
+seulement. \texttt{epidatasets} : 43 sources moins 6 qui ne renvoient que
+des données d'exemple ; maladies : les systèmes de déclaration obligatoire
+qu'il lit (SINAN, NNDSS, IDWR, BAG) en couvrent des dizaines ; \emph{Viz.} :
+chronologies d'articles de presse et une carte d'Oman. Détail : analyse,
+action A12.3. \attn{\texttt{epidatasets} : les 37 modules restants ont été
+lus, non exécutés.}}
 
 pyvoa addresses both challenges within a single architecture, described in
 Section~\ref{sec:description}.
