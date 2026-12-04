@@ -951,10 +951,12 @@ class front:
 
         'daily' and 'weekly' are then the difference with the day, or the
         week, before: a series has no 'daily' value on its first day and no
-        'weekly' value over its first seven. 'smooth7' is the mean over the
-        seven days ending on the date, with no value over a series' first six
-        days; it is taken before 'daily', so that ``what='daily',
-        option='smooth7'`` is the seven-day mean of the daily values. The
+        'weekly' value over its first seven. 'smooth7' replaces the series by
+        its mean over the seven days ending on each date, with no value over a
+        series' first six days, before any difference is taken: ``what='daily',
+        option='smooth7'`` is the difference of two successive means, which is
+        the mean of the seven daily values ending on the date, a seventh of
+        'weekly'. The
         options are applied in the order given, 'sumall' last; 'nonneg'
         redistributes a decrease of a running total over the days before it,
         so as to keep the total. ``when`` is cut last: a value does not depend

@@ -755,9 +755,11 @@ r_t = 10^{6}\,\frac{\sum_i x_{i,t}}{\sum_i P_i},
 $i$ of population $P_i$ (one location without \texttt{'sumall'})\rev{: the
 rate of a group is its count over its population, not a sum of rates. A
 location without a known population is left out of both, with a warning, and
-a location named twice, by itself and through a grouping, counts once}. Smoothing
-comes before the difference, so that \texttt{what='daily',
-option='smooth7'} averages the last seven daily values. A value that would
+a location named twice, by itself and through a grouping, counts once}.
+\texttt{'smooth7'} replaces $C_t$ by $\bar{C}_t$ before any difference is
+taken: \texttt{what='daily', option='smooth7'} gives
+$\bar{C}_t-\bar{C}_{t-1}=w_t/7$, the mean of the seven daily values up to
+day~$t$. A value that would
 need days before the first one is left undefined. Negative differences,
 which corrections of past counts produce, are kept;
 \texttt{'nonneg'} redistributes them over the preceding days, keeping the
@@ -769,7 +771,10 @@ a warning, to the nearest date that has one.}
 définitions, ordre des opérations, jours manquants, bords de série, valeurs
 négatives, conformes au code de la branche \texttt{revision-softx}
 (commits \texttt{ca8ee0c}, \texttt{6f39be0} ; date sans valeur ramenée à la
-plus proche : \texttt{3e44f0c}). Les équations ne comptent pas dans les 4000
+plus proche : \texttt{3e44f0c}). \texttt{smooth7} puis \texttt{daily} :
+vérifié sur \texttt{owid}, France, que la sortie égale la différence des
+moyennes mobiles, la moyenne mobile des valeurs quotidiennes et
+\texttt{weekly}/7 (4 décembre). Les équations ne comptent pas dans les 4000
 mots.}
 
 

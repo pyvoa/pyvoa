@@ -303,6 +303,28 @@ def test_daily_smooth7_of_a_steady_series_is_steady_from_the_first_day_of_a_rang
     assert smoothed['2021-03-08':].eq(10.0).all()
 
 
+def test_smooth7_is_taken_on_the_series_before_daily(cache_dir):
+    # what the manuscript (Section 2.2) and the notes of get() say: the
+    # series is replaced by its seven-day mean, then differenced, which is
+    # the seven-day mean of the daily values, a seventh of 'weekly'
+    days = pd.date_range('2021-03-01', '2021-03-31')
+    daily = [float((7 * d) % 11) for d in range(len(days))]
+    frame = pd.DataFrame({'date': days, 'where': 'Ain', 'tot_x': pd.Series(daily).cumsum()})
+
+    def get(**kwargs):
+        z = pf.get(input=frame, which='tot_x', **kwargs)
+        return z.set_index('date').iloc[:, -1]
+
+    both = get(what='daily', option='smooth7')
+    # get() hands out the dates with a value only: the eighth day on
+    assert both.index[0] == pd.Timestamp('2021-03-08') and both.notna().all()
+    for other in (get(option='smooth7').diff(),
+                  get(what='daily').rolling(7).mean(),
+                  get(what='weekly') / 7):
+        pd.testing.assert_series_equal(both, other.reindex(both.index),
+                                       check_names=False, check_freq=False)
+
+
 @pytest.mark.parametrize('silent, interpolated', [(31, True), (32, False)])
 def test_a_running_total_is_interpolated_over_a_month_at_most(cache_dir, silent, interpolated):
     # 10 a day, then a silence of 31 or 32 days, then 10 a day again
