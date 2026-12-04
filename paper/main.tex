@@ -457,7 +457,9 @@ le tableau~\ref{tab:catalogue} est la sortie de
 catalogue} et vérifiée par \texttt{tests/test\_paper.py} ; il donne le
 fournisseur, la maladie, la licence et la disponibilité (R2.2, R4.10), la
 note la résolution temporelle, mesurée sur les fichiers sources (audit
-\texttt{resolution.py}) ; la période reste dans le README, cité à la version
+\texttt{resolution.py} : pas entre deux valeurs, et, pour un cumul, entre
+deux changements de valeur et jours de la semaine où ils tombent) ; la
+période reste dans le README, cité à la version
 publiée, et les indicateurs dans \texttt{listwhich()} (112 en tout, jusqu'à
 24 pour \texttt{spf} : une colonne les rendrait illisibles). La licence des données est distinguée de celle du logiciel.
 Terminologie (R2.12) : une \emph{data resource} est ce que le code appelle
@@ -509,10 +511,12 @@ the world, and the finest geographic level of the data.
 \texttt{phe}, whose providers withdrew all or part of the files; live only:
 \texttt{ebolardc}, whose publisher asks to be consulted before any
 republication.\\
-Records are daily, except weekly ones (\texttt{dgs}, \texttt{sumeau}, the test
-counts of \texttt{spf}, the excess mortality of \texttt{owid}) and irregular
-ones: \texttt{measles-usa} and the reproduction number of \texttt{spf}, about
-weekly, and \texttt{minciencia}, every two to five days.}
+Records are daily, except weekly ones (\texttt{dgs}, \texttt{mpoxgh},
+\texttt{sumeau}, the test counts of \texttt{spf}, and the cases, deaths and
+excess mortality of \texttt{owid}, whose cases and deaths are given daily but
+change on Sundays only) and irregular ones: \texttt{measles-usa} and the
+reproduction number of \texttt{spf}, about weekly, and \texttt{minciencia},
+twice a week.}
 \end{minipage}
 \caption{\rev{The data resources of pyvoa, as
 \texttt{pf.listwhom(detailed=True)} returns them at release~1.1.0; the
