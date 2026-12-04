@@ -1,6 +1,7 @@
 {
   "disease": "COVID-19",
   "licence": "CC BY 4.0",
+  "provider": "Our World in Data",
   "header": "owid",
     "geoinfo": {
     "granularity": "country",

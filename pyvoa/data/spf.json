@@ -1,6 +1,7 @@
 {	
   "disease": "COVID-19",
   "licence": "Licence Ouverte / Etalab 2.0",
+  "provider": "Santé publique France",
 	"header": "SPF aka Sante Publique France database selected (France departement granularity) ... 5 SPF databases will be parsed ...",
 	"geoinfo": {
 		"granularity": "subregion",

@@ -1,6 +1,7 @@
 {
   "disease": "COVID-19",
   "licence": "GPL-3.0 (DSSG compilation; DGS data without a published licence)",
+  "provider": "Direção-Geral da Saúde, via DSSG Portugal",
   "header": "dgs",
     "geoinfo": {
     "granularity": "region",

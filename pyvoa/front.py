@@ -431,7 +431,7 @@ class front:
          """Print a summary of the selected database.
 
          Reports its catalogue entry, as :meth:`listwhom` gives it -- disease,
-         coverage, licence of the data, availability --, the variables it
+         provider, coverage, licence of the data, availability --, the variables it
          offers, a handful of example locations, and the first and last dates
          it covers. Output goes through info(), so it is silent at verbosity
          0. :meth:`setwhom` calls it with what it has just parsed or read back.
@@ -464,6 +464,7 @@ class front:
          # its catalogue entry, from the descriptor (reviewer 4, point 10)
          entry = self._whom_entry(self.meta.getcurrentmetadata(self.db))
          info('Disease : ', entry['disease'])
+         info('Provider : ', entry['provider'])
          info('Coverage : ', entry['iso3'] + ', ' + entry['granularity'])
          info('Licence of the data : ', entry['licence'])
          info('Availability : ', entry['availability'])
@@ -1609,9 +1610,9 @@ class front:
         -------
         list of str or pandas.DataFrame
             The database names, sorted; or, if ``detailed``, a DataFrame indexed
-            by them, with their 'disease', their 'iso3' code, their
-            'granularity', the 'licence' of their data and their
-            'availability': 'archive and live', 'archive only' or 'live
+            by them, with their 'disease', the 'provider' of their data, their
+            'iso3' code, their 'granularity', the 'licence' of their data and
+            their 'availability': 'archive and live', 'archive only' or 'live
             only'. These come from the JSON descriptors, so they are listed
             without any network. The variables are not listed: they are only
             known once a database is parsed, see :meth:`listwhich`.
@@ -1651,9 +1652,9 @@ class front:
         Returns
         -------
         dict
-            'disease', 'iso3', 'granularity', 'licence' and 'availability':
-            'live only' without a Zenodo mirror, 'archive only' with a dataset
-            dead upstream, 'archive and live' otherwise.
+            'disease', 'provider', 'iso3', 'granularity', 'licence' and
+            'availability': 'live only' without a Zenodo mirror, 'archive
+            only' with a dataset dead upstream, 'archive and live' otherwise.
         """
         datasets = meta['datasets']
         if not all('zenodo.org' in d['urldata'] for d in datasets):
@@ -1663,6 +1664,7 @@ class front:
         else:
             availability = 'archive and live'
         return {'disease': meta.get('disease', ''),
+                'provider': meta.get('provider', ''),
                 'iso3': meta['geoinfo']['iso3'],
                 'granularity': meta['geoinfo']['granularity'],
                 'licence': meta.get('licence', ''),
@@ -1869,8 +1871,9 @@ class front:
             ``detailed``.
         detailed : bool, optional
             Also print the catalogue entry of the database, as
-            :meth:`listwhom` gives it: disease, ISO3 code, granularity, licence
-            of the data and availability. Defaults to False.
+            :meth:`listwhom` gives it: disease, provider, ISO3 code,
+            granularity, licence of the data and availability. Defaults to
+            False.
         return_error : bool, optional
             Whether the absence of a selected database is an error. True, the
             default, raises; False returns None instead.

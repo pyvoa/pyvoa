@@ -1,6 +1,7 @@
 {
   "disease": "COVID-19",
   "licence": "OGL v3.0",
+  "provider": "Public Health England / UKHSA",
   "header": "Public Health England",
     "geoinfo": {
     "granularity": "subregion",

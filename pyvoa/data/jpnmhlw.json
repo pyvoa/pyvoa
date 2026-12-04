@@ -1,6 +1,7 @@
 {
   "disease": "COVID-19",
   "licence": "CC BY 4.0 (via Public Data License 1.0)",
+  "provider": "Ministry of Health, Labour and Welfare",
   "header": "jpnmhlw database",
     "geoinfo": {
     "granularity": "subregion",

@@ -200,13 +200,17 @@ standardised interface. A new data provider should:
 4. come with tests that do not depend on network availability (use a small
    fixture file rather than a live download);
 5. be added to the table of supported databases in `README.md`, with its
-   disease, coverage, period of archived data, source, licence and
-   availability, and the count announced above the table updated:
-   `tests/test_readme.py` checks the count, and the disease and the licence
-   against the descriptor's `disease` and `licence` keys, which every shipped
-   descriptor declares. The database itself appears in `pf.listwhom()` as
-   soon as its JSON description is in `pyvoa/data/`, and
-   `pf.listwhom(detailed=True)` gives its disease, licence and availability.
+   disease, coverage, period of archived data, provider, licence and
+   availability, and the count announced above the table updated, and to the
+   note on temporal resolution below the table if its records are not daily:
+   `tests/test_readme.py` checks the count, and the disease, the provider and
+   the licence against the descriptor's `disease`, `provider` and `licence`
+   keys, which every shipped descriptor declares. The database itself
+   appears in `pf.listwhom()` as soon as its JSON description is in
+   `pyvoa/data/`, and `pf.listwhom(detailed=True)` gives its disease,
+   provider, licence and availability. The catalogue table of the SoftwareX
+   manuscript (`paper/main.tex`) is that output: `make -C paper catalogue`
+   writes it again.
 
 ### The JSON descriptor
 
@@ -218,6 +222,7 @@ into cumulative counts by state, shows most of what one needs:
 {
   "disease": "measles",
   "licence": "CC BY 4.0",
+  "provider": "Johns Hopkins University Measles Tracking Team",
   "header": "Laboratory-confirmed measles cases in the United States, by state, ...",
   "geoinfo": {"granularity": "subregion", "iso3": "USA", "locationmode": "name"},
   "datasets": [
@@ -250,6 +255,7 @@ listed here.
 | **`datasets`** | the files, a list of objects, below | |
 | `disease` | the disease, as the README states it (required of a shipped database) | `"mpox"` |
 | `licence` | the provider's licence of the data, word for word as in the README (required of a shipped database) | `"CC BY-NC 4.0"` (`imed`) |
+| `provider` | who publishes the data, word for word as in the README (required of a shipped database) | `"Santé publique France"` (`spf`) |
 | `header` | a description, kept as the database's | |
 | `replace` | `{"source value": "new value"}`, applied to the whole table; `"np.nan"` blanks a value | a place renamed (`covid19india`) |
 | `merge` | `{"FRA": ["GLP", "MTQ", ...]}`: places the source lists apart, folded into their country; running totals are carried over the country's dates, counts summed, `intensive` columns averaged weighted by population | `owid`, `europa`, `mpoxgh` |

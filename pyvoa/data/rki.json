@@ -1,6 +1,7 @@
 {
   "disease": "COVID-19",
   "licence": "dl-de/by-2-0",
+  "provider": "Robert Koch Institute, via covid-19-germany-gae (J.-P. Gehrcke)",
   "header": "Robert Koch Institut data base",
     "geoinfo": {
     "granularity": "subregion",

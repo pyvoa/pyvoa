@@ -1,6 +1,7 @@
 {
   "disease": "COVID-19",
   "licence": "CC BY 4.0",
+  "provider": "covid19india.org",
   "header": "covid19india",
     "geoinfo": {
     "granularity": "region",

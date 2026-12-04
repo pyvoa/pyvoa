@@ -122,7 +122,7 @@ Only the archived data provide reproducible results across retrieval dates; see 
 
 The *Licence* column refers to the data licence specified by the provider and retained with the Zenodo mirror, where one exists. These terms govern reuse of the data and are separate from pyvoa’s MIT licence. For example, the licence for `imed` prohibits commercial use.
 
-| Key | Disease | Coverage | Period (archived data) | Granularity | Source | Licence | Availability |
+| Key | Disease | Coverage | Period (archived data) | Granularity | Provider | Licence | Availability |
 |---|---|---|---|---|---|---|---|
 | `covid19india` | COVID-19 | India | 2020-01-30 – 2021-06-01 | region | covid19india.org | CC BY 4.0 | archive and live |
 | `covidtracking` | COVID-19 | United States | 2020-01-14 – 2021-03-07 | subregion (states) | The COVID Tracking Project | CC BY 4.0 | archive and live |
@@ -148,7 +148,9 @@ The *Licence* column refers to the data licence specified by the provider and re
 | `spfnational` | COVID-19 | France | 2020-03-18 – 2023-06-30 | country | Santé publique France | Licence Ouverte / Etalab 2.0 | archive and live |
 | `sumeau` | COVID-19 (SARS-CoV-2 in wastewater) | France | 2022-08-01 – 2026-10-12 | country | Santé publique France (SUM'Eau) | Licence Ouverte / Etalab 2.0 | archive and live |
 
-The *Period* column gives the first and last dates of the archived data, as `tests/test_sources.py` compares them with their source. Several providers have stopped updating their COVID-19 datasets; in live mode, a database its provider still updates extends past this period, and `pf.setwhom()` displays the latest date when a database is selected. The disease, the licence and the availability of each database also come from its JSON descriptor: `pf.listwhom(detailed=True)` returns them, with no network needed, and `pf.setwhom()` recalls them when it selects a database, unless the verbosity is 0.
+The *Period* column gives the first and last dates of the archived data, as `tests/test_sources.py` compares them with their source. Several providers have stopped updating their COVID-19 datasets; in live mode, a database its provider still updates extends past this period, and `pf.setwhom()` displays the latest date when a database is selected. The disease, the provider, the licence and the availability of each database also come from its JSON descriptor: `pf.listwhom(detailed=True)` returns them, with no network needed, and `pf.setwhom()` recalls them when it selects a database, unless the verbosity is 0.
+
+The records are daily, except those of `dgs`, `sumeau`, the test counts of `spf` (`tot_P`, `tot_T`) and the excess mortality of `owid`, which are weekly. `measles-usa` and the reproduction number of `spf` (`cur_idx_R`) are updated at irregular intervals, about once a week (median 7 days), and `minciencia` every two to five days, most often three or four. pyvoa gives every location every day; see the notes of `get()` for how the days a source leaves empty are filled.
 
 ## Documentation and examples
 

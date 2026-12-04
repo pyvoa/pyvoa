@@ -82,12 +82,13 @@
   archive.
 - CI: a weekly `audit` job runs pip-audit on the dependencies of pyvoa,
   resolved to their newest releases, against the published vulnerabilities.
-- catalogue: every descriptor declares its `disease` and the `licence` of its
-  data, and `pf.listwhom(detailed=True)` returns them with the availability
+- catalogue: every descriptor declares its `disease`, its `provider` and the
+  `licence` of its data, and `pf.listwhom(detailed=True)` returns them with the availability
   of each database (archive and live, archive only, live only), from the descriptors
   alone, with no network; `pf.setwhom()` recalls them in the summary it
   prints, unless the verbosity is 0. The README table gains the disease and the period
-  of the archived data; `tests/test_readme.py` checks the disease and the
+  of the archived data, and a note on the temporal resolution of each
+  source; `tests/test_readme.py` checks the disease, the provider and the
   licence against the descriptors.
 - tests: `tests/test_sources.py` now says what its comparisons covered --
   per database, the indicators and the period compared, how many date totals

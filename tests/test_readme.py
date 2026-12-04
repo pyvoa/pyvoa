@@ -74,14 +74,15 @@ def test_every_row_says_where_the_data_are_read_from(rows: dict[str, list[str]])
     assert not wrong, f"unknown 'read from' value: {wrong}, expected one of {READ_FROM}"
 
 
-@pytest.mark.parametrize("column, key", [("Disease", "disease"), ("Licence", "licence")])
-def test_disease_and_licence_are_those_of_the_descriptor(
+@pytest.mark.parametrize("column, key", [
+    ("Disease", "disease"), ("Provider", "provider"), ("Licence", "licence")])
+def test_disease_provider_and_licence_are_those_of_the_descriptor(
     rows: dict[str, list[str]], columns: list[str], column: str, key: str,
 ) -> None:
-    """The descriptor is the source of both: listwhom(detailed=True) reads them there.
+    """The descriptor is the source of all three: listwhom(detailed=True) reads them there.
 
     Every descriptor declares them, so that the catalogue is known offline
-    (reviewer 4, point 10, of the SoftwareX revision).
+    (reviewers 2 and 4, points 2 and 10, of the SoftwareX revision).
     """
     at = columns.index(column)
     for path in sorted(DATADIR.glob("*.json")):

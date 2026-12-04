@@ -1,6 +1,7 @@
 {
   "disease": "Ebola disease (Bundibugyo virus)",
   "licence": "INSP terms: attribution and permission required before republication",
+  "provider": "Institut National de Santé Publique, via INRB/UMIE",
   "header": "Bundibugyo ebolavirus outbreak 2026 in the Democratic Republic of the Congo, by health zone, from the INSP situation reports collated by INRB/UMIE. Preliminary data, see https://github.com/INRB-UMIE/BDBV2026-Data . Always read from the provider, never archived: INSP asks to be credited (report number and date) and consulted before any republication.",
   "geoinfo": {
     "granularity": "subregion",

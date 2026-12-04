@@ -1,6 +1,7 @@
 {
   "disease": "COVID-19",
   "licence": "CC BY 4.0",
+  "provider": "European Commission, Joint Research Centre",
     "geoinfo": {
     "granularity": "country",
     "iso3":"WLD",

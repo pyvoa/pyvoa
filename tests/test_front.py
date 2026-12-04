@@ -410,16 +410,19 @@ def test_pip_git_commit_ignores_another_copy(monkeypatch, tmp_path):
     assert pf._pip_git_commit((tmp_path / 'pyvoa' / 'front.py').resolve()) == ('', '')
 
 
-def test_listwhom_detailed_tells_disease_licence_and_availability():
-    # read from the descriptors, offline (reviewer 4, point 10)
+def test_listwhom_detailed_tells_disease_provider_licence_and_availability():
+    # read from the descriptors, offline (reviewer 4, point 10; reviewer 2,
+    # point 2, for the provider)
     whom = pf.listwhom(detailed=True)
-    assert {"disease", "licence", "availability"} <= set(whom.columns)
+    assert list(whom.columns) == ["disease", "provider", "iso3", "granularity",
+                                  "licence", "availability"]
     assert whom.loc["mpoxgh", "disease"] == "mpox"
+    assert whom.loc["sumeau", "provider"] == "Santé publique France (SUM'Eau)"
     assert whom.loc["imed", "licence"] == "CC BY-NC 4.0"
     assert whom.loc["ebolardc", "availability"] == "live only"
     assert whom.loc["phe", "availability"] == "archive only"
     assert whom.loc["owid", "availability"] == "archive and live"
-    assert (whom["licence"] != "").all() and (whom["disease"] != "").all()
+    assert (whom[["disease", "provider", "licence"]] != "").all().all()
 
 
 @pytest.mark.parametrize("verbosity, shown", [(1, True), (0, False)])
@@ -437,5 +440,6 @@ def test_the_summary_of_setwhom_gives_the_catalogue_entry(
     front.get_echoinfo({"lwhich": ["tot_cases"], "lwhere": ["Achaia"],
                         "mypd": pd.DataFrame({"date": dates})})
     out = capsys.readouterr().out
-    for said in ("Disease :  COVID-19", "CC BY-NC 4.0", "Availability :  archive and live"):
+    for said in ("Disease :  COVID-19", "Provider :  iMEdD Lab", "CC BY-NC 4.0",
+                 "Availability :  archive and live"):
         assert (said in out) is shown

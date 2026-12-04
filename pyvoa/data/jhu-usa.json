@@ -1,6 +1,7 @@
 {
   "disease": "COVID-19",
   "licence": "CC BY 4.0",
+  "provider": "Johns Hopkins University CSSE",
   "header": "United States of America",
     "geoinfo": {
     "granularity": "subregion",

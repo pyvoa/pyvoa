@@ -1,6 +1,7 @@
 {
   "disease": "COVID-19",
   "licence": "CC0 1.0",
+  "provider": "Ministerio de Ciencia, Tecnología, Conocimiento e Innovación",
   "header": "Chile Ministerio de Ciencia, Tecnología, Conocimiento, e Innovación database",
     "geoinfo": {
     "granularity": "subregion",

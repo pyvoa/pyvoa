@@ -1,6 +1,7 @@
 {
   "disease": "mpox",
   "licence": "CC BY 4.0",
+  "provider": "Global.health, via Our World in Data",
   "header": "MonkeyPox",
     "geoinfo": {
     "granularity": "country",

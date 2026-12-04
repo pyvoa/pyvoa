@@ -1,6 +1,7 @@
 {
   "disease": "COVID-19",
   "licence": "CC0 1.0",
+  "provider": "Sciensano",
   "header": "Sciensano",
   "geoinfo": {
     "granularity": "region",

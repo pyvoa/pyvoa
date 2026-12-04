@@ -1,6 +1,7 @@
 {
   "disease": "COVID-19",
   "licence": "CC BY 4.0",
+  "provider": "The COVID Tracking Project",
   "header": "CovidTracking.com database",
     "geoinfo": {
     "granularity": "subregion",
