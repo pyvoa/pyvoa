@@ -3,6 +3,7 @@
 #   make draft   manuscript with the editorial annotations, in red
 #   make final   manuscript without them: the file to submit
 #   make figures re-run the examples that produce figures/
+#   make architecture  draw Fig. 1 from its TikZ source
 #   make catalogue  write the rows of the catalogue table from pyvoa
 #   make descriptor write Supplementary Material S1, the JSON descriptor
 #   make manifest   write Supplementary Material S2, the archived files read
@@ -20,8 +21,9 @@ PYTHON  ?= python3
 MAIN     = main.tex
 
 # Only the figures paper_examples.py writes. figures/ also holds drawn
-# artwork (the architecture schema), which no rule here may remove: it is
-# not reproducible from the code.
+# artwork (the architecture schema of the submitted paper), which no rule
+# here may remove: it is not reproducible from the code. Fig. 1 is drawn by
+# make architecture from figures/fig1_architecture.tex.
 FIGURES  = figures/fig2_timeseries_weu.pdf figures/fig3_map_g20.pdf \
            figures/fig4_hist_spf.pdf figures/fig5_ebola_drc.pdf \
            figures/fig6_wastewater_spf.pdf
@@ -32,7 +34,7 @@ FIGURES  = figures/fig2_timeseries_weu.pdf figures/fig3_map_g20.pdf \
 # elsarticle-num.bst, which ships with the class), then pdflatex twice.
 HAVE_LATEXMK := $(shell command -v $(LATEXMK) 2>/dev/null)
 
-.PHONY: all draft final check figures catalogue descriptor manifest clean clean-figures distclean
+.PHONY: all draft final check figures architecture catalogue descriptor manifest clean clean-figures distclean
 
 all: draft
 
@@ -72,6 +74,12 @@ check:
 # of them, and the only one that keeps them in step with the listings.
 figures:
 	cd ../examples/pyfiles && $(PYTHON) paper_examples.py
+
+# Fig. 1, drawn at its printed size in TikZ, its fonts embedded
+architecture:
+	cd figures && $(PDFLATEX) -interaction=nonstopmode -halt-on-error fig1_architecture.tex
+	@cd figures && rm -f fig1_architecture.aux fig1_architecture.log
+	@echo "-> paper/figures/fig1_architecture.pdf"
 
 # The catalogue table is generated too: its rows are pf.listwhom(detailed=True),
 # read from the descriptors, and tests/test_paper.py fails when they differ.

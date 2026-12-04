@@ -1,0 +1,159 @@
+% Fig. 1 of the software paper: the architecture of pyvoa.
+%
+% Its stages (acquisition, storage, preprocessing, output) and the components
+% Section 2.1 describes, which reviewer 2 asked to see in it (R2.9). Drawn at
+% the size it is printed, within the 390-point text width of the manuscript,
+% in the DejaVu Sans of Figs. 2 to 6; main.tex includes it with no width=.
+%
+%   make -C paper architecture   writes figures/fig1_architecture.pdf
+%
+% Every name in it is one of the code: a change of a component's role in
+% pyvoa/ is a change of this figure.
+\documentclass[border=1pt]{standalone}
+% page objects left uncompressed, so that tests/test_paper.py reads the size
+\pdfobjcompresslevel=0
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{DejaVuSans}
+\usepackage[scaled=0.92]{DejaVuSansMono}
+\renewcommand{\familydefault}{\sfdefault}
+\usepackage[none]{hyphenat}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,backgrounds,calc,fit,positioning}
+
+% the burgundy of the pyvoa logo, and the tints of the stages
+\definecolor{pyvoa}{HTML}{8C1436}
+\colorlet{band1}{black!5}
+\colorlet{band2}{pyvoa!7}
+
+\newcommand{\cls}[1]{\textbf{\texttt{#1}}}
+
+\begin{document}
+\begin{tikzpicture}[
+    x=1cm, y=1cm,
+    every node/.style={font=\fontsize{8}{9.6}\selectfont},
+    comp/.style={draw=pyvoa, line width=.6pt, rounded corners=2pt,
+                 fill=white, align=left, inner sep=3pt, anchor=north west},
+    flow/.style={-{Stealth[length=4pt]}, line width=.8pt, draw=pyvoa},
+    live/.style={flow, dashed},
+    tag/.style={font=\fontsize{7}{8.4}\selectfont\itshape, text=pyvoa!80!black,
+                inner sep=1.5pt, align=left},
+    stage/.style={rotate=90, font=\fontsize{8.5}{10}\selectfont\bfseries,
+                  text=pyvoa, align=center},
+  ]
+  % the columns: the geographic layer, then the descriptors, then the parser
+  \coordinate (L) at (0.9, 0);
+  \coordinate (M) at (5.85, 0);
+  \coordinate (N) at (9.3, 0);
+
+  % ---- 1. acquisition --------------------------------------------------
+  \node[comp, text width=4.35cm, minimum height=1.3cm] (ref) at (0.9, 0)
+    {\textbf{Reference sources}: geometries, populations, composition of the groupings};
+  \node[comp, text width=7.05cm, minimum height=1.3cm] (prov) at (5.85, 0)
+    {\textbf{Data providers}: 23 data resources (JHU, OWID, Santé publique
+     France, RKI, Sciensano\ldots), files served over HTTPS};
+
+  % ---- 2. storage -----------------------------------------------------
+  \coordinate (z0) at (prov.south -| L);
+  \node[comp, text width=9.05cm, below=6.5mm of z0, anchor=north west] (zen)
+    {\textbf{Zenodo archive}, at CERN: versioned copies of the files, one DOI
+     per record; their checksums ship with each release (S2)};
+  \coordinate (c0) at (zen.south -| L);
+  \node[comp, text width=12.0cm, below=6.5mm of c0, anchor=north west] (cache)
+    {\textbf{Local cache}: the files downloaded, archived and live copies apart;
+     the parsed resources, read back by \texttt{setwhom(reload=False)}};
+
+  \coordinate (xref) at (2.9, 0);
+  \coordinate (xdep) at (7.4, 0);
+  \coordinate (xget) at (5.2, 0);
+  \coordinate (xlive) at (10.75, 0);
+  \draw[flow] (ref.south -| xref) -- node[tag, right] {deposited} (zen.north -| xref);
+  \draw[flow] (prov.south -| xdep) -- node[tag, right] {deposited} (zen.north -| xdep);
+  \draw[live] (prov.south -| xlive) -- node[tag, right]
+    {live mode,\\\texttt{setlive(True)},\\or no mirror} (cache.north -| xlive);
+  \draw[flow] (zen.south -| xget) -- node[tag, right]
+    {downloaded once, checksum checked} (cache.north -| xget);
+
+  % ---- 3. preprocessing -----------------------------------------------
+  \coordinate (p0) at (cache.south -| L);
+  \node[comp, text width=4.0cm, below=11mm of p0, anchor=north west, xshift=1.5mm] (gm)
+    {\cls{GeoManager}: codings (\texttt{iso2}, \texttt{iso3}, \texttt{num}, \texttt{name}), aliases of names};
+  \node[comp, text width=4.0cm, below=3pt of gm.south west, anchor=north west] (gr)
+    {\cls{GeoRegion}: groupings (UN M49, European Union, G20\ldots)};
+  \node[comp, text width=4.0cm, below=3pt of gr.south west, anchor=north west] (gc)
+    {\cls{GeoCountry}: sub-national units, their geometries and populations};
+  \node[draw=pyvoa, densely dotted, line width=.6pt, rounded corners=3pt,
+        inner sep=4pt, fit=(gm) (gr) (gc)] (geo) {};
+  \node[tag, anchor=south west] at (geo.north west) {geographic layer};
+
+  \coordinate (d0) at (gm.north -| M);
+  \node[comp, text width=2.85cm, anchor=north west] (desc) at (d0)
+    {\textbf{JSON descriptors}\\\texttt{pyvoa/data/*.json}};
+  \node[comp, text width=2.85cm, below=6mm of desc.south west, anchor=north west] (meta)
+    {\cls{MetaInfo}: reads and checks them};
+  \coordinate (q0) at (meta.west -| N);
+  \node[comp, text width=3.45cm, anchor=west] (parser) at (q0)
+    {\cls{DataParser}: downloads the files, applies the rules of the descriptor,
+     yields a standardised table};
+
+  \coordinate (xgeo) at (3.2, 0);
+  \coordinate (xpar) at (11.15, 0);
+  \draw[flow] (cache.south -| xgeo) -- node[tag, right] {reference files} (geo.north -| xgeo);
+  \draw[flow] (cache.south -| xpar) -- node[tag, right] {data files} (parser.north -| xpar);
+  \draw[flow] (desc) -- (meta);
+  \draw[flow] (meta.east) -- (parser.west |- meta.east);
+
+  \coordinate (b0) at (geo.south -| L);
+  \node[comp, text width=12.0cm, below=6mm of b0, anchor=north west] (gpd)
+    {\cls{GPDBuilder}: joins the table to the geometries in one GeoDataFrame, and
+     derives what a query asks for (\texttt{what}, \texttt{option}, \texttt{when})};
+  \draw[flow] (geo.south -| xgeo) -- (gpd.north -| xgeo);
+  \draw[flow] (parser.south -| xpar) -- (gpd.north -| xpar);
+
+  % ---- 4. output -------------------------------------------------------
+  \coordinate (f0) at (gpd.south -| L);
+  \node[comp, text width=12.0cm, below=6.5mm of f0, anchor=north west] (front)
+    {\cls{pyvoa.front} (\texttt{pf}), the user interface: \texttt{setwhom()},
+     \texttt{setlive()} and \texttt{setvis()} set the session; \texttt{get()},
+     \texttt{plot()}, \texttt{hist()} and \texttt{map()} take the same five keywords};
+  \coordinate (xmid) at (7.0, 0);
+  \draw[flow] (gpd.south -| xmid) -- (front.north -| xmid);
+
+  \coordinate (o0) at (front.south -| L);
+  \node[comp, text width=5.8cm, below=6mm of o0, anchor=north west, minimum height=0.95cm] (tables)
+    {\textbf{Tables}: \texttt{get()} returns a GeoDataFrame, DataFrame, list, dict
+     or array; \texttt{saveoutput()} writes CSV or Excel};
+  \coordinate (o1) at (front.south -| M);
+  \node[comp, text width=5.85cm, minimum height=0.95cm, anchor=north west] (charts)
+    at ($(tables.north west) + (6.2, 0)$)
+    {\textbf{Charts}: \texttt{plot()}, \texttt{hist()} and \texttt{map()} draw with
+     matplotlib or bokeh; \texttt{savefig()} writes them};
+  \coordinate (xtab) at (3.85, 0);
+  \coordinate (xcha) at (10.1, 0);
+  \draw[flow] (front.south -| xtab) -- (tables.north -| xtab);
+  \draw[flow] (front.south -| xcha) -- (charts.north -| xcha);
+
+  % ---- the stages, behind ---------------------------------------------
+  % each band runs halfway to the next; the label of the geographic layer
+  % sits above its box
+  \coordinate (R) at (13.2, 0);
+  \coordinate (C) at (0.42, 0);
+  \coordinate (Z) at (0, 0);
+  \path (prov.north) ++(0, 5pt) coordinate (t1);
+  \path ($(prov.south)!.5!(zen.north)$) coordinate (t2);
+  \path (geo.north) ++(0, 10pt) coordinate (g);
+  \path ($(cache.south)!.5!(g)$) coordinate (t3);
+  \path ($(gpd.south)!.5!(front.north)$) coordinate (t4);
+  \path (tables.south) ++(0, -5pt) coordinate (t5);
+  \begin{scope}[on background layer]
+    \fill[band1] (t1 -| Z) rectangle (t2 -| R);
+    \fill[band2] (t2 -| Z) rectangle (t3 -| R);
+    \fill[band1] (t3 -| Z) rectangle (t4 -| R);
+    \fill[band2] (t4 -| Z) rectangle (t5 -| R);
+  \end{scope}
+  \node[stage] at ($(t1 -| C)!.5!(t2 -| C)$) {Acquisition};
+  \node[stage] at ($(t2 -| C)!.5!(t3 -| C)$) {Storage};
+  \node[stage] at ($(t3 -| C)!.5!(t4 -| C)$) {Preprocessing\\(back end)};
+  \node[stage] at ($(t4 -| C)!.5!(t5 -| C)$) {Output\\(front end)};
+\end{tikzpicture}
+\end{document}

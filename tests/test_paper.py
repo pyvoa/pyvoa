@@ -48,13 +48,14 @@ def body(tex: str) -> str:
 
     Annotations are French editorial notes wrapped in ``\\attn`` / ``\\attnpar``
     and, while the paper is revised, ``\\revnote``; text a revision removes is
-    wrapped in ``\\revdel`` / ``\\revdelblock``. None of it is part of the
+    wrapped in ``\\revdel`` / ``\\revdelblock``, and a figure it replaces in
+    ``\\revold``. None of it is part of the
     submitted text: it must not be searched for claims, nor counted in the
     word budget. ``\\rev``, added text, stays.
     """
     out = tex
     for macro in (r"\\attnpar", r"\\attn", r"\\revnote", r"\\revdelblock",
-                  r"\\revdel"):
+                  r"\\revdel", r"\\revold"):
         out = _strip_macro(out, macro)
     return out
 
@@ -451,17 +452,18 @@ TEX_POINTS = 72.27 / 72
 
 
 def test_figures_are_printed_at_the_size_they_are_drawn(tex: str) -> None:
-    r"""Figures 2 to 6 are included at their own size, and fit in the text.
+    r"""Figures 1 to 6 are included at their own size, and fit in the text.
 
-    ``paper_examples.py`` draws them at the size the manuscript prints them,
-    so that their type and lines are printed as set: scaled down by
-    ``\includegraphics``, they were printed at 47 to 71 %, their 10-point
-    type at 5 points (reviewers 1 and 2, R1.7 and R2.10).
+    ``paper_examples.py`` draws Figs. 2 to 6 at the size the manuscript
+    prints them, and ``fig1_architecture.tex`` Fig. 1, so that their type
+    and lines are printed as set: scaled down by ``\includegraphics``, they
+    were printed at 47 to 71 %, their 10-point type at 5 points (reviewers 1
+    and 2, R1.7 and R2.10).
     """
     assert PREPRINT in tex, "another layout: measure its text width again"
     figures = re.findall(
-        r"\\includegraphics(\[[^\]]*\])?\{(figures/fig[2-6]_[^}]+)\}", tex)
-    assert len(figures) == 5
+        r"\\includegraphics(\[[^\]]*\])?\{(figures/fig[1-6]_[^}]+)\}", tex)
+    assert len(figures) == 6
     for options, name in figures:
         assert not options, f"{name} is scaled by {options}"
         box = re.search(rb"/MediaBox\s*\[\s*0\s+0\s+([\d.]+)\s+[\d.]+\s*\]",

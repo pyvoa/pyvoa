@@ -57,8 +57,9 @@
 %%  in red, \revdelblock{} for a paragraph or a list; \revnote{} why, in
 %%  French, with the number of the action in the analysis of the reports
 %%  (Dropbox: Publications/2026 - DataPaper Pyvoa/Révision SOFTX-D-26-01624);
-%%  \attn{} / \attnpar{} a point still open. make final prints the revised
-%%  text alone. tests/test_paper.py leaves \revdel, \revdelblock, \revnote,
+%%  \attn{} / \attnpar{} a point still open; \revold{} a figure the revision
+%%  replaced, kept in the draft. make final prints the revised text alone.
+%%  tests/test_paper.py leaves \revdel, \revdelblock, \revnote, \revold,
 %%  \attn and \attnpar out of the claims it checks and of the word count.
 %% ---------------------------------------------------------------------------
 \usepackage[normalem]{ulem}
@@ -70,6 +71,9 @@
 \newrobustcmd{\revdelblock}[1]{\iftoggle{draftmode}{\par\noindent
   {\color{red!75!black}\footnotesize\textbf{[Supprimé :]} #1}\par}{}}
 \newrobustcmd{\revcolor}{\iftoggle{draftmode}{\color{blue!70!black}}{}}
+% a figure of the submitted paper, kept in the draft as a reminder of what
+% the revision replaced; absent from make final
+\newrobustcmd{\revold}[1]{\iftoggle{draftmode}{#1}{}}
 \newrobustcmd{\revnote}[1]{\iftoggle{draftmode}{\par\smallskip\noindent
   \fcolorbox{blue!60!black}{blue!4}{\parbox{0.97\linewidth}{\raggedright
   \footnotesize\textcolor{blue!60!black}{\textbf{$\triangleright$ Révision.} #1}}}%
@@ -417,13 +421,39 @@ the front end and never handles a URL.
 
 \begin{figure}[!ht]
 \centering
-\includegraphics[width=0.5\linewidth]{figures/schema_PYVOA_vertical.pdf}
-\caption{Architecture of pyvoa. Open data from the providers are in most cases
-archived on Zenodo. The preprocessing stage reads each data resource through
-its JSON descriptor and normalises it; the unified Python interface returns
-time series, histograms, maps and exported tables.}
+\includegraphics{figures/fig1_architecture.pdf}
+\caption{Architecture of pyvoa\rev{, in four stages}. \revdel{Open data from
+the providers are in most cases archived on Zenodo. The preprocessing stage
+reads each data resource through its JSON descriptor and normalises it; the
+unified Python interface returns time series, histograms, maps and exported
+tables.}\rev{The files of the providers and the geographic reference
+sources are in most cases archived on Zenodo, from which pyvoa downloads
+them into a local cache, or from the providers in live mode. The back end
+reads each data resource through its JSON descriptor (\texttt{MetaInfo},
+\texttt{DataParser}), maps its locations onto the geographic layer
+(\texttt{GeoManager}, \texttt{GeoRegion}, \texttt{GeoCountry}) and joins both
+into one GeoDataFrame (\texttt{GPDBuilder}); the front end,
+\texttt{pyvoa.front}, returns tables and charts.}}
 \label{fig:architecture}
 \end{figure}
+
+\revold{\begin{figure}[!ht]
+\centering
+\includegraphics[width=0.4\linewidth]{figures/schema_PYVOA_vertical.pdf}
+\par\smallskip
+{\color{red!75!black}\footnotesize\textbf{[Remplacée :]} la Fig.~1 soumise,
+gardée pour rappel dans la version annotée seulement (A10.3).}
+\end{figure}}
+
+\revnote{Fig.~1 (A10.3 ; R2.9) : redessinée en TikZ
+(\texttt{figures/fig1\_architecture.tex}, \texttt{make -C paper
+architecture}), à la taille d'impression et dans la police des Fig.~2 à 6 :
+les quatre étapes (acquisition, stockage, prétraitement, sortie) en bandes,
+et les composants de la section~2.1 (descripteurs JSON, \texttt{MetaInfo},
+\texttt{DataParser}, \texttt{GeoManager}, \texttt{GeoRegion},
+\texttt{GeoCountry}, \texttt{GPDBuilder}, \texttt{pyvoa.front}), avec le
+cache local et le mode direct. L'ancienne figure suit, pour rappel, dans la
+version annotée seulement.}
 
 \subsubsection{Back end}
 
