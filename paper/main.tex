@@ -995,11 +995,19 @@ artefacts common in national series (Fig.~\ref{fig:timeseries}).
 
 \begin{figure}[!ht]
 \centering
-\includegraphics[width=0.9\linewidth]{figures/fig2_timeseries_weu.pdf}
+\includegraphics{figures/fig2_timeseries_weu.pdf}
 \caption{Daily COVID-19 deaths in the nine states of Western Europe (M49),
 seven-day smoothed, from Our World in Data.}
 \label{fig:timeseries}
 \end{figure}
+
+\revnote{Figures~2 à 6 (A10.1 ; R1.7, R2.10) : dessinées à la taille où
+elles sont imprimées, et incluses sans réduction (elles l'étaient entre 47
+et 71~\%, leur texte de 10~points imprimé à 5) : texte de 9~points,
+légendes de 7,5, courbes de 1,5~point ; aucune n'est plus large que le
+texte (390~points). PDF vectoriels, polices incluses ; seuls le fond de
+carte et la barre de couleur de la Fig.~3 sont des images, à 300~dpi.
+Régénérées le 4 décembre, à refaire avec la 1.1.0 (A0.2).}
 
 \subsection{Mapping a country grouping}
 \label{sec:ex-map}
@@ -1021,7 +1029,7 @@ from its Zenodo mirror, which is where pyvoa reads it (Fig.~\ref{fig:map}).
 
 \begin{figure}[!ht]
 \centering
-\includegraphics[width=0.9\linewidth]{figures/fig3_map_g20.pdf}
+\includegraphics{figures/fig3_map_g20.pdf}
 \caption{Total confirmed COVID-19 cases in the nineteen member countries of
 the G20 on 31~December 2021, from the Johns Hopkins CSSE mirror. Map lines delineate study areas and do not necessarily depict accepted national boundaries.}
 \label{fig:map}
@@ -1046,19 +1054,18 @@ twelve highest (Fig.~\ref{fig:hist}).
 
 \begin{figure}[!ht]
 \centering
-\includegraphics[width=0.85\linewidth]{figures/fig4_hist_spf.pdf}
+\includegraphics{figures/fig4_hist_spf.pdf}
 \caption{Patients hospitalised for COVID-19 per million inhabitants on
 31~December 2021, in the twelve French \emph{départements} with the highest
 rate, from Santé publique France.}
 \label{fig:hist}
 \end{figure}
 
-\attnpar{Fig.~4 à régénérer avec la 1.1.0 (A10.1 ; R2.10, R2.11) : les
-noms y seront complets, la coupure passant de 20 à 25 caractères par défaut
-(« Alpes-de-Haute-Provence », 23), et dans leur casse officielle (A10.2) ;
-vérifié sur un rendu le 30 novembre. Reste la lisibilité (polices, traits).
-La sortie de \texttt{pdf.head(4)} ci-dessous est déjà à jour. Source et
-année des populations à citer (A5.1).}
+\revnote{Fig.~4 (A10.1, A10.2 ; R2.10, R2.11) : régénérée le 4 décembre ;
+les noms y sont complets, la coupure passant de 20 à 25 caractères par
+défaut (« Alpes-de-Haute-Provence », 23), et dans leur casse officielle. La
+sortie de \texttt{pdf.head(4)} ci-dessous est à jour.}
+\attnpar{Source et année des populations à citer (A5.1).}
 
 Called with the same keywords, \texttt{pf.get()} returns the data themselves
 rather than a picture: every \emph{département}, as a
@@ -1129,7 +1136,7 @@ the Institut could still change the values.
 
 \begin{figure}[!ht]
 \centering
-\includegraphics[width=0.7\linewidth]{figures/fig5_ebola_drc.pdf}
+\includegraphics{figures/fig5_ebola_drc.pdf}
 \caption{Confirmed cases of the 2026 Bundibugyo
 ebolavirus outbreak by health zone of the Democratic Republic of the Congo,
 from the situation reports of the Institut National de Santé Publique, on
@@ -1142,8 +1149,9 @@ Tristan (1er décembre) : il illustre une possibilité de pyvoa, et la Fig.~4
 montre déjà des barres. Sa lisibilité est reprise dans pyvoa : couleurs
 distinctes pour chaque part (deux zones partageaient le même gris),
 pourcentage écrit sur les parts d'au moins 5~\% seulement, tous les
-pourcentages dans la légende ; polices plus grandes. La figure sera
-régénérée avec la 1.1.0.}
+pourcentages dans la légende, écrits plus loin du centre, où les parts sont
+plus larges (les étiquettes de 8,4 et 6,8~\% se touchaient). Régénérée le
+4 décembre.}
 
 %% ============================================================================
 %%  4. IMPACT
@@ -1171,7 +1179,7 @@ leaving it hidden.
 
 \begin{figure}[!ht]
 \centering
-\includegraphics[width=0.95\linewidth]{figures/fig6_wastewater_spf.pdf}
+\includegraphics{figures/fig6_wastewater_spf.pdf}
 \caption{Left: SARS-CoV-2 in wastewater (SUM'Eau), and confirmed cases and
 hospital admissions in France, as weekly means scaled to their maximum, from
 August 2022 to June 2023\rev{ (weeks ending on Sunday, 14~August 2022 to

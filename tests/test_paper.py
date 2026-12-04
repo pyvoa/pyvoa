@@ -440,6 +440,38 @@ def test_release_dois_are_the_project_ones(tex: str) -> None:
 
 
 # ---------------------------------------------------------------------------
+# figures
+# ---------------------------------------------------------------------------
+
+# \linewidth of elsarticle's preprint layout, at 12 points on A4 paper, in
+# TeX points; a PDF counts in PostScript points, 72 to the inch, not 72.27
+PREPRINT = r"\documentclass[preprint,12pt,a4paper]{elsarticle}"
+TEXTWIDTH = 390.0
+TEX_POINTS = 72.27 / 72
+
+
+def test_figures_are_printed_at_the_size_they_are_drawn(tex: str) -> None:
+    r"""Figures 2 to 6 are included at their own size, and fit in the text.
+
+    ``paper_examples.py`` draws them at the size the manuscript prints them,
+    so that their type and lines are printed as set: scaled down by
+    ``\includegraphics``, they were printed at 47 to 71 %, their 10-point
+    type at 5 points (reviewers 1 and 2, R1.7 and R2.10).
+    """
+    assert PREPRINT in tex, "another layout: measure its text width again"
+    figures = re.findall(
+        r"\\includegraphics(\[[^\]]*\])?\{(figures/fig[2-6]_[^}]+)\}", tex)
+    assert len(figures) == 5
+    for options, name in figures:
+        assert not options, f"{name} is scaled by {options}"
+        box = re.search(rb"/MediaBox\s*\[\s*0\s+0\s+([\d.]+)\s+[\d.]+\s*\]",
+                        (ROOT / "paper" / name).read_bytes())
+        assert box, f"{name}: no page size found"
+        width = float(box.group(1)) * TEX_POINTS
+        assert width <= TEXTWIDTH, f"{name} is {width:.1f} points wide"
+
+
+# ---------------------------------------------------------------------------
 # SoftwareX limits
 # ---------------------------------------------------------------------------
 
