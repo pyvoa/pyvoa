@@ -173,6 +173,45 @@ def test_the_catalogue_table_is_the_output_of_listwhom(
     )
 
 
+def test_the_archive_manifest_lists_every_file_read() -> None:
+    """Supplementary Material S2 names the archived file of every dataset.
+
+    Reviewers 2 and 4 of the SoftwareX revision ask which files a release
+    reads (R2.5, R4.2). ``make -C paper manifest`` writes S2 from the Zenodo
+    API, which needs the network; this test, offline, fails when a
+    descriptor reads a file S2 does not list, when a listed file has no
+    checksum, or when the Bulk record of the geographic layer changes in
+    ``pyvoa/tools.py`` without S2 following.
+    """
+    import csv
+
+    sys.path.insert(0, str(ROOT / "paper"))
+    try:
+        import manifest
+    finally:
+        sys.path.remove(str(ROOT / "paper"))
+
+    path = ROOT / "paper" / "supplementary" / "S2-archive-manifest.csv"
+    with path.open(encoding="utf-8", newline="") as handle:
+        rows = list(csv.DictReader(handle))
+    listed = {(r["resource"], r["part"], r["record"], r["file"])
+              for r in rows if r["kind"] == "data"}
+    read = {(r["resource"], r["part"], r["record"], r["file"]) for r in manifest.data_files()}
+    assert listed == read, (
+        f"S2 lists {sorted(listed - read)} that no descriptor reads, and misses "
+        f"{sorted(read - listed)}: run make -C paper manifest"
+    )
+    assert all(r["md5"] for r in rows if r["record"]), "a listed file has no checksum"
+    tools = (ROOT / "pyvoa" / "tools.py").read_text(encoding="utf-8")
+    bulk = re.search(r"zenodo\.org/api/records/(\d+)/files", tools).group(1)
+    geographic = {r["record"] for r in rows
+                  if r["kind"] == "geography" and "zenodo.org" not in r["source"]}
+    assert geographic == {bulk}, (
+        f"the geographic layer reads record {bulk}, S2 lists {sorted(geographic)}: "
+        "run make -C paper manifest"
+    )
+
+
 def test_python_floor_matches_pyproject(tex: str, pyproject: dict) -> None:
     """C6 is the compilation-requirements row of the SoftwareX code metadata.
 
