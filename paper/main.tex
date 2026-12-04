@@ -349,12 +349,15 @@ Several software tools have also been developed to facilitate access to pandemic
 \texttt{COVID19Py}~\cite{covid19py} provide lightweight interfaces to a small
 number of original data sources, but offer limited support for analysis and
 visualisation. The COVIDcast Epidata API \rev{(application programming interface)}~\cite{reinhart2021} offers a
-well-documented collection of more than 170 signals from 12 data sources,
+well-documented collection of \revdel{more than 170 signals from 12 data
+sources}\rev{more than 500 signals from 19 data sources, five of them still
+updated, added by its maintainers through a pipeline for each},
 combining traditional public health indicators with auxiliary signals derived
 from medical claims, surveys, mobility data, and internet search trends. These
 signals are provided in a common format at fine geographic and temporal
 resolution, and historical revisions are explicitly tracked. Its geographic
-coverage, however, remains focused on the United States.
+coverage, however, remains focused on the United States\rev{; its current
+sources also cover influenza and respiratory syncytial virus}.
 \texttt{covid19.analytics}~\cite{ponce2021} gives access within the R
 ecosystem to several sources of global COVID-19 data, including case, testing,
 vaccination, and genomic data. It also includes data-integrity checks,
@@ -362,7 +365,7 @@ analytical and modelling tools, and static and interactive visualisations.
 Replicas of live datasets are maintained in a dedicated GitHub backup
 repository for redundancy and robust accessibility.
 \rev{COVID-19 Data Hub~\cite{guidotti2020,guidotti2022} compiles 52
-sources into one COVID-19 database at three
+sources, each read by R code of its own, into one COVID-19 database at three
 administrative levels, with worldwide identifiers, and keeps a daily
 snapshot of it, from April 2020 to October 2024. PANDEM-Source~\cite{orchard2024},
 developed in the European PANDEM-2 project, describes each source by a JSON
@@ -388,7 +391,8 @@ ensuite, le reste en une phrase ou rien.
 \texttt{pyvoa} was designed to combine data access, geographic reconciliation,
 visualisation, and data preservation within a single Python framework\rev{,
 for four diseases so far, its archive tied to each release and citable by
-its DOI}.
+its DOI. A new data resource, or a new disease, takes in most cases one JSON
+descriptor and no code (Section~\ref{sec:architecture})}.
 Table~\ref{tab:comparison} summarises the main differences between
 \texttt{pyvoa} and the tools discussed above.
 
@@ -398,31 +402,33 @@ Table~\ref{tab:comparison} summarises the main differences between
 % 2 points, not 3: the text width holds the rows and the column proposed
 % for A12.3 (measured: the widest cells are the tool names)
 \setlength{\tabcolsep}{2pt}
-\begin{tabular}{lcccccc}
+\begin{tabular}{lccccccc}
 \toprule
-\textbf{Tool} & \textbf{Lang.} & \rev{\textbf{Dis.}} & \textbf{Resources} &
-\textbf{Geo.} & \textbf{Viz.} & \textbf{Preservation} \\
+\textbf{Tool} & \textbf{Lang.} & \rev{\textbf{Dis.}} & \rev{\textbf{Res.}} &
+\rev{\textbf{Ext.}} & \textbf{Geo.} & \textbf{Viz.} & \textbf{Preservation} \\
 \midrule
 \texttt{covid}~\cite{covid_pypi}
-    & Python & \rev{1} & 2 & No & No & No \\
+    & Python & \rev{1} & 2 & \rev{Code} & No & No & No \\
 \texttt{COVID19Py}~\cite{covid19py}
-    & Python & \rev{1} & 1 & No & No & No \\
+    & Python & \rev{1} & 1 & \rev{Server} & No & No & No \\
 COVIDcast~\cite{reinhart2021}
-    & Python/R & \rev{3} & 12 & Yes (US) & Yes & Revision history \\
+    & Python/R & \rev{3} & \revdel{12}\rev{19} & \rev{Server} & Yes (US) & Yes & Revision history \\
 \texttt{covid19.analytics}~\cite{ponce2021}
-    & R & \rev{1} & 7 & No & Yes & \rev{GitHub backup} \\
+    & R & \rev{1} & 7 & \rev{Code} & No & Yes & \rev{GitHub backup} \\
 \rev{COVID-19 Data Hub~\cite{guidotti2020}}
-    & \rev{R/Python} & \rev{1} & \rev{52$^{*}$} & \rev{Yes} & \rev{No} & \rev{Daily snapshots} \\
+    & \rev{R/Python} & \rev{1} & \rev{52$^{*}$} & \rev{Code} & \rev{Yes} & \rev{No} & \rev{Daily snapshots} \\
 \rev{PANDEM-Source~\cite{orchard2024}}
-    & \rev{Python} & \rev{2} & \rev{10$^{*}$} & \rev{Partial} & \rev{Yes} & \rev{Local database} \\
+    & \rev{Python} & \rev{2} & \rev{10$^{*}$} & \rev{JSON} & \rev{Partial} & \rev{Yes} & \rev{Local database} \\
 \texttt{pyvoa} (this work)
-    & Python & \rev{4} & 23 & Yes & Yes & Zenodo archive \\
+    & Python & \rev{4} & 23 & \rev{JSON} & Yes & Yes & Zenodo archive \\
 \bottomrule
 \end{tabular}
 
 \caption{Comparison of tools for accessing, analysing, and visualising pandemic
-data. \rev{``Dis.'': diseases covered today;} ``Resources'': distinct data resources accessible through the tool's interface\rev{
+data. \rev{``Dis.'': diseases covered today;} \revdel{``Resources''}\rev{``Res.''}: distinct data resources accessible through the tool's interface\rev{
 ($^{*}$: sources merged into one database, counted by provider)};
+\rev{``Ext.'': how a data resource, or a disease, is added: by a JSON
+file, by code, or only by the maintainers of the service;}
 ``Geo.'': automatic reconciliation of \rev{the} geographic identifiers \rev{of
 different sources onto one geography}\revdel{across
 heterogeneous data sources}; ``Viz.'': built-in visualisation capabilities;
@@ -449,8 +455,24 @@ ECDC, OWID, Serotracker, InfluenzaNet, MediSys, OpenSky, Twitter, OCDE,
 Eurostat), règle choisie le 4 décembre. Maladies : COVIDcast couvre
 aujourd'hui grippe et VRS (sources NSSP, NHSN), PANDEM-Source la grippe
 (atlas de l'ECDC, InfluenzaNet) ; pyvoa : COVID-19, rougeole, mpox, Ebola.
+Colonne \emph{Ext.} (à la demande de Tristan) : comment s'ajoute une
+ressource, ou une maladie ; \texttt{covid} : un module Python par source
+(\texttt{john\_hopkins}, \texttt{worldometers}) ; COVID19Py : les sources du
+serveur \texttt{coronavirus-tracker-api} ; COVIDcast : un pipeline par
+source, écrit par Delphi (dépôt \texttt{covidcast-indicators}) ;
+\texttt{covid19.analytics} : fonctions R du paquet ; COVID-19 Data Hub : un
+fichier R par source et un par pays ; PANDEM-Source : un schéma JSON (des
+scripts Python au besoin). « Resources » devient « Res. » pour que la
+colonne tienne. COVIDcast vérifié le 4 décembre (documentation, point
+\texttt{covidcast\_meta}) : 19 sources documentées, dont 5 encore mises à
+jour (Doctor Visits, Hospital Admissions, NCHS Mortality, NHSN, NSSP) et
+14 en pause ; 511 signaux hors sources « beta » (27 sources et 1 388
+signaux avec elles) ; grippe et VRS par NSSP et NHSN. Les « 170 signaux de
+12 sources » du texte soumis étaient ceux de 2021.
 \attn{PANDEM-Source : « Partial » (référentiels NUTS et GeoNames) à
-vérifier ; COVIDcast : sa colonne Resources (12) serait à recompter.}}
+vérifier. COVID19Py (ligne du texte soumis) : ses trois serveurs ne
+répondent plus (4 décembre) et l'API qu'il interroge offrait 3 sources
+(\texttt{jhu}, \texttt{csbs}, \texttt{nyt}), non 1 : à décider.}}
 
 pyvoa addresses both challenges within a single architecture, described in
 Section~\ref{sec:description}.
