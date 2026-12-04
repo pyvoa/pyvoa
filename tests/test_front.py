@@ -141,6 +141,59 @@ def test_daily_has_no_value_on_a_series_first_day(late_frame):
 
 
 # ---------------------------------------------------------------------------
+# A 'when' outside the dates the quantity asked for has a value on
+# ---------------------------------------------------------------------------
+
+@pytest.mark.parametrize('when', ['01/03/2021', '01/01/2020'])
+@pytest.mark.parametrize('what, first', [
+    ('current', '2021-03-01'), ('daily', '2021-03-02'), ('weekly', '2021-03-08')])
+def test_a_date_without_a_value_moves_to_the_first_one_with_one(late_frame, what, first, when):
+    # a date before the data was moved at one end of the range only, which
+    # left it empty, and the first date of the data has no 'daily' value: a
+    # histogram of it came out empty without a word
+    z = pf.get(input=late_frame, which='cur_rea', what=what, when=when)
+    assert z['date'].unique().tolist() == [pd.Timestamp(first)]
+    column = 'cur_rea' if what == 'current' else 'cur_rea ' + what
+    assert z[column].notna().any()
+
+
+@pytest.mark.parametrize('what', ['current', 'daily', 'weekly'])
+def test_a_date_after_the_data_moves_to_the_last_one(late_frame, what):
+    z = pf.get(input=late_frame, which='cur_rea', what=what, when='01/06/2021')
+    assert z['date'].unique().tolist() == [pd.Timestamp('2021-03-14')]
+
+
+@pytest.mark.parametrize('when', ['01/01/2020:01/06/2020', '01/06/2021:', ':28/02/2021'])
+def test_a_range_without_any_value_is_refused(late_frame, when):
+    # it came out as 'Data seems to be empty'
+    with pytest.raises(pf.PyvoaError, match='its values run from 01/03/2021 to 14/03/2021'):
+        pf.get(input=late_frame, which='cur_rea', when=when)
+
+
+def test_a_range_without_any_daily_value_says_why(late_frame):
+    with pytest.raises(pf.PyvoaError, match="no 'daily' value on its first day.*"
+                                            "run from 02/03/2021"):
+        pf.get(input=late_frame, which='cur_rea', what='daily', when='01/02/2021:01/03/2021')
+
+
+@pytest.mark.parametrize('when, first, last', [
+    ('01/01/2021:10/03/2021', '2021-03-08', '2021-03-10'),
+    ('10/03/2021:01/06/2021', '2021-03-10', '2021-03-14'),
+    (':10/03/2021', '2021-03-08', '2021-03-10'),
+    (None, '2021-03-08', '2021-03-14'),
+])
+def test_a_range_is_cut_to_the_dates_with_a_value(late_frame, when, first, last):
+    z = pf.get(input=late_frame, which='cur_rea', what='weekly', when=when)
+    assert (z['date'].min(), z['date'].max()) == (pd.Timestamp(first), pd.Timestamp(last))
+
+
+def test_the_dates_with_a_value_are_those_of_the_locations_asked_for(late_frame):
+    # Aisne starts on 5 March, four days after Ain
+    z = pf.get(input=late_frame, which='cur_rea', what='daily', where='Aisne', when='01/03/2021')
+    assert z['date'].unique().tolist() == [pd.Timestamp('2021-03-06')]
+
+
+# ---------------------------------------------------------------------------
 # Days a source leaves empty, and the edges of a series or of a 'when' range.
 # Expected values worked out by hand.
 # ---------------------------------------------------------------------------
@@ -187,8 +240,10 @@ def test_a_weekly_running_total_rises_steadily_and_keeps_its_last_value(gap_fram
 def test_daily_spreads_a_gap_instead_of_a_zero_and_a_jump(gap_frame):
     z = pf.get(input=gap_frame, which='tot_x', what='daily')
     ain = _series(z, 'Ain', 'tot_x daily')
-    assert pd.isna(ain.iloc[0])
-    assert ain.iloc[1:].tolist() == [10.0] * 7 + [-5.0] + [10.0] * 3
+    # the first date has no 'daily' value, and no location starts later:
+    # the table starts the day after
+    assert ain.index[0] == pd.Timestamp('2021-03-02')
+    assert ain.tolist() == [10.0] * 7 + [-5.0] + [10.0] * 3
     aisne = _series(z, 'Aisne', 'tot_x daily')
     assert aisne['2021-03-02':'2021-03-08'].tolist() == [10.0] * 7
     # the increase is spread, never lost: the daily values add up to the total
@@ -255,7 +310,7 @@ def test_a_running_total_is_interpolated_over_a_month_at_most(cache_dir, silent,
     total = [10.0, 20.0] + [float('nan')] * silent + [10.0 * (silent + 3), 10.0 * (silent + 4)]
     frame = pd.DataFrame({'date': days, 'where': 'Ain', 'tot_x': total})
     daily = pf.get(input=frame, which='tot_x', what='daily').set_index('date')['tot_x daily']
-    gap = daily.iloc[2:silent + 3]
+    gap = daily[days[2]:days[silent + 2]]
     if interpolated:
         assert gap.tolist() == pytest.approx([10.0] * (silent + 1))
     else:

@@ -104,6 +104,143 @@ def fill_gaps(values, cumulative):
     return values.ffill()
 
 
+def read_when(when):
+    """Return the dates a 'when' argument asks for.
+
+    Parameters
+    ----------
+    when : str or None
+        A date, ``dd/mm/yyyy``, or a range, ``dd/mm/yyyy:dd/mm/yyyy`` with
+        either side possibly left empty; see :func:`pyvoa.tools.extract_dates`,
+        which checks them.
+
+    Returns
+    -------
+    tuple or None
+        None when no date is asked for, else ``(first, last, single)``: the
+        first and last dates as ``pandas.Timestamp``, None for a side of the
+        range left empty, and whether a single date was asked for, in which
+        case first and last are that date.
+    """
+    if not when or when == ['']:
+        return None
+    first, last = extract_dates(when)
+
+    def stamp(day):
+        # a Timestamp spans 1678 to 2261: a date beyond is moved anyway
+        return pd.Timestamp(min(max(day, dt.date(1678, 1, 1)), dt.date(2261, 12, 31)))
+
+    sides = when.split(':')
+    if len(sides) == 1:
+        return stamp(last), stamp(last), True
+    return (stamp(first) if sides[0] else None,
+            stamp(last) if sides[1] else None, False)
+
+
+def starts_later(dates, data_first, what, options):
+    """Return why a quantity has no value on the first dates of the data.
+
+    Parameters
+    ----------
+    dates : pandas.Series
+        The dates on which one location at least has a value of the quantity.
+    data_first : pandas.Timestamp
+        The first date with data, for the same locations.
+    what : str
+        'current', 'daily' or 'weekly'.
+    options : list of str
+        The options applied.
+
+    Returns
+    -------
+    str
+        An aside for the messages of :func:`settle_when` -- " (the data start
+        on 16/01/2025, and a series has no 'daily' value on its first day)" --,
+        or '' when the quantity starts with the data.
+    """
+    if dates.empty or pd.isna(data_first) or dates.min() <= data_first:
+        return ''
+    reasons = []
+    if 'smooth7' in options:
+        reasons.append("no 'smooth7' value over its first six days")
+    if what == 'daily':
+        reasons.append("no 'daily' value on its first day")
+    elif what == 'weekly':
+        reasons.append("no 'weekly' value over its first seven days")
+    because = ', and a series has ' + ' and '.join(reasons) if reasons else ''
+    return f" (the data start on {data_first:%d/%m/%Y}{because})"
+
+
+def settle_when(dates, asked, name, why=''):
+    """Return the first and last dates of a query, among those with a value.
+
+    A query reads the dates on which one of its locations at least has a
+    value of the quantity asked for, which may start after the data do:
+    'daily' has no value on the first date, 'weekly' none over the first
+    seven. Without a date asked for, the query takes them all. A single date
+    outside them is moved to the nearest one, and a range cut to them, with a
+    warning; a side of the range left empty is cut without one. A range with
+    none of them is refused.
+
+    Parameters
+    ----------
+    dates : pandas.Series
+        The dates on which one location at least has a value.
+    asked : tuple or None
+        What :func:`read_when` made of 'when'.
+    name : str
+        The quantity, as get() names its column, for the messages.
+    why : str, optional
+        Why its values start after the data, see :func:`starts_later`.
+
+    Returns
+    -------
+    tuple of pandas.Timestamp
+        The first and last dates of the query, twice the same for one date.
+
+    Raises
+    ------
+    PyvoaError
+        If the quantity has no value at all, or none over the range asked for.
+    """
+    if dates.empty:
+        raise PyvoaError(f"No value of '{name}' for the locations asked for.")
+    first, last = dates.min(), dates.max()
+    if asked is None:
+        return first, last
+    beg, end, single = asked
+    day = '%d/%m/%Y'
+    if single:
+        if beg < first:
+            PyvoaWarning(f"No value of '{name}' before {first:{day}}{why}: "
+                         f"{first:{day}} is considered.")
+            return first, first
+        if beg > last:
+            PyvoaWarning(f"No value of '{name}' after {last:{day}}: {last:{day}} is considered.")
+            return last, last
+        return beg, end
+    before = end is not None and end < first
+    if before or (beg is not None and beg > last):
+        if beg is None:
+            span = f'up to {end:{day}}'
+        elif end is None:
+            span = f'from {beg:{day}} on'
+        else:
+            span = f'from {beg:{day}} to {end:{day}}'
+        raise PyvoaError(f"No value of '{name}' {span}{why if before else ''}: "
+                         f"its values run from {first:{day}} to {last:{day}}.")
+    if beg is None or beg < first:
+        if beg is not None:
+            PyvoaWarning(f"No value of '{name}' before {first:{day}}{why}: "
+                         f"the range starts on {first:{day}}.")
+        beg = first
+    if end is None or end > last:
+        if end is not None:
+            PyvoaWarning(f"No value of '{name}' after {last:{day}}: the range ends on {last:{day}}.")
+        end = last
+    return beg, end
+
+
 class GPDBuilder:
    """One database, joined to its geography and ready to be queried.
 
@@ -705,8 +842,12 @@ class GPDBuilder:
        and from a frame passed as 'input' alike: the first days of the range
        keep the days before them to be differenced and smoothed against. The
        first day of a series has no 'daily' value, its first seven no 'weekly'
-       one, its first six no 'smooth7' one. 'normalize:...' writes its rate to
-       a column of its own, '<which> normalize:...'.
+       one, its first six no 'smooth7' one. 'when' is settled on the dates on
+       which one of the locations asked for at least has a value of what is
+       handed out (:func:`settle_when`): a date outside them is moved to the
+       nearest one, a range cut to them, a range with none refused.
+       'normalize:...' writes its rate to a column of its own,
+       '<which> normalize:...'.
        """
        defaultargs = InputOption().d_batchinput_args
        # normbypop() names the locations without a population once per call
@@ -785,25 +926,12 @@ class GPDBuilder:
        if not pd.api.types.is_datetime64_any_dtype(input['date']):
           input['date'] = pd.to_datetime(input['date'], errors='coerce')
 
-       when_beg_data, when_end_data = input.date.min().date(), input.date.max().date()
-       when_beg, when_end = dt.date(1, 1, 1), dt.date.today()
-
-       if when:
-           when_beg, when_end = extract_dates(when)
-           if when_beg < when_beg_data:
-                when_beg = when_beg_data
-                PyvoaWarning("No available data before "+str(when_beg_data) + ' - ' + str(when_beg) + ' is considered')
-           if when_end > when_end_data:
-                when_end = when_end_data
-                PyvoaWarning("No available data after "+str(when_end_data) + ' - ' + str(when_end) + ' is considered')
-       else:
-            when_beg, when_end = input.date.min(), input.date.max()
-       when_beg = pd.Timestamp(when_beg)
-       when_end = pd.Timestamp(when_end)
-
-       when_beg_data, when_end_data = when_beg, when_end
-
-       kwargs['when']=[when_beg_data.strftime("%d/%m/%Y")+':'+when_end_data.strftime("%d/%m/%Y")]
+       # 'when' is read here and settled at the very end (settle_when), on
+       # the dates the quantity asked for has a value: the first date of the
+       # data has no 'daily' value, and a single date before it used to be
+       # moved at one end only, which left an empty range
+       # when_beg_data, when_end_data = input.date.min().date(), input.date.max().date()
+       when_asked = read_when(when)
 
        bypopvalue = None
        #datesunique = list(input.date.unique())
@@ -835,6 +963,9 @@ class GPDBuilder:
 
        prefix = ['date', 'where']
        suffix = ['code','geometry']
+       # the first date with data for the locations asked for: a quantity
+       # that starts later, as 'daily' does, says why (settle_when)
+       data_first = input.loc[input[which].notna().any(axis=1), 'date'].min()
        for w in which:
            option = kwargs.get('option',defaultargs['option'][0])
            # a day without a value is filled from the days around it, a
@@ -910,7 +1041,26 @@ class GPDBuilder:
                if bypopvalue is not None:
                   input = self.normbypop(input, w+k ,bypopvalue)
 
-       input = input[(input.date >= pd.to_datetime(when_beg)) & (input.date <= pd.to_datetime(when_end))]
+       # 'when' is settled on the dates at least one location has a value of
+       # what is handed out, the column front picks: '<which> <what>', or
+       # its normalised twin when there is one
+       what = kwargs.get('what', 'current')
+       if isinstance(what, list):
+           what = what[0]
+       options = [o for o in flat_list(kwargs.get('option', [''])) if o]
+       normalize = next((o for o in options if o.startswith('normalize:')), None)
+       served, names = [], []
+       for w in which:
+           column = w if what == 'current' else w + ' ' + what
+           names.append(' '.join([column] + options))
+           if normalize and column + ' ' + normalize in input.columns:
+               column += ' ' + normalize
+           served.append(column)
+       valued = input.loc[input[served].notna().any(axis=1), 'date']
+       when_beg, when_end = settle_when(valued, when_asked, ', '.join(names),
+                                        starts_later(valued, data_first, what, options))
+       kwargs['when'] = [when_beg.strftime("%d/%m/%Y")+':'+when_end.strftime("%d/%m/%Y")]
+       input = input[(input.date >= when_beg) & (input.date <= when_end)]
 
        if 'geometry' in input.columns:
          input = gpd.GeoDataFrame(input, geometry=input.geometry, crs='EPSG:4326').reset_index(drop=True)

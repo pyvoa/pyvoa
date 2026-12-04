@@ -881,7 +881,11 @@ class front:
             :meth:`listwhat`.
         when : str, optional
             A date as ``dd/mm/yyyy``, or a range as ``dd/mm/yyyy:dd/mm/yyyy``.
-            Either side of the range may be left empty.
+            Either side of the range may be left empty. A date on which none
+            of the locations has a value is moved, with a warning, to the
+            nearest one that has, and a range is cut to them: 'daily' has no
+            value on the first date of the data, 'weekly' none over its first
+            seven. A range without any is refused.
         option : str or list of str, optional
             One or more of '', 'nonneg', 'smooth7', 'sumall' or
             'normalize:pop...'; see :meth:`listoption`.
@@ -915,9 +919,10 @@ class front:
             If no database has been selected and no ``input`` was given, if
             ``input`` is not a DataFrame or lacks its 'date', 'where' or data
             column, if a keyword or one of its values is not recognised, if a
-            location asked for in ``where`` is absent from the database, or if
-            ``typeofplot`` or ``typeofhist`` is passed, both belonging to
-            :meth:`plot` and :meth:`hist`.
+            location asked for in ``where`` is absent from the database, if
+            the range ``when`` asks for holds no value, or if ``typeofplot``
+            or ``typeofhist`` is passed, both belonging to :meth:`plot` and
+            :meth:`hist`.
 
         Notes
         -----
@@ -952,7 +957,11 @@ class front:
         options are applied in the order given, 'sumall' last; 'nonneg'
         redistributes a decrease of a running total over the days before it,
         so as to keep the total. ``when`` is cut last: a value does not depend
-        on the range asked for.
+        on the range asked for. It is cut to the dates on which one of the
+        locations asked for at least has a value of the quantity handed out,
+        so that no date comes out without any: ``what='daily'`` starts the
+        day after the data, and a histogram or a map of their first date
+        shows the day after, with a warning saying so.
 
         With 'sumall', a location named twice -- by itself and through a
         grouping or a region it belongs to -- counts once, and
@@ -1095,7 +1104,11 @@ class front:
             :meth:`listwhat`.
         when : str, optional
             A date as ``dd/mm/yyyy``, or a range as ``dd/mm/yyyy:dd/mm/yyyy``.
-            Either side of the range may be left empty.
+            Either side of the range may be left empty. A date on which none
+            of the locations has a value is moved, with a warning, to the
+            nearest one that has, and a range is cut to them: 'daily' has no
+            value on the first date of the data, 'weekly' none over its first
+            seven. A range without any is refused.
         option : str or list of str, optional
             One or more of '', 'nonneg', 'smooth7', 'sumall' or
             'normalize:pop...'; see :meth:`listoption`.
@@ -1186,9 +1199,10 @@ class front:
         PyvoaError
             If no backend has been set up, if ``which`` names more than one
             variable, if ``dateslider`` is asked for outside bokeh, if a keyword
-            or one of its values is not recognised, or if ``typeofplot`` or
-            ``typeofhist`` is passed, both belonging to :meth:`plot` and
-            :meth:`hist`.
+            or one of its values is not recognised, if the range ``when`` asks
+            for holds no value, if every value to draw is zero, or if
+            ``typeofplot`` or ``typeofhist`` is passed, both belonging to
+            :meth:`plot` and :meth:`hist`.
 
         Notes
         -----
@@ -1260,7 +1274,11 @@ class front:
             :meth:`listwhat`.
         when : str, optional
             A date as ``dd/mm/yyyy``, or a range as ``dd/mm/yyyy:dd/mm/yyyy``.
-            Either side of the range may be left empty.
+            Either side of the range may be left empty. A date on which none
+            of the locations has a value is moved, with a warning, to the
+            nearest one that has, and a range is cut to them: 'daily' has no
+            value on the first date of the data, 'weekly' none over its first
+            seven. A range without any is refused.
         option : str or list of str, optional
             One or more of '', 'nonneg', 'smooth7', 'sumall' or
             'normalize:pop...'; see :meth:`listoption`.
@@ -1325,8 +1343,10 @@ class front:
         ------
         PyvoaError
             If no backend has been set up, if ``which`` names more than one
-            variable, if a keyword or one of its values is not recognised, or if
-            ``typeofplot`` is passed, which belongs to :meth:`plot`.
+            variable, if a keyword or one of its values is not recognised, if
+            the range ``when`` asks for holds no value, if every value to draw
+            is zero, or if ``typeofplot`` is passed, which belongs to
+            :meth:`plot`.
 
         Notes
         -----
@@ -1419,7 +1439,11 @@ class front:
             :meth:`listwhat`.
         when : str, optional
             A date as ``dd/mm/yyyy``, or a range as ``dd/mm/yyyy:dd/mm/yyyy``.
-            Either side of the range may be left empty.
+            Either side of the range may be left empty. A date on which none
+            of the locations has a value is moved, with a warning, to the
+            nearest one that has, and a range is cut to them: 'daily' has no
+            value on the first date of the data, 'weekly' none over its first
+            seven. A range without any is refused.
         option : str or list of str, optional
             One or more of '', 'nonneg', 'smooth7', 'sumall' or
             'normalize:pop...'; see :meth:`listoption`.
@@ -1483,8 +1507,9 @@ class front:
         PyvoaError
             If no backend has been set up, if 'versus' is asked for with other
             than two variables, if a keyword or one of its values is not
-            recognised, if ``typeofhist`` is passed, which belongs to
-            :meth:`hist`, or if ``dateslider`` is asked for.
+            recognised, if the range ``when`` asks for holds no value, if
+            ``typeofhist`` is passed, which belongs to :meth:`hist`, or if
+            ``dateslider`` is asked for.
 
         Notes
         -----

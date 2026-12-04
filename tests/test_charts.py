@@ -188,6 +188,28 @@ def test_map_of_an_in_house_frame_needs_no_database(no_tile_download, cache_dir,
     _saved(tmp_path, vis)
 
 
+@pytest.mark.parametrize("vis", ["matplotlib", "bokeh"])
+@pytest.mark.parametrize("chart", ["hist", "map"])
+def test_a_chart_of_the_first_date_draws_the_first_daily_value(
+        no_tile_download, cache_dir, monkeypatch, tmp_path, vis, chart):
+    """Draw the day after the first date, the first with a 'daily' value.
+
+    The first date of a series has nothing to be differenced against: a
+    histogram of it came out empty without a word, and a map failed on it.
+    """
+    monkeypatch.setattr(pf.__pyvoafront_instance__, "gpdbuilder", None)
+    pf.setvis(vis)
+    frame = _map_frame(pd.to_datetime(["2021-03-01", "2021-03-02", "2021-03-03"]))
+    getattr(pf, chart)(input=frame.drop(columns="code"), which="cur_rea",
+                       what="daily", when="01/03/2021")
+    if vis == "matplotlib":
+        titles = [ax.get_title() for ax in plt.gcf().axes]
+    else:
+        titles = [_saved(tmp_path, vis).read_text(encoding="utf-8")]
+    assert any("(02/03/2021)" in t for t in titles)
+    plt.close("all")
+
+
 def test_savefig_leaves_the_next_bokeh_chart_out_of_its_file(frame, tmp_path):
     """Write the file savefig() names, and that one only.
 

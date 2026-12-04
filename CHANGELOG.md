@@ -13,6 +13,16 @@
   values taken from the days after; `when` is cut after the computations, so
   that `what='daily', option='smooth7'` no longer gives zero over the first
   week of a range.
+- `when`: a date is settled on the dates on which one of the locations asked
+  for has a value of the quantity handed out, no longer on those of the data.
+  A histogram or a map of the first date in `daily` was empty without a word
+  (a map failed on it): it shows the day after, with a warning saying why,
+  and `get(what='daily')` no longer starts on a row without any value. A
+  date before or after the data was moved at one end of the range only,
+  which left it empty ('Data seems to be empty', in `current` too): it is
+  moved to the first or last date with a value; a range without any is
+  refused with the dates there are. A chart with no value to draw, or zero
+  everywhere, says so with its date, under matplotlib and bokeh alike.
 - data: `spf`'s vaccination counts (`tot_vacc1`, `tot_vacc_complet`,
   `tot_vacc_rappel`, `tot_vacc2_rappel`) were twice too high, the all-ages
   class of the file being summed with the age classes.
