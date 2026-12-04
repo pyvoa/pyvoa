@@ -26,6 +26,7 @@
 \usepackage{listings}
 \usepackage{xcolor}
 \usepackage{booktabs}
+\usepackage{rotating}     % sidewaystable: the catalogue of the data resources
 \usepackage{array}        % ragged-right paragraph columns of the metadata tables
 \usepackage{xurl}         % a URL may break anywhere, so it never sticks out of a line
 \usepackage{etoolbox}
@@ -436,26 +437,88 @@ decimal conventions, the columns to drop and the rows to select. It maps each
 of the provider's column names onto pyvoa's own vocabulary. Lastly, it gives the geographic granularity
 (\texttt{country}, \texttt{region} or \texttt{subregion}) and the
 \rev{International Organization for Standardization (}ISO\rev{)}~3166-1
-alpha-3 code of the territory covered. Of the 23
+alpha-3 code of the territory covered. \rev{It also declares the disease, the
+provider and the licence of the data; that licence, not pyvoa's MIT licence,
+governs their reuse. Table~\ref{tab:catalogue} is what
+\texttt{pf.listwhom(detailed=True)} returns from the descriptors, without a
+network connection, and \texttt{pf.setwhom()} recalls an entry on selecting
+the resource.} Of the 23
 data resources, 19 can currently be read from both locations, 3 from the
-archive only, their provider having withdrawn the files, and 1 from its
-provider only, its publisher asking to be consulted before any republication;
-the repository README\rev{, cited at release 1.1.0,} lists the status\rev{, the
-disease, the period covered} and the licence of each\rev{; that licence, not
-pyvoa's MIT licence, governs the reuse of the data. The descriptor declares
-the disease and the licence too, so that \texttt{pf.listwhom(detailed=True)}
-returns them with the status of each resource, without a network
-connection, and \texttt{pf.setwhom()} recalls them on selecting one. A complete descriptor and its keys are given in Supplementary
-Material~S1}.
+archive only\revdel{, their provider having withdrawn the files,} and 1 from its
+provider only\revdel{, its publisher asking to be consulted before any republication;
+the repository README lists the status and the licence of each}.
+\rev{A complete descriptor and its keys are given in Supplementary
+Material~S1.}
 \attn{S1 à produire (A13.1) ; référence au README de la version 1.1.0
 (A9.1).}
-\revnote{Catalogue et licences (A9.1, A9.2, A13.1 ; R2.2, R3.9, R4.5, R4.10) : le
-catalogue reste celui du README, cité à la version publiée et complété des
-colonnes maladie et période ; maladie et licence sont aussi dans les
-descripteurs, donc dans l'API hors réseau (R4.10) ; la
-licence des données est distinguée de celle du logiciel. Terminologie
-(R2.12) : une \emph{data resource} est ce que le code appelle
+\revnote{Catalogue et licences (A9.1, A9.2, A13.1 ; R2.2, R3.9, R4.5, R4.10) :
+le tableau~\ref{tab:catalogue} est la sortie de
+\texttt{pf.listwhom(detailed=True)}, écrite par \texttt{make -C paper
+catalogue} et vérifiée par \texttt{tests/test\_paper.py} ; il donne le
+fournisseur, la maladie, la licence et la disponibilité (R2.2, R4.10), la
+note la résolution temporelle, mesurée sur les fichiers sources (audit
+\texttt{resolution.py}) ; la période reste dans le README, cité à la version
+publiée. La licence des données est distinguée de celle du logiciel.
+Terminologie (R2.12) : une \emph{data resource} est ce que le code appelle
 \emph{database}, faite d'un ou plusieurs \emph{datasets} (fichiers).}
+
+\begin{sidewaystable}
+\centering
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\rev{\begin{tabular}{l>{\raggedright\arraybackslash}p{2.6cm}>{\raggedright\arraybackslash}p{5.6cm}l>{\raggedright\arraybackslash}p{4.6cm}l}
+\toprule
+\textbf{Key} & \textbf{Disease} & \textbf{Provider} &
+\textbf{Coverage}\textsuperscript{a} & \textbf{Licence} &
+\textbf{Availability}\textsuperscript{b} \\
+\midrule
+% catalogue: rows written by catalogue.py from pf.listwhom(detailed=True)
+\texttt{covid19india} & COVID-19 & covid19india.org & IND, region & CC BY 4.0 & archive and live \\
+\texttt{covidtracking} & COVID-19 & The COVID Tracking Project & USA, subregion & CC BY 4.0 & archive and live \\
+\texttt{dgs} & COVID-19 & Direção-Geral da Saúde, via DSSG Portugal & PRT, region & GPL-3.0 (DSSG compilation; DGS data without a published licence) & archive and live \\
+\texttt{dpc} & COVID-19 & Dipartimento della Protezione Civile & ITA, region & CC BY 4.0 & archive and live \\
+\texttt{ebolardc} & Ebola disease (Bundibugyo virus) & Institut National de Santé Publique, via INRB/UMIE & COD, subregion & INSP terms: attribution and permission required before republication & live only \\
+\texttt{escovid19data} & COVID-19 & escovid19data & ESP, subregion & CC BY 4.0 & archive and live \\
+\texttt{europa} & COVID-19 & European Commission, Joint Research Centre & WLD, country & CC BY 4.0 & archive and live \\
+\texttt{govcy} & COVID-19 & Government of Cyprus & CYP, country & CC BY 4.0 & archive and live \\
+\texttt{imed} & COVID-19 & iMEdD Lab & GRC, subregion & CC BY-NC 4.0 & archive and live \\
+\texttt{jhu} & COVID-19 & Johns Hopkins University CSSE & WLD, country & CC BY 4.0 & archive and live \\
+\texttt{jhu-usa} & COVID-19 & Johns Hopkins University CSSE & USA, subregion & CC BY 4.0 & archive and live \\
+\texttt{jpnmhlw} & COVID-19 & Ministry of Health, Labour and Welfare & JPN, subregion & CC BY 4.0 (via Public Data License 1.0) & archive and live \\
+\texttt{measles-usa} & measles & Johns Hopkins University Measles Tracking Team & USA, subregion & CC BY 4.0 & archive and live \\
+\texttt{minciencia} & COVID-19 & Ministerio de Ciencia, Tecnología, Conocimiento e Innovación & CHL, subregion & CC0 1.0 & archive only \\
+\texttt{moh} & COVID-19 & Ministry of Health & MYS, subregion & Open Data 1.0 Government of Malaysia & archive only \\
+\texttt{mpoxgh} & mpox & Global.health, via Our World in Data & WLD, country & CC BY 4.0 & archive and live \\
+\texttt{owid} & COVID-19 & Our World in Data & WLD, country & CC BY 4.0 & archive and live \\
+\texttt{phe} & COVID-19 & Public Health England / UKHSA & GBR, subregion & OGL v3.0 & archive only \\
+\texttt{rki} & COVID-19 & Robert Koch Institute, via covid-19-germany-gae (J.-P. Gehrcke) & DEU, subregion & dl-de/by-2-0 & archive and live \\
+\texttt{sciensano} & COVID-19 & Sciensano & BEL, region & CC0 1.0 & archive and live \\
+\texttt{spf} & COVID-19 & Santé publique France & FRA, subregion & Licence Ouverte / Etalab 2.0 & archive and live \\
+\texttt{spfnational} & COVID-19 & Santé publique France & FRA, country & Licence Ouverte / Etalab 2.0 & archive and live \\
+\texttt{sumeau} & COVID-19 (SARS-CoV-2 in wastewater) & Santé publique France (SUM'Eau) & FRA, country & Licence Ouverte / Etalab 2.0 & archive and live \\
+% end of catalogue
+\bottomrule
+\end{tabular}}
+
+\smallskip
+\begin{minipage}{\linewidth}
+\rev{\textsuperscript{a}~ISO~3166-1 alpha-3 code of the territory, WLD for
+the world, and the finest geographic level of the data.
+\textsuperscript{b}~Archive only: \texttt{minciencia}, \texttt{moh} and
+\texttt{phe}, whose providers withdrew all or part of the files; live only:
+\texttt{ebolardc}, whose publisher asks to be consulted before any
+republication.\\
+Records are daily, except weekly ones (\texttt{dgs}, \texttt{sumeau}, the test
+counts of \texttt{spf}, the excess mortality of \texttt{owid}) and irregular
+ones: \texttt{measles-usa} and the reproduction number of \texttt{spf}, about
+weekly, and \texttt{minciencia}, every two to five days.}
+\end{minipage}
+\caption{\rev{The data resources of pyvoa, as
+\texttt{pf.listwhom(detailed=True)} returns them at release~1.1.0; the
+repository README of the same release gives the period each
+covers~\cite{pyvoa_github}.}}
+\label{tab:catalogue}
+\end{sidewaystable}
 
 
 

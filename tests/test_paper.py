@@ -150,6 +150,29 @@ def test_database_count_matches_the_catalogue(body: str) -> None:
             )
 
 
+def test_the_catalogue_table_is_the_output_of_listwhom(
+    tex: str, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The rows of the catalogue table are pf.listwhom(detailed=True).
+
+    Reviewers 2 and 4 of the SoftwareX revision ask for the provider, the
+    licence and the availability of every data resource (R2.2, R4.10): the
+    table shows what the API returns, written by ``make -C paper catalogue``,
+    so that it cannot drift from the descriptors. The paper job of the CI
+    installs pytest alone: the test is skipped there, and runs in the others.
+    """
+    pytest.importorskip("pandas")
+    import pyvoa.front as pf
+
+    monkeypatch.syspath_prepend(str(ROOT / "paper"))
+    import catalogue
+
+    assert catalogue.block(tex) == catalogue.rows(pf.listwhom(detailed=True)), (
+        "the catalogue table differs from pf.listwhom(detailed=True): "
+        "run make -C paper catalogue"
+    )
+
+
 def test_python_floor_matches_pyproject(tex: str, pyproject: dict) -> None:
     """C6 is the compilation-requirements row of the SoftwareX code metadata.
 

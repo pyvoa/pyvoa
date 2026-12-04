@@ -3,6 +3,7 @@
 #   make draft   manuscript with the editorial annotations, in red
 #   make final   manuscript without them: the file to submit
 #   make figures re-run the examples that produce figures/
+#   make catalogue  write the rows of the catalogue table from pyvoa
 #   make check   run the paper/code consistency tests alone
 #   make clean   remove build artefacts, keep the PDFs
 #   make clean-figures  remove the generated figures/ (not the drawn ones)
@@ -29,7 +30,7 @@ FIGURES  = figures/fig2_timeseries_weu.pdf figures/fig3_map_g20.pdf \
 # elsarticle-num.bst, which ships with the class), then pdflatex twice.
 HAVE_LATEXMK := $(shell command -v $(LATEXMK) 2>/dev/null)
 
-.PHONY: all draft final check figures clean clean-figures distclean
+.PHONY: all draft final check figures catalogue clean clean-figures distclean
 
 all: draft
 
@@ -69,6 +70,11 @@ check:
 # of them, and the only one that keeps them in step with the listings.
 figures:
 	cd ../examples/pyfiles && $(PYTHON) paper_examples.py
+
+# The catalogue table is generated too: its rows are pf.listwhom(detailed=True),
+# read from the descriptors, and tests/test_paper.py fails when they differ.
+catalogue:
+	$(PYTHON) catalogue.py
 
 clean:
 ifdef HAVE_LATEXMK
