@@ -66,6 +66,11 @@
   dead provider's page stood for the geography of Chile. A server answering
   429 or 5xx is now tried twice more, after 5 then 20 seconds, and an error
   is raised if it keeps failing.
+- archive: every file read from the Zenodo archive is checked against the
+  MD5 checksum the release records for it in `pyvoa/archive.json`, shipped
+  with the package and written with Supplementary Material S2 of the paper
+  (`make -C paper manifest`); a file with another content raises an error
+  and is not stored. Files read from a provider are not checked.
 - downloads: a download gives up after 30 s without a connection or 300 s
   without data, instead of waiting for ever; a file is written aside, under
   a name of its own, then renamed, so that a write cut short leaves no

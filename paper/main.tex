@@ -545,7 +545,7 @@ of the geographic layer (geometries, populations, composition of the
 groupings) are always read from Zenodo. Data read from the archive are
 therefore reproducible: a given release of pyvoa\rev{, reading the same
 archived files, which the release names by their Zenodo record and
-checksum (Supplementary Material~S2),} always returns the same
+checksum and checks on download (Supplementary Material~S2),} always returns the same
 numbers\rev{; a chart may still render differently with another version of
 its plotting library. Data read from a provider carry no such guarantee
 (Section~\ref{sec:limitations})}. Locations are then mapped onto an internal geographic abstraction
@@ -647,7 +647,9 @@ de l'accès direct. Le manifeste S2 est produit
 écrit par \texttt{make -C paper manifest} depuis l'API de Zenodo) : 78
 fichiers, 49 jeux de données et 29 fichiers de la couche géographique, sur
 23 enregistrements, chacun avec son DOI et sa somme MD5 ; les 69 copies
-archivées du cache local ont la somme de Zenodo (4 décembre). À refaire à
+archivées du cache local ont la somme de Zenodo (4 décembre). Ces sommes
+sont livrées avec pyvoa (\texttt{pyvoa/archive.json}, écrit avec S2), qui
+vérifie chaque fichier qu'il télécharge de l'archive. À refaire à
 la 1.1.0 si un enregistrement change. Les
 populations et les millésimes (R2.6, R2.7, R3.8, R4.4) restent à
 documenter.}
@@ -885,7 +887,8 @@ table, and the weekly comparison with the sources detects it as well. pyvoa
 only reads data files: it runs no downloaded content, unpickles only what it
 has itself written to the user's cache, and reads a fixed set of sources over
 HTTPS---by default, the versioned Zenodo copies, whose content stays as
-deposited whatever happens upstream. The remaining risk, a crafted file
+deposited whatever happens upstream and is checked against the checksums the
+release records. The remaining risk, a crafted file
 exploiting a flaw in a parsing library, is watched by a weekly audit of the
 dependencies against published vulnerabilities (pip-audit), which finds none
 at release 1.1.0.}
@@ -893,7 +896,9 @@ at release 1.1.0.}
 délais d'attente, écriture atomique, repli daté sur la copie en cache,
 erreur nommant le fichier et la colonne absente ; audit hebdomadaire des
 dépendances (pip-audit) ajouté à la CI, aucune vulnérabilité connue le
-1er décembre, à revérifier sur la 1.1.0. Le cache à deux niveaux
+1er décembre, à revérifier sur la 1.1.0 ; sommes de contrôle des fichiers
+archivés livrées avec pyvoa (\texttt{pyvoa/archive.json}) et vérifiées à
+chaque téléchargement (4 décembre). Le cache à deux niveaux
 (fichiers téléchargés, base analysée relue avec \texttt{reload=False}) est
 décrit au §2.2.}
 

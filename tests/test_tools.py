@@ -6,10 +6,15 @@ creation fail.
 """
 
 import datetime
+import hashlib
+import inspect
 import io
+import json
 import os
+import re
 import subprocess
 import sys
+import zlib
 
 import geopandas as gpd
 import numpy as np
@@ -746,6 +751,58 @@ def test_a_write_that_fails_leaves_nothing_aside(cache_dir, monkeypatch):
     with pytest.raises(PyvoaError):
         tools.get_local_from_url("https://zenodo.org/records/1/files/data.csv")
     assert list(cache_dir.iterdir()) == []
+
+
+def test_a_file_from_the_archive_with_another_checksum_is_refused(cache_dir, monkeypatch):
+    # the release names the files it reads by their checksum: a file Zenodo
+    # gives with another content is never used, nor stored
+    good, bad = b"x" * 2000, b"y" * 2000
+    monkeypatch.setattr(tools, "archive_checksums",
+                        lambda: {"1/data.csv": hashlib.md5(good).hexdigest()})
+    url = "https://zenodo.org/records/1/files/data.csv?download=1"
+    monkeypatch.setattr(tools.requests, "get", lambda url, **kwargs: _FakeResponse(bad))
+    with pytest.raises(PyvoaError, match="not the one this release of pyvoa reads"):
+        tools.get_local_from_url(url)
+    assert list(cache_dir.iterdir()) == []
+
+    monkeypatch.setattr(tools.requests, "get", lambda url, **kwargs: _FakeResponse(good))
+    with open(tools.get_local_from_url(url), "rb") as handle:
+        assert handle.read() == good
+
+
+def test_a_geographic_file_is_checked_under_its_name_in_the_bulk(cache_dir, monkeypatch):
+    url = "https://example.org/geometry.json"
+    bulk = re.search(r"api/records/(\d+)/files", inspect.getsource(tools.get_local_from_url)).group(1)
+    name = "example.org_" + str(zlib.crc32(url.encode()))
+    monkeypatch.setattr(tools, "archive_checksums", lambda: {f"{bulk}/{name}": "0" * 32})
+    asked = []
+    monkeypatch.setattr(tools.requests, "get",
+                        lambda url, **kwargs: asked.append(url) or _FakeResponse(b"x" * 2000))
+    with pytest.raises(PyvoaError, match=f"{name} of Zenodo record {bulk}"):
+        tools.get_local_from_url(url)
+    assert asked == [f"https://zenodo.org/api/records/{bulk}/files/{name}/content"]
+
+
+def test_a_file_the_release_does_not_name_is_not_checked(cache_dir, monkeypatch):
+    # a provider's file, read live, or a record deposited after the release
+    monkeypatch.setattr(tools, "archive_checksums", lambda: {"1/data.csv": "0" * 32})
+    monkeypatch.setattr(tools.requests, "get", lambda url, **kwargs: _FakeResponse(b"x" * 2000))
+    tools.get_local_from_url("https://example.org/data.csv", live=True)
+    tools.get_local_from_url("https://zenodo.org/records/2/files/data.csv")
+
+
+def test_every_archived_file_a_descriptor_reads_has_its_checksum():
+    # archive.json is written by make -C paper manifest, with S2
+    data = os.path.join(os.path.dirname(tools.__file__), "data")
+    missing = []
+    for name in sorted(os.listdir(data)):
+        if name.endswith(".json"):
+            with open(os.path.join(data, name), encoding="utf-8") as handle:
+                for dataset in json.load(handle)["datasets"]:
+                    record, file = tools.zenodo_file(dataset["urldata"])
+                    if record and f"{record}/{file}" not in tools.archive_checksums():
+                        missing.append((name, dataset["urldata"]))
+    assert missing == [], "run make -C paper manifest"
 
 
 def test_an_unreachable_source_falls_back_on_the_stored_copy_with_its_date(

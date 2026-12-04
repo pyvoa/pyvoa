@@ -17,12 +17,16 @@ https://pyvoa.org/
 
 import datetime
 import datetime as dt
+import functools
+import hashlib
 
 # testing if pyvoa.ata is available
 import importlib
+import json
 import math
 import os.path
 import pickle
+import re
 import shutil
 import sys
 import time
@@ -67,6 +71,10 @@ DOWNLOAD_TIMEOUT=(30,300)
 # overloaded or failing (429, 5xx), as Zenodo does at times: two more tries
 DOWNLOAD_RETRY_PAUSES=(5,20)
 OVERLOADED=(429,500,502,503,504)
+# the MD5 checksum of every archived file this release reads, by
+# '<record>/<file>', as Zenodo gives it; written by paper/manifest.py with
+# Supplementary Material S2 of the paper
+ARCHIVE_CHECKSUMS=os.path.join(os.path.dirname(os.path.abspath(__file__)),'archive.json')
 
 
 def _download(url, headers):
@@ -91,6 +99,63 @@ def _download(url, headers):
         verb(f'{url} answered {answer.status_code}: trying again in {pause} s')
         time.sleep(pause)
     return requests.get(url, allow_redirects=True, headers=headers, timeout=DOWNLOAD_TIMEOUT)
+
+
+def zenodo_file(url):
+    """Return the record and the file name of a Zenodo address.
+
+    Parameters
+    ----------
+    url : str
+        an address of the form ``https://zenodo.org/records/<id>/files/<name>?...``
+        or ``https://zenodo.org/api/records/<id>/files/<name>/content``.
+
+    Returns
+    -------
+    tuple
+        the record id and the file name, or (None, None) for another address.
+    """
+    found = re.match(r'https://zenodo\.org/(?:api/)?records/(\d+)/files/([^?]+?)(?:/content)?(?:\?.*)?$',
+                     url)
+    return (found.group(1), found.group(2)) if found else (None, None)
+
+
+@functools.cache
+def archive_checksums():
+    """Return the MD5 checksum of every archived file this release reads.
+
+    Returns
+    -------
+    dict
+        '<record>/<file>' -> MD5 checksum, read from ARCHIVE_CHECKSUMS.
+    """
+    with open(ARCHIVE_CHECKSUMS, encoding='utf-8') as f:
+        return {key: entry['md5'] for key, entry in json.load(f)['files'].items()}
+
+
+def check_archived(url, content):
+    """Raise a PyvoaError if a file read from Zenodo is not the one this release names.
+
+    Parameters
+    ----------
+    url : str
+        the address the file was read from.
+    content : bytes
+        what it returned.
+
+    Raises
+    ------
+    PyvoaError
+        if the MD5 checksum of content differs from the one archive_checksums
+        gives for the file. A file it does not list (another address, a record
+        deposited after the release) is not checked.
+    """
+    record, name = zenodo_file(url)
+    expected = archive_checksums().get(f'{record}/{name}') if record else None
+    if expected is not None and hashlib.md5(content, usedforsecurity=False).hexdigest() != expected:
+        raise PyvoaError('The file '+name+' of Zenodo record '+record+' is not the one this '
+            'release of pyvoa reads: its MD5 checksum is not '+expected+'. It is not used. '
+            'Try again; should it persist, please report it.')
 tmpdir=os.path.join(maintmpdir,"pyvoa.data"+"_"+getuser())
 pklpath=tmpdir
 
@@ -700,7 +765,10 @@ def get_local_from_url(url,expiration_time=0,suffix='',live=False):
     instead. An error page is never stored, and a file
     is written aside, under a name of its own, then renamed, so that a
     cut-short write leaves no truncated copy and two downloads of the same
-    file at once do not write into each other. When the server cannot be reached and a copy is stored,
+    file at once do not write into each other. A file read from the archive
+    is checked against the MD5 checksum this release records for it
+    (ARCHIVE_CHECKSUMS): one that differs raises a PyvoaError and is not
+    stored. When the server cannot be reached and a copy is stored,
     that copy is used, with a warning giving its date; without one, a
     PyvoaError is raised.
     """
@@ -746,18 +814,21 @@ def get_local_from_url(url,expiration_time=0,suffix='',live=False):
         #headers = {'User-Agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_10_1) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/39.0.2171.95 Safari/537.36'}
         headers = {'User-Agent': 'Wget/1.16.3 (darwin14.3.0)'}
         urlfile = None
+        fetched = url
         if not live and 'zenodo.org' not in url:
             archived='https://zenodo.org/api/records/23601685/files/'+local_base_filename+'/content'
             verb('Instead of using original URL '+url)
             verb('using zenodo archived file '+archived)
             # urlfile = requests.get(archived, allow_redirects=True,headers=headers,timeout=DOWNLOAD_TIMEOUT)
             urlfile = _download(archived, headers)
+            fetched = archived
             # if not urlfile.ok or len(urlfile.content) < 1000:
             if urlfile.status_code == 404 or (urlfile.ok and len(urlfile.content) < 1000):
                 # nothing archived under that name, as for a database added
                 # after the last archive was published : take the original one
                 verb('No archived version of '+url+' . Using the original source.')
                 urlfile = None
+                fetched = url
             else:
                 # Zenodo failing (a 500, a 429 under load) is no reason to read
                 # the provider instead: its live page, cached under the
@@ -776,6 +847,9 @@ def get_local_from_url(url,expiration_time=0,suffix='',live=False):
         # the same file at once never write into the same one
         # with open(local_filename,'wb') as fp:
         content=urlfile.content
+        # the file this release names, or nothing: a file the archive gives
+        # with another content is never stored, whatever its origin
+        check_archived(fetched, content)
         part=local_filename+'.'+uuid.uuid4().hex+'.part'
         try:
             with open(part,'xb') as fp:
@@ -798,6 +872,8 @@ def get_local_from_url(url,expiration_time=0,suffix='',live=False):
         else:
             raise PyvoaError('Cannot access to the url '+\
                 url+' . Please check your internet connection or url path.')
+    except PyvoaError:
+        raise
     except Exception as e2:
         raise PyvoaError(type(e2).__name__+" : "+str(e2))
 

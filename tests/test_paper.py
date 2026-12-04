@@ -212,6 +212,26 @@ def test_the_archive_manifest_lists_every_file_read() -> None:
     )
 
 
+def test_the_checksums_pyvoa_ships_are_those_of_the_manifest() -> None:
+    """``pyvoa/archive.json`` lists the files of S2, with the same checksums.
+
+    pyvoa checks every file it downloads from the archive against
+    ``archive.json``; ``make -C paper manifest`` writes it with S2, so that
+    the release checks the very files the paper lists.
+    """
+    import csv
+    import json
+
+    path = ROOT / "paper" / "supplementary" / "S2-archive-manifest.csv"
+    with path.open(encoding="utf-8", newline="") as handle:
+        listed = {f"{r['record']}/{r['file']}": (r["md5"], int(r["size"]))
+                  for r in csv.DictReader(handle) if r["md5"]}
+    shipped = json.loads((ROOT / "pyvoa" / "archive.json").read_text(encoding="utf-8"))
+    assert {k: (v["md5"], v["size"]) for k, v in shipped["files"].items()} == listed, (
+        "pyvoa/archive.json and S2 differ: run make -C paper manifest"
+    )
+
+
 def test_python_floor_matches_pyproject(tex: str, pyproject: dict) -> None:
     """C6 is the compilation-requirements row of the SoftwareX code metadata.
 

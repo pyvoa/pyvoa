@@ -17,8 +17,10 @@ when it reproduces its numbers (R2.5, R4.2). Two kinds of file:
 The record, its DOI, the size and the MD5 checksum of each file come from the
 Zenodo API; each checksum is compared with the copy in the local cache, when
 there is one. ``make -C paper manifest`` writes
-``paper/supplementary/S2-archive-manifest.csv`` and ``.md``; run it again for
-a release whose descriptors or archive record change.
+``paper/supplementary/S2-archive-manifest.csv`` and ``.md``, and
+``pyvoa/archive.json``, the checksums the package ships and checks every file
+it downloads from the archive against; run it again for a release whose
+descriptors or archive record change.
 
 Project : pyvoa
 Authors : Tristan Beau, Julien Browaeys, Olivier Dadoun
@@ -42,6 +44,7 @@ from urllib.parse import urlparse
 ICI = Path(__file__).resolve().parent
 DATA = ICI.parent / 'pyvoa' / 'data'
 SORTIE = ICI / 'supplementary'
+ARCHIVE = ICI.parent / 'pyvoa' / 'archive.json'
 API = 'https://zenodo.org/api/records/'
 COLUMNS = ['kind', 'resource', 'part', 'source', 'record', 'doi', 'file', 'size', 'md5',
            'cache']
@@ -247,6 +250,15 @@ def main():
                      f"| {r['doi']} | `{r['file']}` | {r['size']} | `{r['md5']}` "
                      f"| <{r['source']}> |")
     (SORTIE / 'S2-archive-manifest.md').write_text('\n'.join(lines) + '\n', encoding='utf-8')
+    files = {f"{r['record']}/{r['file']}": {'md5': r['md5'], 'size': r['size']}
+             for r in rows if r['md5']}
+    archive = {'about': ('The MD5 checksum of every archived file this release of pyvoa '
+                         'reads, by Zenodo record and file name, as Zenodo gives it; pyvoa '
+                         'checks each file it downloads from the archive against it. '
+                         'Written by paper/manifest.py (make -C paper manifest), with '
+                         'Supplementary Material S2 of the paper.'),
+               'files': dict(sorted(files.items()))}
+    ARCHIVE.write_text(json.dumps(archive, indent=1) + '\n', encoding='utf-8')
     print(f"{len(rows)} files: {sum(r['kind'] == 'data' for r in rows)} datasets, "
           f"{sum(r['kind'] == 'geography' for r in rows)} geographic files, "
           f"{len({r['record'] for r in rows if r['record']})} records; "

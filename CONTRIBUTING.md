@@ -210,7 +210,15 @@ standardised interface. A new data provider should:
    `pyvoa/data/`, and `pf.listwhom(detailed=True)` gives its disease,
    provider, licence and availability. The catalogue table of the SoftwareX
    manuscript (`paper/main.tex`) is that output: `make -C paper catalogue`
-   writes it again.
+   writes it again;
+6. once its files are mirrored on Zenodo, have their checksums recorded:
+   `make -C paper manifest` writes again `pyvoa/archive.json`, the MD5
+   checksums pyvoa checks every file it downloads from the archive against,
+   and Supplementary Material S2 of the manuscript, from the Zenodo API. Run
+   it too whenever a `urldata` or the Bulk record of `pyvoa/tools.py`
+   changes: `tests/test_tools.py` fails on an archived file a descriptor
+   reads without its checksum, and `tests/test_paper.py` when
+   `archive.json` and S2 differ.
 
 ### The JSON descriptor
 
@@ -369,8 +377,8 @@ committing, unless the output is the point of the example.
    `pipx` (or `uvx`): cffconvert requires `jsonschema<4` and will downgrade it
    in a shared environment. Commit, push, and wait for CI to pass.
 4. Build the sdist and the wheel from that commit (`python -m build`), check
-   them with `twine check`, and make sure the wheel holds `pyvoa/js/` and
-   `pyvoa/data/`.
+   them with `twine check`, and make sure the wheel holds `pyvoa/js/`,
+   `pyvoa/data/` and `pyvoa/archive.json`.
 5. Tag the release, annotated so that Software Heritage gives it a
    `swh:1:rel:` identifier: `git tag -a vX.Y.Z -m "vX.Y.Z" && git push origin
    vX.Y.Z`; then publish a GitHub release for the tag, its notes taken from the

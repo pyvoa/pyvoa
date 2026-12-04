@@ -94,7 +94,7 @@ include = ["pyvoa*"]
 # of the wheel: 0.5.0 shipped without js/, and bokeh charts failed on an
 # installed copy. tests/test_packaging.py checks the list against git.
 [tool.setuptools.package-data]
-pyvoa = ["data/*.json", "data/*.png", "js/*.js"]
+pyvoa = ["archive.json", "data/*.json", "data/*.png", "js/*.js"]
 
 [tool.ruff]
 target-version = "py310"
