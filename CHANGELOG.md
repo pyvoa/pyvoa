@@ -76,7 +76,9 @@
   failed), which no download replaced, `reload=True` included. A copy that
   differs is downloaded again, with a warning, and never used, even when
   the archive cannot be reached. Files read from a provider are not
-  checked.
+  checked, nor is the result of a previous parse that `reload=False` reads
+  back: after upgrading, or after such a warning, `reload=True` parses the
+  database again.
 - `setwhom()`: its documentation no longer says that `reload=True`
   downloads the database; it parses the files the cache holds, and
   downloads only what it lacks, as `reload=False` does.

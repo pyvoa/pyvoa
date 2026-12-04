@@ -399,7 +399,10 @@ class front:
             True, the default, parses the files again, as the cache holds
             them. False reads the pickle of a previous parse instead, without
             parsing, and fails if the database has never been loaded on this
-            machine. :meth:`getwhom`
+            machine. That pickle is read back as it was saved, unchecked: one
+            saved by an earlier release of pyvoa, or from a stored copy pyvoa
+            has since replaced because it was not the archived file, stays as
+            it is until a call with ``reload=True``. :meth:`getwhom`
             with ``detailed`` and :meth:`getwhichinfo`, which read what only
             the parser knows, parse it then, once.
 
