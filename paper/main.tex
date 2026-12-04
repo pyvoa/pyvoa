@@ -361,12 +361,13 @@ vaccination, and genomic data. It also includes data-integrity checks,
 analytical and modelling tools, and static and interactive visualisations.
 Replicas of live datasets are maintained in a dedicated GitHub backup
 repository for redundancy and robust accessibility.
-\rev{COVID-19 Data Hub~\cite{guidotti2020,guidotti2022} compiles some fifty
-government and international sources into one COVID-19 database at three
+\rev{COVID-19 Data Hub~\cite{guidotti2020,guidotti2022} compiles 52
+sources into one COVID-19 database at three
 administrative levels, with worldwide identifiers, and keeps a daily
 snapshot of it, from April 2020 to October 2024. PANDEM-Source~\cite{orchard2024},
 developed in the European PANDEM-2 project, describes each source by a JSON
-schema, as \texttt{pyvoa} does, and gathers the data into a local database;
+schema, as \texttt{pyvoa} does, and gathers data on COVID-19 and influenza
+into a local database;
 it has not been updated since 2023. Other collections have stopped as well:
 \texttt{covidregionaldata}~\cite{palmer2021}, sub-national COVID-19 data in
 R, was archived in 2022, and the COVID-19 Open-Data
@@ -386,39 +387,42 @@ ensuite, le reste en une phrase ou rien.
 
 \texttt{pyvoa} was designed to combine data access, geographic reconciliation,
 visualisation, and data preservation within a single Python framework\rev{,
-its archive tied to each release and citable by its DOI}.
+for four diseases so far, its archive tied to each release and citable by
+its DOI}.
 Table~\ref{tab:comparison} summarises the main differences between
 \texttt{pyvoa} and the tools discussed above.
 
 \begin{table}[!ht]
 \centering
 \footnotesize
-% 2.5 points, not 3: the text width holds the rows proposed for A12.3
-\setlength{\tabcolsep}{2.5pt}
-\begin{tabular}{lccccc}
+% 2 points, not 3: the text width holds the rows and the column proposed
+% for A12.3 (measured: the widest cells are the tool names)
+\setlength{\tabcolsep}{2pt}
+\begin{tabular}{lcccccc}
 \toprule
-\textbf{Tool} & \textbf{Lang.} & \textbf{Resources} &
+\textbf{Tool} & \textbf{Lang.} & \rev{\textbf{Dis.}} & \textbf{Resources} &
 \textbf{Geo.} & \textbf{Viz.} & \textbf{Preservation} \\
 \midrule
 \texttt{covid}~\cite{covid_pypi}
-    & Python & 2 & No & No & No \\
+    & Python & \rev{1} & 2 & No & No & No \\
 \texttt{COVID19Py}~\cite{covid19py}
-    & Python & 1 & No & No & No \\
+    & Python & \rev{1} & 1 & No & No & No \\
 COVIDcast~\cite{reinhart2021}
-    & Python/R & 12 & Yes (US) & Yes & Revision history \\
+    & Python/R & \rev{3} & 12 & Yes (US) & Yes & Revision history \\
 \texttt{covid19.analytics}~\cite{ponce2021}
-    & R & 7 & No & Yes & GitHub backup repo \\
+    & R & \rev{1} & 7 & No & Yes & \rev{GitHub backup} \\
 \rev{COVID-19 Data Hub~\cite{guidotti2020}}
-    & \rev{R/Python} & \rev{1 ($\sim$50)} & \rev{Yes} & \rev{No} & \rev{Daily snapshots} \\
+    & \rev{R/Python} & \rev{1} & \rev{52$^{*}$} & \rev{Yes} & \rev{No} & \rev{Daily snapshots} \\
 \rev{PANDEM-Source~\cite{orchard2024}}
-    & \rev{Python} & \rev{$\sim$10} & \rev{Partial} & \rev{Yes} & \rev{Local database} \\
+    & \rev{Python} & \rev{2} & \rev{10$^{*}$} & \rev{Partial} & \rev{Yes} & \rev{Local database} \\
 \texttt{pyvoa} (this work)
-    & Python & 23 & Yes & Yes & Zenodo archive \\
+    & Python & \rev{4} & 23 & Yes & Yes & Zenodo archive \\
 \bottomrule
 \end{tabular}
 
 \caption{Comparison of tools for accessing, analysing, and visualising pandemic
-data. ``Resources'': distinct data resources accessible through the tool's interface;
+data. \rev{``Dis.'': diseases covered today;} ``Resources'': distinct data resources accessible through the tool's interface\rev{
+($^{*}$: sources merged into one database, counted by provider)};
 ``Geo.'': automatic reconciliation of \rev{the} geographic identifiers \rev{of
 different sources onto one geography}\revdel{across
 heterogeneous data sources}; ``Viz.'': built-in visualisation capabilities;
@@ -431,13 +435,22 @@ feature; otherwise the cell says how the feature is implemented.}}
 
 \revnote{Tableau~2 (A12.2, R3.7) : légende précisée, absence d'une fonction
 et façon de la réaliser distinguées. Lignes COVID-19 Data Hub et
-PANDEM-Source proposées (A12.3 ; R6.1, R6.2), à trier ; COVID-19 Data Hub
-agrège 54 sources (fichiers \texttt{ds\_*.R} de son code), sans
-visualisation dans ses paquets, instantanés quotidiens du 14 avril 2020 au
-18 octobre 2024, sans DOI. \attn{PANDEM-Source : « Partial » (référentiels
-NUTS et GeoNames) et $\sim$10 fournisseurs comptés à la main, à vérifier ;
-COVIDcast : l'API couvre aujourd'hui d'autres maladies, sa colonne
-Resources (12) serait à recompter.}}
+PANDEM-Source proposées (A12.3 ; R6.1, R6.2), à trier, et une colonne
+\emph{Dis.} (maladies couvertes), à la demande de Tristan ; pour qu'elles
+tiennent, « GitHub backup repo » est abrégé en « GitHub backup » et
+l'espacement des colonnes ramené à 2 points. COVID-19 Data Hub : 54 fichiers de
+sources (\texttt{ds\_*.R}) dans son code, 52 fournisseurs (JHU et
+\texttt{wcota} y figurent deux fois), fusionnés en une base ; pas de
+visualisation dans ses paquets ; instantanés quotidiens du 14 avril 2020 au
+18 octobre 2024, sans DOI. PANDEM-Source : 91 schémas JSON, dont 30 pour
+Data Hub (un par pays), 29 gabarits de saisie (RIVM, RKI, THL), 12 ECDC et
+une dizaine de référentiels ; 10 fournisseurs d'indicateurs (Data Hub,
+ECDC, OWID, Serotracker, InfluenzaNet, MediSys, OpenSky, Twitter, OCDE,
+Eurostat), règle choisie le 4 décembre. Maladies : COVIDcast couvre
+aujourd'hui grippe et VRS (sources NSSP, NHSN), PANDEM-Source la grippe
+(atlas de l'ECDC, InfluenzaNet) ; pyvoa : COVID-19, rougeole, mpox, Ebola.
+\attn{PANDEM-Source : « Partial » (référentiels NUTS et GeoNames) à
+vérifier ; COVIDcast : sa colonne Resources (12) serait à recompter.}}
 
 pyvoa addresses both challenges within a single architecture, described in
 Section~\ref{sec:description}.
