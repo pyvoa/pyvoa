@@ -70,7 +70,16 @@
   MD5 checksum the release records for it in `pyvoa/archive.json`, shipped
   with the package and written with Supplementary Material S2 of the paper
   (`make -C paper manifest`); a file with another content raises an error
-  and is not stored. Files read from a provider are not checked.
+  and is not stored. A copy already in the cache is checked too, the first
+  time it is read in a session: an older release may have stored another
+  file under the archive's name (a provider's page, read when the archive
+  failed), which no download replaced, `reload=True` included. A copy that
+  differs is downloaded again, with a warning, and never used, even when
+  the archive cannot be reached. Files read from a provider are not
+  checked.
+- `setwhom()`: its documentation no longer says that `reload=True`
+  downloads the database; it parses the files the cache holds, and
+  downloads only what it lacks, as `reload=False` does.
 - downloads: a download gives up after 30 s without a connection or 300 s
   without data, instead of waiting for ever; a file is written aside, under
   a name of its own, then renamed, so that a write cut short leaves no

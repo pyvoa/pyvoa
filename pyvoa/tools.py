@@ -133,6 +133,24 @@ def archive_checksums():
         return {key: entry['md5'] for key, entry in json.load(f)['files'].items()}
 
 
+def archived_checksum(url):
+    """Return the MD5 checksum this release records for a file of the archive.
+
+    Parameters
+    ----------
+    url : str
+        the address of the file on Zenodo.
+
+    Returns
+    -------
+    str or None
+        the checksum archive_checksums gives for the file; None for a file it
+        does not list (another address, a record deposited after the release).
+    """
+    record, name = zenodo_file(url)
+    return archive_checksums().get(f'{record}/{name}') if record else None
+
+
 def check_archived(url, content):
     """Raise a PyvoaError if a file read from Zenodo is not the one this release names.
 
@@ -151,11 +169,71 @@ def check_archived(url, content):
         deposited after the release) is not checked.
     """
     record, name = zenodo_file(url)
-    expected = archive_checksums().get(f'{record}/{name}') if record else None
+    expected = archived_checksum(url)
     if expected is not None and hashlib.md5(content, usedforsecurity=False).hexdigest() != expected:
         raise PyvoaError('The file '+name+' of Zenodo record '+record+' is not the one this '
             'release of pyvoa reads: its MD5 checksum is not '+expected+'. It is not used. '
             'Try again; should it persist, please report it.')
+
+
+# the stored copies found to be the archived file in this session, with the
+# modification time and the size they had then: a copy is read in full once
+_checked_copies = {}
+
+
+def file_md5(path):
+    """Return the MD5 checksum of a file, read by blocks.
+
+    Parameters
+    ----------
+    path : str
+        the file.
+
+    Returns
+    -------
+    str
+        its checksum, in hexadecimal.
+    """
+    digest = hashlib.md5(usedforsecurity=False)
+    with open(path, 'rb') as f:
+        for block in iter(lambda: f.read(1 << 20), b''):
+            digest.update(block)
+    return digest.hexdigest()
+
+
+def stored_as_archived(url, path):
+    """Tell whether the stored copy of a file of the archive is the one this release names.
+
+    A copy is read in full the first time it is asked for in a session, then
+    again only once it has been written anew. A file the release does not
+    list is not checked.
+
+    Parameters
+    ----------
+    url : str
+        the address of the file on Zenodo.
+    path : str
+        its copy in the cache.
+
+    Returns
+    -------
+    bool
+        False if the MD5 checksum of the copy differs from the one
+        archived_checksum gives for the file, True otherwise.
+    """
+    expected = archived_checksum(url)
+    if expected is None:
+        return True
+    stat = os.stat(path)
+    stamp = (stat.st_mtime_ns, stat.st_size)
+    if _checked_copies.get(path) == stamp:
+        return True
+    if file_md5(path) != expected:
+        return False
+    _checked_copies[path] = stamp
+    return True
+
+
 tmpdir=os.path.join(maintmpdir,"pyvoa.data"+"_"+getuser())
 pklpath=tmpdir
 
@@ -768,9 +846,12 @@ def get_local_from_url(url,expiration_time=0,suffix='',live=False):
     file at once do not write into each other. A file read from the archive
     is checked against the MD5 checksum this release records for it
     (ARCHIVE_CHECKSUMS): one that differs raises a PyvoaError and is not
-    stored. When the server cannot be reached and a copy is stored,
-    that copy is used, with a warning giving its date; without one, a
-    PyvoaError is raised.
+    stored. So is a stored copy, the first time it is read in a session,
+    since an older release may have stored another file under its name: one
+    that differs is downloaded again, with a warning, and never used, even
+    when the archive cannot be reached. When the server cannot be reached
+    and a copy is stored, that copy is used, with a warning giving its date;
+    without one, a PyvoaError is raised.
     """
     # Archived files never change, so they are downloaded once and for all.
     # In live mode the caller's expiration time is honoured, so that upstream
@@ -783,6 +864,13 @@ def get_local_from_url(url,expiration_time=0,suffix='',live=False):
 
     local_base_filename=urlparse(url).netloc+"_"+str(crc32(bytes(url,'utf-8')))+suffix
     local_tmp_filename=os.path.join(tmpdir,local_base_filename)
+    # where the archive serves the file from; None for a provider's file
+    if 'zenodo.org' in url:
+        archived=url
+    elif not live:
+        archived='https://zenodo.org/api/records/23601685/files/'+local_base_filename+'/content'
+    else:
+        archived=None
 
     local_file_exists=False
 
@@ -801,11 +889,18 @@ def get_local_from_url(url,expiration_time=0,suffix='',live=False):
 
     if expiration_time >=0 and local_file_exists and \
             (expiration_time==0 or time.time()-os.path.getmtime(local_filename)<expiration_time):
-        if os.path.getsize(local_filename) >= 1000:
+        if os.path.getsize(local_filename) < 1000:
+            verb('Should use '+local_filename+', but it appears as empty. That\'s why we do not use it.')
+        # a copy an older release stored under the archive's name may be
+        # another file: a provider's page, read when the archive failed
+        elif archived is None or stored_as_archived(archived, local_filename):
             verb('Using locally stored data for '+url+' stored as '+local_filename)
             return local_filename
         else:
-            verb('Should use '+local_filename+', but it appears as empty. That\'s why we do not use it.')
+            PyvoaWarning('The copy of '+url+' stored as '+local_filename+' is not the file '
+                'this release of pyvoa reads from the archive. Downloading it again.')
+            # never used, not even when the archive cannot be reached
+            local_file_exists=False
 
     # if not : download the file in tmp area
     cached=local_filename if local_file_exists else None
@@ -816,7 +911,6 @@ def get_local_from_url(url,expiration_time=0,suffix='',live=False):
         urlfile = None
         fetched = url
         if not live and 'zenodo.org' not in url:
-            archived='https://zenodo.org/api/records/23601685/files/'+local_base_filename+'/content'
             verb('Instead of using original URL '+url)
             verb('using zenodo archived file '+archived)
             # urlfile = requests.get(archived, allow_redirects=True,headers=headers,timeout=DOWNLOAD_TIMEOUT)

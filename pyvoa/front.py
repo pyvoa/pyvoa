@@ -372,11 +372,13 @@ class front:
     def setwhom(self,base,**kwargs):
         """Select the database the following calls read from.
 
-        With ``reload=True``, the default, downloads it, parses it, builds its
+        With ``reload=True``, the default, parses its files, builds its
         geography and saves the result as pickles; with ``reload=False``, reads
         the table, the variables and the locations back from those pickles
-        instead. Either way it then prints the summary :meth:`get_echoinfo`
-        gives. Asking for the database already selected is not skipped: it is
+        instead. Either way it downloads only what the cache lacks: an archived
+        file once and for all, a file read from its provider again once its
+        copy is a few hours old (:meth:`setlive`). It then prints the summary
+        :meth:`get_echoinfo` gives. Asking for the database already selected is not skipped: it is
         done again, as ``reload`` says. This is the call every other one depends
         on: nothing but :meth:`listwhom` works before it.
 
@@ -394,9 +396,10 @@ class front:
         base : str
             The database to select; :meth:`listwhom` lists them.
         reload : bool, optional
-            True, the default, parses the source again. False reads the pickle
-            of a previous parse instead, without parsing, and fails if the
-            database has never been loaded on this machine. :meth:`getwhom`
+            True, the default, parses the files again, as the cache holds
+            them. False reads the pickle of a previous parse instead, without
+            parsing, and fails if the database has never been loaded on this
+            machine. :meth:`getwhom`
             with ``detailed`` and :meth:`getwhichinfo`, which read what only
             the parser knows, parse it then, once.
 

@@ -213,8 +213,8 @@ standardised interface. A new data provider should:
    writes it again;
 6. once its files are mirrored on Zenodo, have their checksums recorded:
    `make -C paper manifest` writes again `pyvoa/archive.json`, the MD5
-   checksums pyvoa checks every file it downloads from the archive against,
-   and Supplementary Material S2 of the manuscript, from the Zenodo API. Run
+   checksums pyvoa checks every file it reads from the archive against,
+   downloaded or in the cache, and Supplementary Material S2 of the manuscript, from the Zenodo API. Run
    it too whenever a `urldata` or the Bulk record of `pyvoa/tools.py`
    changes: `tests/test_tools.py` fails on an archived file a descriptor
    reads without its checksum, and `tests/test_paper.py` when

@@ -789,6 +789,84 @@ def test_a_file_the_release_does_not_name_is_not_checked(cache_dir, monkeypatch)
     monkeypatch.setattr(tools.requests, "get", lambda url, **kwargs: _FakeResponse(b"x" * 2000))
     tools.get_local_from_url("https://example.org/data.csv", live=True)
     tools.get_local_from_url("https://zenodo.org/records/2/files/data.csv")
+    # nor are their stored copies read
+    read = []
+    monkeypatch.setattr(tools, "file_md5", lambda path: read.append(path))
+    tools.get_local_from_url("https://example.org/data.csv", live=True)
+    tools.get_local_from_url("https://zenodo.org/records/2/files/data.csv")
+    assert read == []
+
+
+def _bulk_address(name):
+    bulk = re.search(r"api/records/(\d+)/files", inspect.getsource(tools.get_local_from_url)).group(1)
+    return f"{bulk}/{name}", f"https://zenodo.org/api/records/{bulk}/files/{name}/content"
+
+
+@pytest.mark.parametrize("url", ["https://zenodo.org/records/1/files/data.csv?download=1",
+                                 "https://example.org/geometry.json"])
+def test_a_stored_copy_that_is_not_the_archived_file_is_downloaded_again(
+    cache_dir, monkeypatch, capsys, url,
+):
+    # an older release stored a provider's page under the archive's name (a
+    # geography read live before 23 October 2026, a page read when Zenodo
+    # failed): no download ever replaced it, reload=True included
+    good, bad = b"x" * 2000, b"y" * 2000
+    name = re.sub(r"https://([^/]+)/.*", r"\1", url) + "_" + str(zlib.crc32(url.encode()))
+    key, address = ("1/data.csv", url) if "zenodo" in url else _bulk_address(name)
+    monkeypatch.setattr(tools, "archive_checksums", lambda: {key: hashlib.md5(good).hexdigest()})
+    (cache_dir / name).write_bytes(bad)
+    asked = []
+    monkeypatch.setattr(tools.requests, "get",
+                        lambda url, **kwargs: asked.append(url) or _FakeResponse(good))
+    tools.set_verbose_mode(1)
+    capsys.readouterr()
+    path = tools.get_local_from_url(url)
+    assert "Downloading it again" in capsys.readouterr().out
+    assert asked == [address]
+    with open(path, "rb") as handle:
+        assert handle.read() == good
+    tools.get_local_from_url(url)
+    assert asked == [address]
+
+
+@pytest.mark.parametrize("failure", ["unreachable", "failing"])
+def test_a_stored_copy_that_differs_is_not_used_even_when_the_archive_fails(
+    cache_dir, monkeypatch, failure,
+):
+    url = "https://zenodo.org/records/1/files/data.csv"
+    monkeypatch.setattr(tools, "archive_checksums", lambda: {"1/data.csv": "0" * 32})
+    (cache_dir / ("zenodo.org_" + str(zlib.crc32(url.encode())))).write_bytes(b"y" * 2000)
+
+    def get(url, **kwargs):
+        if failure == "unreachable":
+            raise tools.requests.exceptions.ConnectionError("unreachable")
+        return _FakeResponse(b"<html>", ok=False, status_code=500)
+
+    monkeypatch.setattr(tools.requests, "get", get)
+    with pytest.raises(PyvoaError):
+        tools.get_local_from_url(url)
+
+
+def test_a_stored_copy_is_read_in_full_once_in_a_session(cache_dir, monkeypatch):
+    url = "https://zenodo.org/records/1/files/data.csv"
+    good = b"x" * 2000
+    monkeypatch.setattr(tools, "archive_checksums", lambda: {"1/data.csv": hashlib.md5(good).hexdigest()})
+    path = cache_dir / ("zenodo.org_" + str(zlib.crc32(url.encode())))
+    path.write_bytes(good)
+
+    def get(url, **kwargs):
+        raise AssertionError("a good copy is not downloaded again")
+
+    monkeypatch.setattr(tools.requests, "get", get)
+    real, read = tools.file_md5, []
+    monkeypatch.setattr(tools, "file_md5", lambda p: read.append(p) or real(p))
+    for _ in range(3):
+        assert tools.get_local_from_url(url) == str(path)
+    assert len(read) == 1
+    # written anew, by another process: read again
+    os.utime(path, (1_700_000_000, 1_700_000_000))
+    tools.get_local_from_url(url)
+    assert len(read) == 2
 
 
 def test_every_archived_file_a_descriptor_reads_has_its_checksum():

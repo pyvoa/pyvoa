@@ -71,8 +71,9 @@ pf.map(which='total_deaths')
   or `array`.
 
 Downloads are cached in `~/.cache/pyvoa.data_<username>/`, making subsequent
-runs faster. Calling `pf.setwhom('owid', reload=False)` reuses the local copy
-saved by a previous call without downloading the data again.
+runs faster: `setwhom()` downloads only what the cache lacks. Calling
+`pf.setwhom('owid', reload=False)` also skips the parsing, reading back the
+result saved by a previous call.
 
 ### Archived data, live data
 
@@ -89,7 +90,7 @@ pf.setlive(False)           # return to archive mode
 
 The live online URL for each dataset is stored in the `urlparent` field of its JSON descriptor, alongside the `urldata` field used in archive mode. Switching modes clears the selected database, so call `setwhom()` again afterwards to load data from the newly selected source. Live and archived copies are cached separately and never overwrite each other. In live mode, cached files are downloaded again once they are more than a few hours old; archived files are downloaded once and retained.
 
-Each archived file a release reads is named, with its Zenodo record and its MD5 checksum, in `pyvoa/archive.json`, shipped with the package. pyvoa checks every file it downloads from the archive against it, and refuses with an error a file whose checksum differs: a release reads the files it names, or none. The same list, with the DOI and the original source of each file, is Supplementary Material S2 of the SoftwareX paper ([`paper/supplementary/S2-archive-manifest.md`](paper/supplementary/S2-archive-manifest.md)). Files read from live online sources have no checksum to be checked against.
+Each archived file a release reads is named, with its Zenodo record and its MD5 checksum, in `pyvoa/archive.json`, shipped with the package. pyvoa checks every file it downloads from the archive against it, and refuses with an error a file whose checksum differs: a release reads the files it names, or none. It also checks the copy already in the cache, the first time it reads it in a session, since an older release may have stored another file under the same name; a copy that differs is downloaded again, with a warning. The same list, with the DOI and the original source of each file, is Supplementary Material S2 of the SoftwareX paper ([`paper/supplementary/S2-archive-manifest.md`](paper/supplementary/S2-archive-manifest.md)). Files read from live online sources have no checksum to be checked against.
 
 Live online sources provide the latest available data, but their availability and format are less predictable: a provider’s file may have moved, changed format or disappeared since your pyvoa release, and results may vary from day to day.
 
