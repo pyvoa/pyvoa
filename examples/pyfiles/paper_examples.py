@@ -73,8 +73,8 @@ matplotlib.rcParams['savefig.dpi'] = 300
 # sees. pyvoa draws a 10 x 5 inch chart, which the submitted paper printed at
 # half that size or so, its 10-point type at 5 points (reviewers 1 and 2 of
 # the SoftwareX revision). At their printed size the type is 9 points, the
-# legends 7.5 (pyvoa sizes them relative to font.size), and the curves keep
-# matplotlib's 1.5-point lines. The text of the manuscript is 390 TeX points
+# legend of a time series and the scale of a map 7.5 (pyvoa sizes them
+# relative to font.size), and the curves keep matplotlib's 1.5-point lines. The text of the manuscript is 390 TeX points
 # wide, 5.4 inches: no figure is wider.
 matplotlib.rcParams['font.size'] = 9
 TEXTWIDTH = 390 / 72.27    # inches
