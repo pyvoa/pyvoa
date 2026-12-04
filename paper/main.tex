@@ -697,13 +697,15 @@ need days before the first one is left undefined. Negative differences,
 which corrections of past counts produce, are kept;
 \texttt{'nonneg'} redistributes them over the preceding days, keeping the
 cumulative total. \texttt{when} is applied last, so that a value does not
-depend on the period requested.}
+depend on the period requested, and a date without any value is moved, with
+a warning, to the nearest date that has one.}
 
 \revnote{Grandeurs dérivées (A4.1, A4.2 ; R2.4, R3.4, R4.3, R6.5) :
 définitions, ordre des opérations, jours manquants, bords de série, valeurs
 négatives, conformes au code de la branche \texttt{revision-softx}
-(commits \texttt{ca8ee0c}, \texttt{6f39be0}). Les équations ne comptent pas
-dans les 4000 mots.}
+(commits \texttt{ca8ee0c}, \texttt{6f39be0} ; date sans valeur ramenée à la
+plus proche : \texttt{3e44f0c}). Les équations ne comptent pas dans les 4000
+mots.}
 
 
 \textbf{Outputs.} \texttt{get()} returns a table with one row per date and
