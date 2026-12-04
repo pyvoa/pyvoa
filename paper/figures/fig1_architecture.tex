@@ -67,7 +67,7 @@
     \draw[pyvoa, line width=.5pt] (0,.07) -- (.48,.07);},
   json/.pic={%
     \node[inner sep=0, anchor=west, text=pyvoa,
-          font=\fontsize{13}{13}\selectfont\ttfamily\bfseries] at (0,0) {\{\,\}};},
+          font=\fontsize{10}{10}\selectfont\ttfamily\bfseries] at (0,0) {\{\,\}};},
   table/.pic={%
     \fill[pyvoa] (0,.11) rectangle (.6,.22);
     \draw[pyvoa, line width=.4pt] (0,-.22) rectangle (.6,.22);
@@ -153,8 +153,9 @@
   \node[tag, anchor=south west] at (geo.north west) {geographic layer};
 
   % the descriptors and MetaInfo in one column, from 5.7 to 9.2 cm, some 6 mm
-  % from the geographic layer and from DataParser
-  \iconbox{desc}{(6.2, 0 |- gm.center)}{json}{}{\textbf{JSON}\\\textbf{descriptors}}
+  % from the geographic layer and from DataParser; files, not a class of the
+  % code, the descriptors are named in the weight of their neighbours' glosses
+  \iconbox{desc}{(5.9, 0 |- gm.center)}{json}{}{JSON descriptors,\\one per resource}
     {(5.79, 0 |- gm.center) (9.11, 0 |- gm.center)}
   \node[comp, anchor=south west, minimum width=3.5cm] (meta) at (desc.west |- gc.south)
     {\cls{MetaInfo}: checks them};
