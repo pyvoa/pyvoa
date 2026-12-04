@@ -159,10 +159,11 @@
     {(5.79, 0 |- gm.center) (9.11, 0 |- gm.center)}
   \node[comp, anchor=south west, minimum width=3.5cm] (meta) at (desc.west |- gc.south)
     {\cls{MetaInfo}: checks them};
-  \node[comp, text width=2.95cm, anchor=west] (parser) at (9.8, 0 |- gr.center)
+  % its foot level with that of MetaInfo, whose arrow enters it
+  \node[comp, text width=2.95cm, anchor=south west] (parser) at (9.8, 0 |- meta.south)
     {\cls{DataParser}: reads the files into a standardised table};
   \draw[flow] (desc.south -| meta.north) -- (meta.north);
-  \draw[flow] (meta.east) -- (parser.west |- meta.east);
+  \draw[flow] (meta.east) -- (meta.east -| parser.west);
 
   \draw[flow] (cache.south -| 3.4, 0) -- (geo.north -| 3.4, 0);
   \draw[flow] (cache.south -| 11.3, 0) -- (parser.north -| 11.3, 0);
