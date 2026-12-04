@@ -152,15 +152,15 @@
         inner sep=4pt, fit=(gm) (gr) (gc)] (geo) {};
   \node[tag, anchor=south west] at (geo.north west) {geographic layer};
 
-  % the descriptors and MetaInfo in one column, from 5.7 to 9.2 cm, some 6 mm
-  % from the geographic layer and from DataParser; files, not a class of the
-  % code, the descriptors are named in the weight of their neighbours' glosses
-  \iconbox{desc}{(5.9, 0 |- gm.center)}{json}{}{JSON descriptors,\\one per resource}
-    {(5.79, 0 |- gm.center) (9.11, 0 |- gm.center)}
-  \node[comp, anchor=south west, minimum width=3.5cm] (meta) at (desc.west |- gc.south)
+  % the descriptors and MetaInfo in one column, from 5.6 to 9.3 cm, some 5 mm
+  % from the geographic layer and from DataParser; their name in bold, beside
+  % braces of 10 points, which at 13 made it look larger than its neighbours
+  \iconbox{desc}{(5.75, 0 |- gm.center)}{json}{}{\textbf{JSON descriptors}\\one per resource}
+    {(5.69, 0 |- gm.center) (9.21, 0 |- gm.center)}
+  \node[comp, anchor=south west, minimum width=3.7cm] (meta) at (desc.west |- gc.south)
     {\cls{MetaInfo}: checks them};
   % its foot level with that of MetaInfo, whose arrow enters it
-  \node[comp, text width=2.95cm, anchor=south west] (parser) at (9.8, 0 |- meta.south)
+  \node[comp, text width=2.94cm, anchor=south west] (parser) at (9.85, 0 |- meta.south)
     {\cls{DataParser}: reads the files into a standardised table};
   \draw[flow] (desc.south -| meta.north) -- (meta.north);
   \draw[flow] (meta.east) -- (meta.east -| parser.west);
