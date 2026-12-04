@@ -406,6 +406,7 @@ Table~\ref{tab:comparison} summarises the main differences between
 \begin{table}[!ht]
 \centering
 \footnotesize
+% tools in the alphabetical order of their names;
 % the rows and columns proposed for A12.3 fill the text width: the cells
 % in 9 points rather than 10, no gap at the edges, the 3-point gaps kept
 \setlength{\tabcolsep}{3pt}
@@ -417,18 +418,18 @@ Table~\ref{tab:comparison} summarises the main differences between
 \midrule
 \texttt{covid}~\cite{covid_pypi}
     & Python & \rev{1} & 2 & \rev{Code} & No & No & No \\
+\rev{COVID-19 Data Hub~\cite{guidotti2020}}
+    & \rev{Python/R} & \rev{1} & \rev{52$^{*}$} & \rev{Code} & \rev{Yes} & \rev{No} & \rev{Daily snapshots} \\
+\texttt{covid19.analytics}~\cite{ponce2021}
+    & R & \rev{1} & 7 & \rev{Code} & No & Yes & \rev{GitHub backup} \\
 \texttt{COVID19Py}~\cite{covid19py}\rev{$^{\dagger}$}
     & Python & \rev{1} & \revdel{1}\rev{3} & \rev{Server} & No & No & No \\
 COVIDcast~\cite{reinhart2021}
     & Python/R & \rev{3} & \revdel{12}\rev{19} & \rev{Server} & Yes (US) & Yes & Revision history \\
-\texttt{covid19.analytics}~\cite{ponce2021}
-    & R & \rev{1} & 7 & \rev{Code} & No & Yes & \rev{GitHub backup} \\
-\rev{COVID-19 Data Hub~\cite{guidotti2020}}
-    & \rev{Python/R} & \rev{1} & \rev{52$^{*}$} & \rev{Code} & \rev{Yes} & \rev{No} & \rev{Daily snapshots} \\
-\rev{PANDEM-Source~\cite{orchard2024}}
-    & \rev{Python} & \rev{2} & \rev{10$^{*}$} & \rev{JSON} & \rev{Yes (EU)} & \rev{Yes} & \rev{Local database} \\
 \rev{\texttt{epidatasets}~\cite{coelho2026}}
     & \rev{Python} & \rev{Many} & \rev{37} & \rev{Code} & \rev{No} & \rev{Partial} & \rev{No} \\
+\rev{PANDEM-Source~\cite{orchard2024}}
+    & \rev{Python} & \rev{2} & \rev{10$^{*}$} & \rev{JSON} & \rev{Yes (EU)} & \rev{Yes} & \rev{Local database} \\
 \texttt{pyvoa} (this work)
     & Python & \rev{4} & 23 & \rev{JSON} & Yes & Yes & Zenodo archive \\
 \bottomrule
@@ -455,7 +456,8 @@ et façon de la réaliser distinguées. Proposé, à trier (A12.3 ; R6.1, R6.2) 
 lignes COVID-19 Data Hub, PANDEM-Source et \texttt{epidatasets} ; colonnes
 \emph{Dis.} et \emph{Ext.} (à la demande de Tristan) ; COVIDcast mis à jour
 (19 sources au 4 décembre, non plus les 12 de 2021) ; COVID19Py : 3
-ressources, service arrêté (décision de Tristan). PANDEM-Source, vérifié
+ressources, service arrêté (décision de Tristan). Lignes rangées par ordre
+alphabétique (à la demande de Tristan). PANDEM-Source, vérifié
 dans son code : les lieux de chaque source sont validés sur un référentiel
 (NUTS d'Eurostat, codes pays de GeoNames), noms et codes locaux traduits,
 agrégés le long des NUTS : géographie commune, infranationale en Europe
