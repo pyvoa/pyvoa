@@ -66,7 +66,9 @@
 \providecommand{\paperfinal}{0}
 \newtoggle{draftmode}
 \ifdefstring{\paperfinal}{1}{\togglefalse{draftmode}}{\toggletrue{draftmode}}
-\newrobustcmd{\rev}[1]{\iftoggle{draftmode}{\textcolor{blue!70!black}{#1}}{#1}}
+% \relax: \textcolor ignores the spaces its text opens with, as \color does,
+% and \rev{ with...} must keep the one before its first word
+\newrobustcmd{\rev}[1]{\iftoggle{draftmode}{\textcolor{blue!70!black}{\relax#1}}{#1}}
 \newrobustcmd{\revdel}[1]{\iftoggle{draftmode}{\textcolor{red!75!black}{\sout{#1}}}{}}
 \newrobustcmd{\revdelblock}[1]{\iftoggle{draftmode}{\par\noindent
   {\color{red!75!black}\footnotesize\textbf{[Supprimé :]} #1}\par}{}}
@@ -287,7 +289,21 @@ Reporting schedules also differ: pauses over weekends or holidays can produce
 artificial spikes when publication resumes~\cite{dong2022}. Comparative analysis therefore requires
 source-specific reconciliation procedures, often implemented separately for
 each study and not always made available alongside the resulting analysis. This
-process is both time-consuming and error-prone. Heterogeneity also raises the
+process is both time-consuming and error-prone.\rev{ The JHU CSSE team itself
+called for open standards for public health data~\cite{gardner2021}; the
+pitfalls of compiling disparate sources (discrepant estimates, varying data
+structures, unstandardised dates and place names) have been
+catalogued~\cite{badker2021}, and the official datasets of national and
+international agencies showed growing systematic measurement errors as the
+pandemic spread~\cite{ashofteh2020}. OWID's testing database, for instance,
+publishes its series with metadata on their quality and
+comparability~\cite{hasell2020}.}
+\revnote{Proposition (A12.3 ; R2.14) : littérature sur l'harmonisation de
+sources hétérogènes, issue de notre recherche bibliographique (30 novembre,
+DOI vérifiés sur Crossref, résumés relus le 4 décembre). À trier à la
+lecture finale (budget de mots, A0.5) : \texttt{badker2021} d'abord ;
+\texttt{hasell2020} facultatif, OWID étant déjà cité.}
+Heterogeneity also raises the
 technical barrier for audiences to whom these data are particularly valuable:
 secondary-school and university students, science journalists, and researchers
 from other disciplines.
@@ -308,7 +324,12 @@ is no longer publicly accessible~\cite{minciencia}.
 Retrospective and comparative analyses depend on datasets that are sometimes
 no longer available at their original locations and therefore cannot always be
 independently retrieved by a reviewer. Long-term data accessibility has thus
-become a key requirement for reproducibility.
+become a key requirement for reproducibility\rev{~\cite{sandve2013}, in line
+with the FAIR principles for data~\cite{wilkinson2016} and for research
+software~\cite{barker2022}}.
+\revnote{Proposition (A12.3 ; R2.14) : reproductibilité et principes FAIR.
+À trier à la lecture finale : \texttt{sandve2013} et \texttt{wilkinson2016}
+d'abord.}
 
 \bigskip
 
@@ -969,7 +990,8 @@ files}.
 Indicators that share a name across resources may rest on different case
 definitions, testing policies, reporting delays or denominators; pyvoa
 shows each definition, with \texttt{getwhichinfo()}, but does not reconcile
-them, which is left to the user. Reproducibility holds for archived
+them, which is left to the user\rev{: such differences cannot easily be
+resolved by the compiler of the data~\cite{badker2021}}. Reproducibility holds for archived
 resources read by the same release: data read from a provider, in live mode
 or for \texttt{ebolardc}, can be revised by it. The filling of gaps
 (Section~\ref{sec:functionalities}) is a convention, not an estimate of the
@@ -1238,6 +1260,18 @@ and \texttt{pf.setwhom('minciencia')}. The archive also makes analyses reproduci
 choice made in a few short calls, and, for archived resources, returns the
 same numbers when it is run again years later\rev{ with the same release}
 (Section~\ref{sec:architecture}).
+
+\rev{\textbf{Downstream use.} pyvoa supplies data, not models: standardised
+and archived series are what forecasting and nowcasting efforts build on and
+are evaluated against~\cite{cramer2022hub,sherratt2023}, while reporting
+delays and later revisions remain for such models to
+correct~\cite{wolffram2023,reinhart2021}.}
+\revnote{Proposition (A12.3 ; R4.9) : usages en aval, l'infrastructure de
+données distinguée des modèles qu'elle alimente. À trier à la lecture
+finale ; \texttt{cramer2022eval} (PNAS 2022) en réserve à la place de
+\texttt{cramer2022hub} si une seule référence américaine reste. Variante
+plus courte : ces citations à la dernière phrase des limites (« inference
+and forecasting are left to\ldots »).}
 
 \textbf{Teaching and outreach.} pyvoa has been used since 2020 in a physics
 and data analysis course at Université Paris Cité, and was designed with this
