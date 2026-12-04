@@ -703,7 +703,7 @@ def test_a_download_cut_short_leaves_no_file_in_the_cache(cache_dir, monkeypatch
     monkeypatch.setattr(tools.requests, "get", lambda url, **kwargs: _Broken(b""))
     with pytest.raises(PyvoaError):
         tools.get_local_from_url("https://zenodo.org/records/1/files/data.csv")
-    assert [p for p in cache_dir.iterdir() if not p.name.endswith(".part")] == []
+    assert list(cache_dir.iterdir()) == []
 
     monkeypatch.setattr(
         tools.requests, "get", lambda url, **kwargs: _FakeResponse(b"x" * 2000)
@@ -712,6 +712,40 @@ def test_a_download_cut_short_leaves_no_file_in_the_cache(cache_dir, monkeypatch
     assert [p.name for p in cache_dir.iterdir() if p.name.endswith(".part")] == []
     with open(path, "rb") as handle:
         assert handle.read() == b"x" * 2000
+
+
+def test_two_downloads_of_one_file_at_once_do_not_write_into_each_other(cache_dir, monkeypatch):
+    # a second process downloads the file while the first renames its copy:
+    # with one name aside for both, the second wrote into the first's copy
+    url = "https://zenodo.org/records/1/files/data.csv"
+    answers = iter([b"a" * 2000, b"b" * 3000])
+    monkeypatch.setattr(tools.requests, "get", lambda url, **kwargs: _FakeResponse(next(answers)))
+    real, renamed = os.replace, []
+
+    def replace(src, dst):
+        renamed.append(src)
+        if len(renamed) == 1:
+            tools.get_local_from_url(url)
+        real(src, dst)
+
+    monkeypatch.setattr(tools.os, "replace", replace)
+    path = tools.get_local_from_url(url)
+    assert len(set(renamed)) == 2
+    assert [p.name for p in cache_dir.iterdir()] == [os.path.basename(path)]
+    with open(path, "rb") as handle:
+        assert handle.read() == b"a" * 2000
+
+
+def test_a_write_that_fails_leaves_nothing_aside(cache_dir, monkeypatch):
+    monkeypatch.setattr(tools.requests, "get", lambda url, **kwargs: _FakeResponse(b"x" * 2000))
+
+    def replace(src, dst):
+        raise OSError("disk full")
+
+    monkeypatch.setattr(tools.os, "replace", replace)
+    with pytest.raises(PyvoaError):
+        tools.get_local_from_url("https://zenodo.org/records/1/files/data.csv")
+    assert list(cache_dir.iterdir()) == []
 
 
 def test_an_unreachable_source_falls_back_on_the_stored_copy_with_its_date(

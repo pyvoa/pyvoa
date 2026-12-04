@@ -26,6 +26,7 @@ import pickle
 import shutil
 import sys
 import time
+import uuid
 import warnings
 from getpass import getuser
 from pathlib import Path
@@ -697,8 +698,9 @@ def get_local_from_url(url,expiration_time=0,suffix='',live=False):
     of live mode, the original url is read only when the archive has no
     copy of the file (404): never because Zenodo is failing, which raises
     instead. An error page is never stored, and a file
-    is written aside then renamed, so that a cut-short write leaves no
-    truncated copy. When the server cannot be reached and a copy is stored,
+    is written aside, under a name of its own, then renamed, so that a
+    cut-short write leaves no truncated copy and two downloads of the same
+    file at once do not write into each other. When the server cannot be reached and a copy is stored,
     that copy is used, with a warning giving its date; without one, a
     PyvoaError is raised.
     """
@@ -769,11 +771,21 @@ def get_local_from_url(url,expiration_time=0,suffix='',live=False):
             # downloaded again
             urlfile.raise_for_status()
         # written aside then renamed: a write cut short never leaves a
-        # truncated file, which the cache would take for the data for good
+        # truncated file, which the cache would take for the data for good;
+        # aside under a name of its own, so that two processes downloading
+        # the same file at once never write into the same one
         # with open(local_filename,'wb') as fp:
-        with open(local_filename+'.part','wb') as fp:
-            fp.write(urlfile.content)
-        os.replace(local_filename+'.part',local_filename)
+        content=urlfile.content
+        part=local_filename+'.'+uuid.uuid4().hex+'.part'
+        try:
+            with open(part,'xb') as fp:
+                fp.write(content)
+            os.replace(part,local_filename)
+        except BaseException:
+            # an interrupted write leaves nothing behind, not even aside
+            if os.path.exists(part):
+                os.remove(part)
+            raise
         verb('Download content of '+url+' . Locally stored as cached data in '+local_filename)
     except requests.exceptions.RequestException :
         if local_file_exists and expiration_time >=0 :

@@ -67,8 +67,10 @@
   429 or 5xx is now tried twice more, after 5 then 20 seconds, and an error
   is raised if it keeps failing.
 - downloads: a download gives up after 30 s without a connection or 300 s
-  without data, instead of waiting for ever; a file is written aside then
-  renamed, so that a write cut short leaves no truncated copy in the cache;
+  without data, instead of waiting for ever; a file is written aside, under
+  a name of its own, then renamed, so that a write cut short leaves no
+  truncated copy in the cache and two downloads of the same file at once do
+  not write into each other;
   when a provider cannot be reached and a copy is stored, the warning says
   so at the default verbosity, with the date of that copy.
 - errors: a source that changed its format stops the parsing with an error
