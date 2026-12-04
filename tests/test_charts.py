@@ -143,6 +143,35 @@ def test_matplotlib_map_is_drawn_and_saved(no_tile_download, tmp_path,
     plt.close("all")
 
 
+def test_the_type_of_a_chart_follows_matplotlib_font_size(frame, no_tile_download):
+    # set in points, the axis labels, legends and map credits ignored
+    # rcParams['font.size']: the manuscript's figures, set to a larger type,
+    # kept 8-point legends and 6-point credits (reviewer 2, point 10)
+    from matplotlib import rc_context
+    from matplotlib.font_manager import FontProperties
+
+    from pyvoa.visu_matplotlib import visu_matplotlib
+
+    with rc_context({"font.size": 20}):
+        small, xxsmall = (FontProperties(size=s).get_size_in_points()
+                          for s in ("small", "xx-small"))
+        pf.setvis("matplotlib")
+        pf.plot(input=pf.get(input=frame, which="cur_rea"), which="cur_rea")
+        ax = plt.gcf().axes[0]
+        assert ax.xaxis.label.get_size() == ax.yaxis.label.get_size() == 20
+        assert {t.get_size() for t in ax.get_legend().get_texts()} == {small}
+        ax = visu_matplotlib().matplotlib_map(
+            input=_map_frame(["2021-03-01"]), which="cur_rea", title="",
+            tile="openstreet", typeofmap=["not dense"], projection="mercator",
+            return_pltaxis=True, pyvoalogo=False)
+        credit, = (t for t in ax.texts if "OpenStreetMap" in t.get_text())
+        assert credit.get_size() == xxsmall
+        colourbar = ax.figure.axes[-1]
+        assert {t.get_size() for t in colourbar.get_xticklabels()} == {small}
+    assert small > 16 > xxsmall > 11
+    plt.close("all")
+
+
 @pytest.mark.parametrize("dateslider", [False, True])
 @pytest.mark.parametrize(("typeofmap", "tile"), [
     (["not dense"], "openstreet"),
@@ -275,8 +304,11 @@ def test_pie_slices_have_colours_of_their_own_and_thin_ones_no_label(cache_dir):
     colours = [mcolors.to_hex(w.get_facecolor()) for w in wedges]
     coloured = [c for c in colours if c != "#ffffff"]
     assert len(coloured) == len(set(coloured))
-    labels = [t.get_text() for t in ax.texts if t.get_text()]
-    assert labels and all(float(t.rstrip("%")) >= 5 for t in labels)
+    labels = [t for t in ax.texts if t.get_text()]
+    assert labels and all(float(t.get_text().rstrip("%")) >= 5 for t in labels)
+    # written at 0.7 of the radius, where a slice is wider than at
+    # matplotlib's 0.6: the labels of 8.4 and 6.8 % touched in Fig. 5
+    assert all(np.hypot(*t.get_position()) == pytest.approx(0.7) for t in labels)
     legend = [t.get_text() for t in ax.get_legend().get_texts()]
     assert any(t.endswith("(4.5%)") for t in legend)
     plt.close("all")

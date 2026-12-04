@@ -2037,6 +2037,12 @@ class front:
         PyvoaError
             If that backend is not among the installed ones.
 
+        Notes
+        -----
+        Under matplotlib, the type of a chart is sized relative to
+        ``matplotlib.rcParams['font.size']``, 10 points unless set otherwise:
+        setting it scales every text of the chart, legends included.
+
         Examples
         --------
         >>> pv.setvis('matplotlib')

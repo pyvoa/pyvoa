@@ -46,6 +46,14 @@
 - cache: a database parsed in live mode keeps pickles of its own
   (`<db>_live.pkl`). They were shared: after a live parse, `setwhom(db,
   reload=False)` in archive mode read the live data back without a word.
+- matplotlib: the type of a chart is sized relative to matplotlib's
+  `font.size` (10 points unless set otherwise), no longer in points: setting
+  `matplotlib.rcParams['font.size']` now scales the axis labels, the legends,
+  the colour bar and the credit line of a map too, which kept 8- and 6-point
+  sizes. Nothing changes at the default size.
+- pie charts, matplotlib: the percentages are written at 0.7 of the radius
+  instead of 0.6, where a slice is wider; those of two neighbouring slices of
+  5 to 9 % touched once the chart was printed at a column's width.
 - pie charts: the slices of one chart get colours of their own -- past twenty
   locations front's colours repeated, and two slices could share one --,
   the percentage is written on a slice of 5 % or more only, so that the
