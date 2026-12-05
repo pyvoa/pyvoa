@@ -1,175 +1,149 @@
 # Changelog
 
 ## Unreleased
+Since 1.0.0 (2026-11-05), in short:
 
-- missing days: a running total (`tot_…`, `total_…`) is interpolated between
-  the two values around a day its source left empty, so that `daily` shows a
-  steady increase instead of a zero followed by a jump, and a source
-  published once a week rises day by day; the total is kept. A silence of
-  more than 31 days, and any variable that is not a running total, still
-  keep their last value.
-- edges: a series has no `daily` value on its first day, no `weekly` value
-  over its first seven and no `smooth7` value over its first six, instead of
-  values taken from the days after; `when` is cut after the computations, so
-  that `what='daily', option='smooth7'` no longer gives zero over the first
-  week of a range.
-- `when`: a date is settled on the dates on which one of the locations asked
-  for has a value of the quantity handed out, no longer on those of the data.
-  A histogram or a map of the first date in `daily` was empty without a word
-  (a map failed on it): it shows the day after, with a warning saying why,
-  and `get(what='daily')` no longer starts on a row without any value. A
-  date before or after the data was moved at one end of the range only,
-  which left it empty ('Data seems to be empty', in `current` too): it is
-  moved to the first or last date with a value; a range without any is
-  refused with the dates there are. A chart with no value to draw, or zero
-  everywhere, says so with its date, under matplotlib and bokeh alike.
-- data: `spf`'s vaccination counts (`tot_vacc1`, `tot_vacc_complet`,
-  `tot_vacc_rappel`, `tot_vacc2_rappel`) were twice too high, the all-ages
-  class of the file being summed with the age classes.
-- data: a record a source gives twice is no longer summed. A new key of the
-  database descriptions, `keeplast`, keeps for each place, date and value of
-  the columns it names the last value given, column by column: Austria's
-  cases in `europa` were twice too high from March 2020 to June 2021,
-  `minciencia` doubled every commune on its last date, 8 January 2021, and
-  `owid` the GDP of the Faroe Islands and East Timor.
-- dependencies: `pillow>=8.3.2` is declared, since pyvoa imports it (the logo
-  of the matplotlib charts); matplotlib brought it anyway. The floor is the
-  oldest release with wheels for Python 3.10. `get_posteriors()`, which no
-  code called, is commented out, and with it the only import of scipy,
-  which pyvoa never declared.
-- names: `listwhere()` writes the names as `get()` does in a national or
-  sub-national database -- Greece's prefectures, which the geography gives
-  in capitals, title-cased in both (one rule, `tools.shown_name()`); a
-  world-wide database keeps its groupings ('OECD') as they are.
-- pie charts, bokeh: the hover tool gives the share of the slice, with or
-  without the date slider.
-- cache: a database parsed in live mode keeps pickles of its own
-  (`<db>_live.pkl`). They were shared: after a live parse, `setwhom(db,
-  reload=False)` in archive mode read the live data back without a word.
-- matplotlib: the type of a chart is sized relative to matplotlib's
-  `font.size` (10 points unless set otherwise), no longer in points: setting
-  `matplotlib.rcParams['font.size']` now scales the axis labels, the legends,
-  the colour bar and the credit line of a map too, which kept 8- and 6-point
-  sizes. Nothing changes at the default size.
-- maps, matplotlib: borders of 0.25 point instead of 0.2, the thinnest line
-  publishers advise for print.
-- pie charts, matplotlib: the percentages are written at 0.7 of the radius
-  instead of 0.6, where a slice is wider; those of two neighbouring slices of
-  5 to 9 % touched once the chart was printed at a column's width.
-- pie charts: the slices of one chart get colours of their own -- past twenty
-  locations front's colours repeated, and two slices could share one --,
-  the percentage is written on a slice of 5 % or more only, so that the
-  labels of thin slices no longer overlap, and the legend gives every slice
-  with its percentage (matplotlib).
-- descriptors: `CONTRIBUTING.md` (section 6) documents every key of the JSON
-  descriptors -- required or not, meaning, example, the order in which the
-  parser applies them, the validation and the limits of the mechanism --
-  around the descriptor of `measles-usa`; `tests/test_readme.py` fails on a
-  key a shipped descriptor uses and the guide does not list. The validation
-  now stops at the first dataset or column missing a required key: a later
-  one that passed used to hide it.
-- archive: a file is read from its provider instead of the archive only when
-  the archive has no copy of it (Zenodo answers 404). Zenodo failing (a 500,
-  a 429 under load) used to send pyvoa to the provider as well, which in
-  archive mode cached a live page under the archive's name, for good: on CI
-  a population page that now writes "Turkey (Türkiye)" broke `owid`, and a
-  dead provider's page stood for the geography of Chile. A server answering
-  429 or 5xx is now tried twice more, after 5 then 20 seconds, and an error
-  is raised if it keeps failing.
-- archive: every file read from the Zenodo archive is checked against the
-  MD5 checksum the release records for it in `pyvoa/archive.json`, shipped
-  with the package and written with Supplementary Material S2 of the paper
-  (`make -C paper manifest`); a file with another content raises an error
-  and is not stored. A copy already in the cache is checked too, the first
-  time it is read in a session: an older release may have stored another
-  file under the archive's name (a provider's page, read when the archive
-  failed), which no download replaced, `reload=True` included. A copy that
-  differs is downloaded again, with a warning, and never used, even when
-  the archive cannot be reached. Files read from a provider are not
-  checked, nor is the result of a previous parse that `reload=False` reads
-  back: after upgrading, or after such a warning, `reload=True` parses the
-  database again.
+- series: running totals are interpolated over the days a source left empty,
+  a series no longer borrows values at its edges, and a date in `when` falls
+  on a date with a value.
+- data and places: counts that were doubled are fixed (`spf`'s vaccinations,
+  records given twice in `europa`, `minciencia` and `owid`); `where` takes the
+  code of a subdivision and common country names; the groupings are those of
+  1 January 2021.
+- archive and downloads: every file read from the archive is checked against
+  the checksum the release records; Zenodo under load no longer sends pyvoa
+  to the provider; a download times out and never leaves a truncated copy.
+- catalogue: every database names its disease, provider and licence, which
+  `listwhom(detailed=True)` returns, and every key of the descriptors is
+  documented.
+- behaviour changes: places named as their geography writes them, labels cut
+  at 25 characters, a `PyvoaError` for an unknown variable.
+- charts and CI: the type of a matplotlib chart follows `font.size`, pie
+  charts are readable; weekly jobs compare the live sources with their parse
+  and audit the dependencies.
+
+The details follow.
+
+Series:
+
+- running totals (`tot_…`, `total_…`) are interpolated over the days their
+  source left empty, for 31 days at most, so that `daily` rises steadily
+  instead of showing a zero then a jump, and a weekly source rises day by
+  day; other variables, and longer gaps, keep their last value.
+- a series has no `daily` value on its first day, no `weekly` value over its
+  first seven and no `smooth7` value over its first six, instead of values
+  taken from the days after; `when` is cut after the computations, so that
+  `what='daily', option='smooth7'` no longer gives zero over the first week
+  of a range.
+- `when`: a date is settled on the dates where a location asked for has a
+  value. A histogram or a map of the first date in `daily`, empty until now,
+  shows the day after with a warning; a date outside the data moves to the
+  first or last date with a value; a range with none is refused, with the
+  dates there are; a chart with nothing to draw says so, on both backends.
+
+Data and places:
+
+- fix: `spf`'s vaccination counts were twice too high, the all-ages class
+  being summed with the age classes.
+- fix: a record a source gives twice is no longer summed; a new descriptor
+  key, `keeplast`, keeps its last value. Austria's cases in `europa` were
+  doubled from March 2020 to June 2021, every commune of `minciencia` on
+  8 January 2021, and two GDPs in `owid` (Faroe Islands, East Timor).
+- fix: with `sumall` and `normalize`, a group's rate leaves out the locations
+  whose population is unknown; their counts were summed without it
+  (`jhu-usa`'s territories raised the national rate by 0.56 %).
+- what a database leaves out is said: rows without a location are dropped
+  with a warning giving their share (1.4 % of `sciensano`'s cases, about 3 %
+  of `minciencia`'s), and identifiers matching no location are listed with
+  `set_verbose_mode(2)`.
+- `where` takes the code of a subdivision ('91' for Essonne, '2A' for
+  Corse-du-Sud, 'PT.LI' for Lisboa), read as a subregion's or a region's
+  according to the database; a region named in lower case no longer brings
+  an empty "Portugal continental" with it.
+- country names: thirteen that pycountry's fuzzy search used to guess, and
+  common English names that `where` refused or guessed ('Turkey', 'Ivory
+  Coast', 'Burma', 'DR Congo', 'Holland'…), resolve through aliases;
+  'Kosovo', which ISO 3166 does not list and which was read as Serbia, is
+  refused with an explanation.
+- groupings stand for their members on 1 January 2021. Nine were read from
+  web pages and were wrong (ECOWAS lacked Mali and Niger, the EAC had the
+  DR Congo and Somalia, CEN-SAD lacked four members); for another date, give
+  the countries in `where`.
+
+Archive and downloads:
+
+- every file read from the Zenodo archive is checked against the MD5 the
+  release records in `pyvoa/archive.json`; a file that differs raises an
+  error and is not stored. A copy already in the cache is checked once per
+  session, and downloaded again if it differs. Files read from a provider
+  are not checked, nor are the pickles `reload=False` reads back: after
+  upgrading, pass `reload=True` to parse a database again.
+- pyvoa turns to the provider only when the archive has no copy of a file
+  (a 404). A Zenodo error under load (429, 5xx) is tried twice more, after 5
+  then 20 seconds, then raised; it used to fetch the provider's page and cache
+  it under the archive's name for good.
+- a download gives up after 30 s without a connection or 300 s without
+  data; it is written under a name of its own, then renamed, so that no
+  truncated copy is cached. When a provider cannot be reached, the warning
+  gives the date of the copy used instead.
+- a database parsed in live mode keeps pickles of its own
+  (`<db>_live.pkl`), which `reload=False` in archive mode used to read back.
+- a source that changed its format stops the parse with an error naming the
+  database, the file and pandas' own words; a failed download is no longer
+  reported as a format change.
 - `setwhom()`: its documentation no longer says that `reload=True`
-  downloads the database; it parses the files the cache holds, and
-  downloads only what it lacks, as `reload=False` does.
-- downloads: a download gives up after 30 s without a connection or 300 s
-  without data, instead of waiting for ever; a file is written aside, under
-  a name of its own, then renamed, so that a write cut short leaves no
-  truncated copy in the cache and two downloads of the same file at once do
-  not write into each other;
-  when a provider cannot be reached and a copy is stored, the warning says
-  so at the default verbosity, with the date of that copy.
-- errors: a source that changed its format stops the parsing with an error
-  naming the database, the file and pandas' own words ("columns expected but
-  not found: ['deaths']"), instead of a generic message; a failed download
-  is no longer reported as a format change.
-- CI: a weekly `live` job runs `tests/test_sources.py` in live mode
-  (`PYVOA_SOURCES_LIVE=1`), every database read from its provider against
-  an independent read of the same files, so that a provider changing its
-  format is seen before a user meets it; the `network` job checks the
-  archive.
-- CI: a weekly `audit` job runs pip-audit on the dependencies of pyvoa,
-  resolved to their newest releases, against the published vulnerabilities.
-- catalogue: every descriptor declares its `disease`, its `provider` and the
-  `licence` of its data, and `pf.listwhom(detailed=True)` returns them with the availability
-  of each database (archive and live, archive only, live only), from the descriptors
-  alone, with no network; `pf.setwhom()` recalls them in the summary it
-  prints, unless the verbosity is 0. The README table gains the disease and the period
-  of the archived data, and a note on the temporal resolution of each
-  source; `tests/test_readme.py` checks the disease, the provider and the
-  licence against the descriptors.
-- tests: `tests/test_sources.py` now says what its comparisons covered --
-  per database, the indicators and the period compared, how many date totals
-  and last values were checked and the largest relative gap, the rows left
-  out on purpose or giving no place, and the records given twice that
-  `keeplast` gathered -- as JSON to the file `PYVOA_SOURCES_REPORT` names and
-  as a table in the summary of the weekly network job, which keeps the JSON.
-- where: a subdivision given by its code now selects it -- '91' as 'Essonne',
-  '2a' or '2A' as 'Corse-du-Sud', 'PT.LI' as 'Lisboa' -- where the selection
-  used to come back empty. In a database of subregions a code is read as a
-  subregion's ('11' is the Aude, not Île-de-France); in a database of regions,
-  as a region's. A region named in lower case ('lisboa') no longer brings an
-  empty "Portugal continental" with it.
-- charts: location names are cut at 25 characters by default instead of 20
-  (`maxlettersdisplayed`), so that every French department, US state or
-  Spanish province shows whole ("Alpes-de-Haute-Provence").
-- names: a location is named as its geography writes it -- "Bouches-du-Rhône",
-  "Meißen", "Bosnia and Herzegovina" -- instead of title-cased ("Bouches-Du-Rhône",
-  "Meissen", "Bosnia And Herzegovina"); some 270 names change, those the
-  geography gives in capitals (Greece's) excepted. A name in `where` is
-  still matched whatever its case; code that compares the names `get()`
-  returns with a title-cased string needs updating.
-- sumall + normalize: the rate of a group leaves out, from its count as from
-  its population, the locations whose population is unknown; their counts
-  went into the sum alone (jhu-usa's territories raised the national rate by
-  0.56%).
-- groupings: every grouping stands for its members on 1 January 2021, in
-  the middle of the COVID-19 years most databases cover. Nine were read from
-  web pages and gave their state when archived: ECOWAS lacked Mali and
-  Niger and was misread (Burkina Faso and duplicates from another table),
-  the EAC had the DR Congo and Somalia, CEN-SAD lacked four members. They
-  are now written in the code, like the seven others; for another date,
-  give the countries in `where`.
-- places: what a database leaves out is said. Rows that give no location are
-  left out with a warning giving their share (1.4 % of `sciensano`'s cases,
-  about 3 % of `minciencia`'s, part of `ebolardc`'s), so that a sum over the
-  locations is known to fall short of the national figure; identifiers that
-  match no location of the geography (national totals among regions, cruise
-  ships) are listed with `set_verbose_mode(2)`.
-- places: thirteen country names that pycountry's fuzzy search used to
-  guess (rightly), from the sources, the list of the world's countries and
-  the groupings' pages, now resolve through common aliases; `where`
-  keeps reading 'Micronesia' as the UN M49 subregion. Common English names
-  that `where` refused ('Turkey', 'Ivory Coast', 'Burma', 'East Timor',
-  'DR Congo'…) or guessed ('Holland', 'Vatican') resolve too, and 'Kosovo',
-  which ISO 3166 does not list and which was read as Serbia, is refused
-  with an explanation.
-- errors: a variable the database, or the table passed as `input`, does not
-  hold gives a `PyvoaError` naming the closest one there is, instead of a
-  bare `KeyError` from pandas.
-- examples: the frame printed after Fig. 4, in `paper_examples.py` and
-  `PaperExamples.ipynb`, is read with the keywords of the histogram, without
-  `what='daily'`: its column is `cur_hosp normalize:pop1M`, as in the paper.
+  downloads the database; it parses the files the cache holds and downloads
+  only what is missing.
+
+Catalogue:
+
+- every descriptor declares the `disease`, the `provider` and the `licence`
+  of its data; `pf.listwhom(detailed=True)` returns them with the
+  availability of each database (archive and live, archive only, live only),
+  with no network, and `pf.setwhom()` recalls them. The README table adds the
+  disease, the archived period and the temporal resolution of each source.
+- `CONTRIBUTING.md` §6 documents every key of the JSON descriptors (meaning,
+  example, order of application, validation, limits). The validation stops
+  at the first dataset or column missing a required key, which a later valid
+  one used to hide.
+
+Charts:
+
+- matplotlib: the type of a chart is sized relative to `font.size`, so that
+  setting `rcParams['font.size']` scales the axis labels, the legends, the
+  colour bar and the credit of a map too; nothing changes at the default
+  size. Map borders are 0.25 point wide instead of 0.2.
+- pie charts: each slice has a colour of its own (past twenty locations,
+  colours repeated); percentages are written on slices of 5 % or more only,
+  at 0.7 of the radius; the matplotlib legend gives every slice with its
+  percentage, and the bokeh hover tool its share.
+
+Behaviour changes:
+
+- a location is named as its geography writes it ("Bouches-du-Rhône",
+  "Meißen", "Bosnia and Herzegovina"), no longer title-cased: some 270 names
+  change. `where` still matches any case, but code that compares the names
+  `get()` returns with title-cased strings needs updating. `listwhere()`
+  writes them as `get()` does.
+- chart labels cut location names at 25 characters instead of 20
+  (`maxlettersdisplayed`): every French department, US state and Spanish
+  province shows whole.
+- a variable the database, or the `input` table, does not hold raises a
+  `PyvoaError` naming the closest one, instead of pandas' `KeyError`.
+
+Packaging and tests:
+
+- `pillow>=8.3.2` is declared, as pyvoa imports it; `get_posteriors()`,
+  which nothing called, is commented out, and with it scipy, never declared.
+- CI: a weekly `live` job reads every database from its provider and
+  compares it with an independent read of the same files; a weekly `audit`
+  job checks the dependencies against published vulnerabilities.
+- `tests/test_sources.py` reports what its comparisons covered (indicators,
+  periods, values checked, largest gap, rows left out, records gathered by
+  `keeplast`), as JSON and in the summary of the weekly network job.
+- examples: the frame printed after Fig. 4 (`paper_examples.py`,
+  `PaperExamples.ipynb`) is read without `what='daily'`; its column is
+  `cur_hosp normalize:pop1M`, as in the paper.
 
 ## 1.0.0 — 2026-11-05
 Three months and 489 commits since 0.5.0 (2026-08-06 to 2026-11-05), in short:
