@@ -284,6 +284,13 @@ def test_s3_is_written_from_its_report() -> None:
     assert agreement.TABLE.read_text(encoding="utf-8") == agreement.csv_text(report), (
         "the table of S3 differs from its report: run make -C paper agreement"
     )
+    geo = agreement.geography()
+    assert agreement.MATCHING.read_text(encoding="utf-8") == agreement.matching_csv(geo), (
+        "S3-geography.csv differs from S3-geography.json: run make -C paper agreement"
+    )
+    assert agreement.EMPTY.read_text(encoding="utf-8") == agreement.empty_csv(geo), (
+        "S3-empty-units.csv differs from S3-geography.json: run make -C paper agreement"
+    )
 
 
 def test_the_agreement_the_paper_states_is_that_of_s3(body: str) -> None:
@@ -306,6 +313,75 @@ def test_the_agreement_the_paper_states_is_that_of_s3(body: str) -> None:
     ):
         claim = claim.replace(",", "\\,")
         assert claim in text, f"the manuscript does not say {claim!r}, as S3 does"
+
+
+def test_s3_dates_every_geographic_file_of_s2() -> None:
+    """The vintages of S3 cover the geographic layer of S2, file for file.
+
+    Reviewers ask how old the boundaries, populations and groupings are (R1.4,
+    R2.6, R4.4, R6.6). ``S3-vintages.csv`` is kept by hand, one row per
+    reference with its evidence: a file added to the geographic layer, or one
+    dropped from it, needs its row there.
+    """
+    import csv
+
+    agreement = _agreement()
+    with agreement.MANIFEST.open(encoding="utf-8", newline="") as handle:
+        layer = {r["file"] for r in csv.DictReader(handle) if r["kind"] == "geography"}
+    with agreement.VINTAGES.open(encoding="utf-8", newline="") as handle:
+        rows = list(csv.DictReader(handle))
+    dated = {r["file"] for r in rows if r["file"] and r["file"] != "pyvoa/geo.py"}
+    assert dated == layer, (
+        f"S3 dates {sorted(dated - layer)} beyond S2 and misses {sorted(layer - dated)}"
+    )
+    for r in rows:
+        assert r["certainty"] in ("stated", "inferred", "unknown"), r
+        assert r["vintage"] and r["evidence"], r
+
+
+def test_s3_groupings_are_those_where_takes() -> None:
+    """S3 gives, for each grouping ``where`` takes, the revision its membership comes from.
+
+    The members are those ``paper/geography.py`` read from pyvoa; the revision
+    is the one in force on 1 January 2021, the reference date of every
+    grouping (``GeoRegion.get_countries_from_region``).
+    """
+    import csv
+
+    agreement = _agreement()
+    with agreement.GROUPINGS.open(encoding="utf-8", newline="") as handle:
+        rows = list(csv.DictReader(handle))
+    members = agreement.geography()["groupings"]
+    assert [r["grouping"] for r in rows] == list(members), (
+        "S3-groupings.csv and the groupings of S3-geography.json differ"
+    )
+    for r in rows:
+        assert "2020-01-01" <= r["revision_date"] < "2021-01-01", r
+        assert members[r["grouping"]], r["grouping"]
+
+
+def test_the_matching_the_paper_states_is_that_of_s3(body: str) -> None:
+    """The figures section 2 gives for the matching of the locations are those of S3."""
+    agreement = _agreement()
+    geo = agreement.geography()
+    t, res = agreement.matching_totals(geo), geo["resources"]
+    text = " ".join(body.split())
+    claims = [
+        (f"the {t['identifiers_in_files']:,} location identifiers of the source files "
+         f"become {t['identifiers']:,} under the rules"),
+        f"{t['matched']:,} match a unit of the geography",
+        f"mpox was reported in {res['mpoxgh']['units_covered']} countries",
+        (f"reached {res['ebolardc']['units_covered']} of the {res['ebolardc']['units']} "
+         "health zones"),
+    ]
+    for claim in claims:
+        claim = claim.replace(",", "\\,")
+        assert claim in text, f"the manuscript does not say {claim!r}, as S3 does"
+    if "none is left unmatched" in text:
+        assert t["unmatched"] == 0, "the manuscript says none is left unmatched, S3 does not"
+    if "never lists Czechia" in text:
+        assert {"resource": "europa", "code": "CZE", "unit": "Czechia",
+                "cause": agreement.ABSENT} in geo["empty_units"]
 
 
 def test_python_floor_matches_pyproject(tex: str, pyproject: dict) -> None:

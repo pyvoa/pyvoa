@@ -9,6 +9,7 @@
 #   make manifest   write Supplementary Material S2, the archived files read
 #   make agreement  write Supplementary Material S3, the agreement with the
 #                   sources (REPORT=<file> takes a new report of test_sources)
+#   make geography  match the locations of every resource again, then write S3
 #   make check   run the paper/code consistency tests alone
 #   make clean   remove build artefacts, keep the PDFs
 #   make clean-figures  remove the generated figures/ (not the drawn ones)
@@ -36,7 +37,7 @@ FIGURES  = figures/fig2_timeseries_weu.pdf figures/fig3_map_g20.pdf \
 # elsarticle-num.bst, which ships with the class), then pdflatex twice.
 HAVE_LATEXMK := $(shell command -v $(LATEXMK) 2>/dev/null)
 
-.PHONY: all draft final check figures architecture catalogue descriptor manifest agreement clean clean-figures distclean
+.PHONY: all draft final check figures architecture catalogue descriptor manifest agreement geography clean clean-figures distclean
 
 all: draft
 
@@ -106,6 +107,13 @@ manifest:
 # of the weekly CI job); without it, S3 is written again from the JSON kept.
 agreement:
 	$(PYTHON) -I agreement.py $(REPORT)
+
+# The geographic part of S3: every resource parsed again (from the cache when
+# it holds the files), its locations matched with its geography, the members
+# of the groupings; S3-geography.json, then S3 written again.
+geography:
+	$(PYTHON) -I geography.py
+	$(PYTHON) -I agreement.py
 
 clean:
 ifdef HAVE_LATEXMK

@@ -23,7 +23,7 @@ to a listing.
 ## Supplementary material
 
 `supplementary/` holds what the manuscript gives as supplementary material,
-written from the repository, never by hand:
+written from the repository, never by hand (but for two tables of S3, below):
 
     make descriptor   S1-json-descriptor.md and .pdf: the JSON descriptor of a
                       data resource, section 6 of CONTRIBUTING.md, with the
@@ -37,11 +37,22 @@ written from the repository, never by hand:
                       data resource with its source files, the report of
                       tests/test_sources.py (agreement.py; REPORT=<file> takes
                       a new report, written by the test or by the weekly CI job)
+    make geography    S3-geography.json, S3-geography.csv and
+                      S3-empty-units.csv: the location identifiers of every
+                      resource matched with its geography, the units left
+                      without data and the members of the groupings
+                      (geography.py; parses every resource), then S3 again
+
+Two tables of S3 are kept by hand, each row with its evidence:
+`S3-vintages.csv`, the source and vintage of every geographic reference, and
+`S3-groupings.csv`, the Wikipedia revision each grouping's membership on
+1 January 2021 comes from.
 
 `tests/test_paper.py` fails when S1 no longer follows the guide or the
 descriptor, when S2 misses a file a descriptor reads or differs from
-`pyvoa/archive.json`, and when S3 no longer follows its report or the
-manuscript gives other figures than it.
+`pyvoa/archive.json`, when S3 no longer follows its report or the
+manuscript gives other figures than it, and when its vintages miss a
+geographic file of S2 or its groupings one that `where` takes.
 
 ## Why the manuscript is in this repository
 

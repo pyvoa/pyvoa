@@ -701,18 +701,20 @@ each stands for its members on 1~January 2021, in the middle of the COVID-19
 years most resources cover, and a list of countries gives any other
 membership}.
 \texttt{GeoCountry} provides sub-national units with their geometries and
-populations\attn{source et année des populations, pays et subdivisions,
-et millésime des frontières et des groupements (A5.1, A3.1)}; for France and the United States, variants place the overseas
+populations\rev{, whose sources and vintages Supplementary Material~S3
+gives}\attn{les millésimes des populations sont en S3 (pays : projection
+2026 des WPP 2024, pour des données de 2020--2023) ; une phrase dans les
+limites ? (A5.1, A3.1)}; for France and the United States, variants place the overseas
 territories next to the mainland or omit them. Finally, \texttt{GPDBuilder}
 joins the table to the geometries, yielding a single geopandas
 \texttt{GeoDataFrame}~\cite{geopandas} held internally. \rev{Table~\ref{tab:geoexamples}
 shows how names that differ, collide or follow a change of boundaries are
 settled. Across the 23 data resources, the 2\,946 location identifiers of
 the source files become 2\,507 under the rules of the descriptors (counties
-summed into states, territories into their country, spellings unified):
+summed into states, territories into their country, spellings unified), the
+districts of Berlin, given beside Berlin as a whole, set apart:
 2\,494 match a unit of the geography, the others are left out
-on purpose (national totals listed among regions, cruise ships, Berlin's
-districts given beside Berlin as a whole), and none is left unmatched
+on purpose (national totals listed among regions, cruise ships), and none is left unmatched
 (Supplementary Material~S3). Nor is a unit of the geography left without
 data a failed match: each is either absent from its source (mpox was
 reported in 141 countries, the 2026 Ebola outbreak reached 71 of the 519
@@ -787,8 +789,9 @@ sont livrées avec pyvoa (\texttt{pyvoa/archive.json}, écrit avec S2), qui
 vérifie chaque fichier qu'il télécharge de l'archive, et la copie en cache
 à sa première lecture dans la session (4 décembre). À refaire à
 la 1.1.0 si un enregistrement change. Les
-populations et les millésimes (R2.6, R2.7, R3.8, R4.4) restent à
-documenter.}
+populations et les millésimes (R2.6, R2.7, R3.8, R4.4) sont documentés en
+S3 (5 décembre), chaque fichier de la couche géographique de S2 avec sa
+source, son millésime et sa preuve.}
 
 
 \subsubsection{Front end}
@@ -1006,8 +1009,10 @@ S3 est produit (5 décembre, \texttt{paper/supplementary/S3-agreement.md},
 \texttt{.csv} et \texttt{.json}, écrit par \texttt{make -C paper agreement}
 depuis ce rapport) : méthode, tableau par ressource, lieux écartés, lignes
 sans lieu, doublons rassemblés ; \texttt{test\_paper} échoue si ces chiffres
-et ceux de S3 divergent. Les deux autres renvois à S3 (rattachement des
-identifiants, millésimes et groupements) restent à y verser.}
+et ceux de S3 divergent. Le rattachement des identifiants, les millésimes
+et les groupements y sont versés (5 décembre, \texttt{make -C paper
+geography}) ; \texttt{test\_paper} vérifie aussi les chiffres du
+rattachement donnés en section~2.}
 
 \attnpar{Chiffres à produire sur la version 1.1.0 et rapport à archiver en
 S3 (A1.1, A2.1) ; bilan de la correspondance géographique (A3.1) et mesures
@@ -1088,8 +1093,10 @@ India's precede 2014): a unit created since is merged into its predecessor
 \revnote{Millésimes et groupements (A3.1 d ; R1.4, R2.6, R4.4, R6.6) :
 option G1 + C1 retenue par Tristan le 30 novembre. Les groupements valent leur
 composition au 1er janvier 2021 (vérifiée par un sous-agent et recoupée) ;
-les contours restent ceux des fichiers, leurs millésimes vont en S3.
-\attn{revérifier les millésimes de S3 avant de les citer.}} A descriptor covers tabular files served at a stable
+les contours restent ceux des fichiers, leurs millésimes sont en S3,
+revérifiés le 5 décembre sur les copies archivées ; les seize révisions
+Wikipédia des groupements sont bien celles en vigueur au 1er janvier 2021
+(API), et pyvoa rend exactement leurs membres.} A descriptor covers tabular files served at a stable
 address; a source behind an authentication, a paginated API or nested JSON
 needs Python code. Finally, pyvoa is a data infrastructure, not a modelling
 tool: inference and forecasting are left to the libraries that read its
