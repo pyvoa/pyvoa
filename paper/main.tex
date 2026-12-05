@@ -1392,7 +1392,11 @@ and incomplete, from the first session rather than with a cleaned teaching
 set. Since \texttt{get()} returns a pandas frame, they can then move from a
 first figure to an analysis of their own without changing tool. The same
 features make pyvoa accessible to the general public, to science journalists
-and to researchers from other disciplines. It was presented in Paris, under its earlier name PyCoA, at the Salon Culture et Jeux Mathématiques and at the Fête de la Science from 2021 to 2023.
+and to researchers from other disciplines. It was presented in Paris, under its earlier name PyCoA, at the Salon Culture et Jeux Mathématiques\rev{, whose stand about ten secondary-school classes visited in 2023,} and at the Fête de la Science from 2021 to 2023\rev{, and in a master class for secondary-school students at the Institut Henri-Poincaré in April 2023}.
+\revnote{Médiation (A15.1 ; R6.12) : la master-class (Master Class lycéennes
+2023 de l'association Séphora Berrebi, 18 avril 2023) et la dizaine de
+classes reçues au Salon (25--28 mai 2023) viennent du rapport final du projet
+ADOCO à l'Institut Covid-19 Ad Memoriam ; pas de page publique trouvée.}
 
 
 % https://2021.salon-math.fr/listes-des-exposants/
@@ -1411,14 +1415,21 @@ and to researchers from other disciplines. It was presented in Paris, under its 
 by the CNRS MODCOV19 modelling platform~\cite{modcov19}. Its data.gouv.fr
 page, which lists pyvoa as a reuse of French public data, has been viewed
 more than 6\,000 times since July 2022~\cite{datagouv_pyvoa}.
-Since its first release on PyPI in December 2024,
+Since its first release on PyPI in December 2024\rev{ and up to
+12~November 2026},
 it has been installed about 420 times with pip or uv outside
 continuous-integration environments, according to the public PyPI download
 logs (\texttt{bigquery-public-data.pypi.file\_downloads}); mirrors and other
-automated clients, which account for most of the 10\,122 recorded downloads,
+automated clients, which account for most of the \revdel{10\,122}\rev{10\,132} recorded downloads,
 are excluded. This is a lower bound, since installations from the GitHub
 sources are not recorded. Over the same period, COVID19Py~\cite{covid19py},
 released in 2020, recorded about 1\,600 such installations.
+\revnote{Installations (A15.1 ; R6.12), recomptées le 5 décembre sur la copie
+publique des mêmes journaux par ClickHouse (ClickPy, sans compte ;
+\texttt{suivi/audits/pypi-installations.md}) : du 19 décembre 2024 au
+12 novembre 2026, \texttt{pyvoa} 10\,132 téléchargements, 504 par pip ou
+uv, dont 426 hors CI ; COVID19Py 1\,649. Le 10\,122 soumis venait d'une
+requête BigQuery du 12 novembre, sans doute sur une journée incomplète.}
 
 \textbf{Licence and commercial status.} pyvoa is distributed under the MIT
 licence, so that anyone can use, modify and redistribute it freely; it has no
