@@ -377,22 +377,24 @@ it has not been updated since 2023. Other collections have stopped as well:
 R, was archived in 2022, and the COVID-19 Open-Data
 repository~\cite{wahltinez2022} has been frozen since September 2022. The
 recent Python library \texttt{epidatasets}~\cite{coelho2026} lists 43
-epidemiological sources, 37 of which return the data of their source, each
-read by a Python module of its own that keeps the source's locations, with
-a cache but no archive.}
+epidemiological sources, 22 of which returned data from their provider when
+we ran them in December 2026; each is read by a Python module of its own
+that keeps the source's locations, with a cache but no archive.}
 \revnote{Proposition (A12.3 ; R6.1, R6.2) : outils comparables, recherche
 ciblée du 4 décembre (sous-agent, \texttt{suivi/audits/outils.md}) ; faits
 clés revérifiés le même jour (instantanés et date du dernier fichier de
 COVID-19 Data Hub, ses 54 sources, schémas JSON de PANDEM-Source, archivage
 de \texttt{covidregionaldata}, DOI). Aucun rapporteur ne nomme ces outils.
 À trier à la lecture finale : COVID-19 Data Hub d'abord, PANDEM-Source
-ensuite, le reste en une phrase ou rien. \texttt{epidatasets} vérifié dans
-son code le 4 décembre : 43 modules de sources, dont 6 ne renvoient que des
-données d'exemple (\texttt{africa\_cdc}, \texttt{ecdc\_atlas},
-\texttt{ecdc\_opendata}, \texttt{epipulse}, \texttt{indonesia\_moh},
-\texttt{thailand\_ddc}) et 3 en partie ; sa table ISO2 vers ISO3 n'est
-utilisée par aucun ; un cache de 24~h, pas d'archive. PANDEM-Source
-vérifié de même (voir la note du Tableau~2).}
+ensuite, le reste en une phrase ou rien. \texttt{epidatasets} lu dans
+son code le 4 décembre (sa table ISO2 vers ISO3 n'est utilisée par aucun
+module ; un cache de 24~h, pas d'archive), puis ses 43 sources exécutées le
+5 (sous-agent, \texttt{suivi/audits/epidatasets.md}, résultats recoupés) :
+20 renvoient les données de leur fournisseur, 2 en partie, 9 des données
+d'exemple, 8 échouent (domaine disparu, classe ou module absent de la
+dépendance, serveur injoignable), 2 demandent une clé, 2 non testées. La
+lecture seule en donnait 37. PANDEM-Source vérifié dans son code (voir la
+note du Tableau~2).}
 
 
 \texttt{pyvoa} was designed to combine data access, geographic reconciliation,
@@ -427,7 +429,7 @@ Table~\ref{tab:comparison} summarises the main differences between
 COVIDcast~\cite{reinhart2021}
     & Python/R & \rev{3} & \revdel{12}\rev{19} & \rev{Server} & Yes (US) & Yes & Revision history \\
 \rev{\texttt{epidatasets}~\cite{coelho2026}}
-    & \rev{Python} & \rev{Many} & \rev{37} & \rev{Code} & \rev{No} & \rev{Partial} & \rev{No} \\
+    & \rev{Python} & \rev{Many} & \rev{22} & \rev{Code} & \rev{No} & \rev{Partial} & \rev{No} \\
 \rev{PANDEM-Source~\cite{orchard2024}}
     & \rev{Python} & \rev{2} & \rev{10$^{*}$} & \rev{JSON} & \rev{Yes (EU)} & \rev{Yes} & \rev{Local database} \\
 \texttt{pyvoa} (this work)
@@ -461,12 +463,14 @@ alphabétique (à la demande de Tristan). PANDEM-Source, vérifié
 dans son code : les lieux de chaque source sont validés sur un référentiel
 (NUTS d'Eurostat, codes pays de GeoNames), noms et codes locaux traduits,
 agrégés le long des NUTS : géographie commune, infranationale en Europe
-seulement. \texttt{epidatasets} : 43 sources moins 6 qui ne renvoient que
-des données d'exemple ; maladies : les systèmes de déclaration obligatoire
-qu'il lit (SINAN, NNDSS, IDWR, BAG) en couvrent des dizaines ; \emph{Viz.} :
-chronologies d'articles de presse et une carte d'Oman. Détail : analyse,
-action A12.3. \attn{\texttt{epidatasets} : les 37 modules restants ont été
-lus, non exécutés.}}
+seulement. \texttt{epidatasets} : les 22 sources sur 43 qui ont renvoyé
+les données de leur fournisseur à l'exécution, le 5 décembre (7 de plus au
+mieux, celles à clé et trois serveurs brésiliens injoignables d'ici) ;
+maladies : les systèmes de déclaration obligatoire qu'il lit (Japon, Chine,
+Suisse) en couvrent des dizaines ; \emph{Viz.} : chronologies d'articles de
+presse et une carte d'Oman. Détail : analyse, action A12.3.
+\attn{Seul \texttt{epidatasets} est compté à l'exécution ; les autres
+lignes, par conception.}}
 
 pyvoa addresses both challenges within a single architecture, described in
 Section~\ref{sec:description}.
