@@ -1111,6 +1111,21 @@ def readpkl(filepkl):
     except Exception as e:
         raise PyvoaError(f"Failed to load pickle file {filepath}: {e!s}")
 
+def pklexists(filepkl):
+    """Return whether a pickle is saved in the pyvoa cache directory.
+
+    Parameters
+    ----------
+    filepkl : str
+        The file name, without its path.
+
+    Returns
+    -------
+    bool
+        True if the cache holds a file of that name.
+    """
+    return os.path.isfile(os.path.join(pklpath, filepkl))
+
 def dumppkl(filepkl,whattodump):
    """Pickle an object into the package cache directory.
 

@@ -12,7 +12,8 @@ Since 1.0.0 (2026-11-05), in short:
   1 January 2021.
 - archive and downloads: every file read from the archive is checked against
   the checksum the release records; Zenodo under load no longer sends pyvoa
-  to the provider; a download times out and never leaves a truncated copy.
+  to the provider; a download times out and never leaves a truncated copy;
+  `setwhom(reload=False)` works on a fresh installation.
 - catalogue: every database names its disease, provider and licence, which
   `listwhom(detailed=True)` returns, and every key of the descriptors is
   documented.
@@ -88,6 +89,10 @@ Archive and downloads:
   gives the date of the copy used instead.
 - a database parsed in live mode keeps pickles of its own
   (`<db>_live.pkl`), which `reload=False` in archive mode used to read back.
+- fix: `setwhom(db, reload=False)` on a database never parsed on the machine
+  failed with "Pickle file not found"; it parses and saves it then, saying
+  so, as `reload=True` does. The notebook for beginners failed so on a fresh
+  installation.
 - a source that changed its format stops the parse with an error naming the
   database, the file and pandas' own words; a failed download is no longer
   reported as a format change.

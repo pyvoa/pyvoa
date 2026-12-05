@@ -36,6 +36,7 @@ from pyvoa.tools import (
    getnonnegfunc,
    info,
    kwargs_values_testing,
+   pklexists,
    readpkl,
    tostdstring,
    verb,
@@ -269,7 +270,8 @@ class GPDBuilder:
             True, the default, parses the database at once. False leaves it
             unparsed, for ``front.setwhom(reload=False)``, which reads the data
             back from the pickles instead: the parser is then only built if
-            something asks for it, through :meth:`get_parserdb`.
+            something asks for it, through :meth:`get_parserdb` -- as
+            :meth:`factory` does when there is no pickle to read.
         """
         if db_name is not None:
             verb("Init of geopd_builder.GPDBuilder()")
@@ -352,7 +354,10 @@ class GPDBuilder:
        data with the list :meth:`listwhich` gives and both answers of
        :meth:`listwhere`, the geometry with the description of the locations.
        With ``reload=False``, reads them back instead, without parsing: build
-       the GPDBuilder with ``parse=False`` for that. Either way, builds the
+       the GPDBuilder with ``parse=False`` for that. A database never saved on
+       this machine -- a first session, a fresh cache -- has no pickle to read:
+       it is parsed and saved then, as with ``reload=True``, and
+       :attr:`reload` says so afterwards. Either way, builds the
        AllVisu that draws them, and keeps the two lists for
        :meth:`getsavedlists`. A database parsed in live mode has pickles of
        its own (``<db>_live.pkl``), so that ``reload=False`` reads back the
@@ -361,19 +366,14 @@ class GPDBuilder:
        Parameters
        ----------
        reload : bool
-           True, the default, parses and saves; False reads the saved pickles.
+           True, the default, parses and saves; False reads the saved pickles,
+           or parses and saves if there are none.
 
        Returns
        -------
        tuple
            (the data, without its geometry; one 'where'/'geometry' row per
            location; the AllVisu).
-
-       Raises
-       ------
-       PyvoaError
-           With ``reload=False``, if the database was never saved on this
-           machine.
        """
        # the live parse has pickles of its own: shared, a live parse left its
        # data where reload=False read them back in archive mode, unannounced
@@ -381,6 +381,11 @@ class GPDBuilder:
        f = self.db+('_live' if get_live_mode() else '')+'.pkl'
        self.namepkldata = 'data'+f
        self.namepklgeo  = 'geo'+f
+       if not reload and not (pklexists(self.namepkldata) and pklexists(self.namepklgeo)):
+          # nothing saved on this machine yet: a script or a notebook asking
+          # reload=False for its speed would fail on a fresh installation
+          info(f"{self.db} has not been parsed on this machine yet: parsing it now.")
+          reload = True
        if reload:
           data, geo=self.split_data_geo(self.get_parserdb().get_maingeopandas())
           datadata = {}

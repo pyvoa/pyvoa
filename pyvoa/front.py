@@ -375,7 +375,8 @@ class front:
         With ``reload=True``, the default, parses its files, builds its
         geography and saves the result as pickles; with ``reload=False``, reads
         the table, the variables and the locations back from those pickles
-        instead. Either way it downloads only what the cache lacks: an archived
+        instead, or parses and saves them if this machine has none yet. Either
+        way it downloads only what the cache lacks: an archived
         file once and for all, a file read from its provider again once its
         copy is a few hours old (:meth:`setlive`). It then prints the summary
         :meth:`get_echoinfo` gives. Asking for the database already selected is not skipped: it is
@@ -398,8 +399,8 @@ class front:
         reload : bool, optional
             True, the default, parses the files again, as the cache holds
             them. False reads the pickle of a previous parse instead, without
-            parsing, and fails if the database has never been loaded on this
-            machine. That pickle is read back as it was saved, unchecked: one
+            parsing; a database never loaded on this machine is parsed then,
+            once, as with True, and saved for the next time. That pickle is read back as it was saved, unchecked: one
             saved by an earlier release of pyvoa, or from a stored copy pyvoa
             has since replaced because it was not the archived file, stays as
             it is until a call with ``reload=True``. :meth:`getwhom`
@@ -425,6 +426,10 @@ class front:
         # reads back itself: it is not to parse the database again
         self.gpdbuilder  = builder.GPDBuilder(db_name=base, parse=reload)
         self.gpdbuilderdata, self.gpdbuildergeo, self.allvisu = self.gpdbuilder.factory(reload)
+        # reload=False parses all the same a database with no pickle on this
+        # machine: what follows answers from that parse
+        reload = self.gpdbuilder.reload
+        self.reload = reload
         if not reload:
             saved = self.gpdbuilder.getsavedlists()
             self.lwhich = saved['listwhich']
@@ -496,8 +501,9 @@ class front:
         """List the locations the current database can be asked for.
 
         Asks the builder of the selected database, whose ``listwhere`` describes
-        what a location is for each granularity; when the database was selected
-        with ``reload=False``, returns the list saved with the pickle instead.
+        what a location is for each granularity; when the database was read
+        back from its pickles (``reload=False``), returns the list saved with
+        them instead.
 
         Parameters
         ----------
@@ -1841,8 +1847,9 @@ class front:
     def listwhich(self):
         """List the variables the current database offers.
 
-        Asks the builder of the selected database; when it was selected with
-        ``reload=False``, returns the list saved with the pickle instead.
+        Asks the builder of the selected database; when it was read back from
+        its pickles (``reload=False``), returns the list saved with them
+        instead.
 
         Returns
         -------
@@ -1976,9 +1983,9 @@ class front:
         """Return the whole database, as parsed, for every location and variable.
 
         The table :meth:`get` selects from, before any selection: this is the
-        raw material, not a query. When the database was selected with
-        ``reload=False``, the table saved with the pickle is returned, with a
-        warning.
+        raw material, not a query. When the database was read back from its
+        pickles (``reload=False``), the table saved with them is returned, with
+        a warning.
 
         Returns
         -------

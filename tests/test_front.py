@@ -465,3 +465,33 @@ def test_the_summary_of_setwhom_gives_the_catalogue_entry(
     for said in ("Disease :  COVID-19", "Provider :  iMEdD Lab", "CC BY-NC 4.0",
                  "Availability :  archive and live"):
         assert (said in out) is shown
+
+
+def test_setwhom_answers_from_the_parse_when_reload_false_had_to_parse(monkeypatch):
+    # with no pickle on this machine, reload=False parses (GPDBuilder.factory):
+    # front must then answer from that parse, not from saved lists it lacks
+    front = pf.__pyvoafront_instance__
+    for name in ("db", "reload", "gpdbuilder", "gpdbuilderdata", "gpdbuildergeo",
+                 "allvisu", "lwhich", "lwhere"):
+        monkeypatch.setattr(front, name, getattr(front, name, None), raising=False)
+    monkeypatch.setattr(front, "get_echoinfo", lambda dico=None: None)
+
+    class Builder:
+        def __init__(self, db_name=None, parse=True):
+            self.reload = parse
+
+        def factory(self, reload):
+            self.reload = True      # nothing saved: parsed instead
+            return pd.DataFrame(), None, None
+
+        def listwhich(self):
+            return ["from the parse"]
+
+        def listwhere(self, cluster_and_not=True):
+            return ["From the parse"]
+
+    monkeypatch.setattr(pf.builder, "GPDBuilder", Builder)
+    front.setwhom("dpc", reload=False)
+    assert front.reload
+    assert front.listwhich() == ["from the parse"]
+    assert front.listwhere() == ["From the parse"]

@@ -73,7 +73,8 @@ pf.map(which='total_deaths')
 Downloads are cached in `~/.cache/pyvoa.data_<username>/`, making subsequent
 runs faster: `setwhom()` downloads only what the cache lacks. Calling
 `pf.setwhom('owid', reload=False)` also skips the parsing, reading back the
-result saved by a previous call.
+result saved by a previous call; the first time, with nothing saved yet, it
+parses the database as `reload=True` does.
 
 ### Archived data, live data
 
