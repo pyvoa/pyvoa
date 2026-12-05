@@ -33,10 +33,15 @@ written from the repository, never by hand:
                       reads from the Zenodo archive, with its record, DOI and
                       MD5 checksum, from the Zenodo API, and
                       pyvoa/archive.json (manifest.py; network)
+    make agreement    S3-agreement.json, .md and .csv: the agreement of every
+                      data resource with its source files, the report of
+                      tests/test_sources.py (agreement.py; REPORT=<file> takes
+                      a new report, written by the test or by the weekly CI job)
 
 `tests/test_paper.py` fails when S1 no longer follows the guide or the
-descriptor, and when S2 misses a file a descriptor reads or differs from
-`pyvoa/archive.json`.
+descriptor, when S2 misses a file a descriptor reads or differs from
+`pyvoa/archive.json`, and when S3 no longer follows its report or the
+manuscript gives other figures than it.
 
 ## Why the manuscript is in this repository
 

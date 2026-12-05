@@ -7,6 +7,8 @@
 #   make catalogue  write the rows of the catalogue table from pyvoa
 #   make descriptor write Supplementary Material S1, the JSON descriptor
 #   make manifest   write Supplementary Material S2, the archived files read
+#   make agreement  write Supplementary Material S3, the agreement with the
+#                   sources (REPORT=<file> takes a new report of test_sources)
 #   make check   run the paper/code consistency tests alone
 #   make clean   remove build artefacts, keep the PDFs
 #   make clean-figures  remove the generated figures/ (not the drawn ones)
@@ -34,7 +36,7 @@ FIGURES  = figures/fig2_timeseries_weu.pdf figures/fig3_map_g20.pdf \
 # elsarticle-num.bst, which ships with the class), then pdflatex twice.
 HAVE_LATEXMK := $(shell command -v $(LATEXMK) 2>/dev/null)
 
-.PHONY: all draft final check figures architecture catalogue descriptor manifest clean clean-figures distclean
+.PHONY: all draft final check figures architecture catalogue descriptor manifest agreement clean clean-figures distclean
 
 all: draft
 
@@ -97,6 +99,13 @@ descriptor:
 # geography built, from the cache when it holds the files.
 manifest:
 	$(PYTHON) -I manifest.py
+
+# Supplementary Material S3: the report of tests/test_sources.py, the
+# agreement of every data resource with its source files. REPORT names the
+# JSON the test wrote (PYVOA_SOURCES_REPORT, or the sources-report artefact
+# of the weekly CI job); without it, S3 is written again from the JSON kept.
+agreement:
+	$(PYTHON) -I agreement.py $(REPORT)
 
 clean:
 ifdef HAVE_LATEXMK

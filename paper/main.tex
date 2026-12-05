@@ -1001,7 +1001,13 @@ floating-point rounding (Supplementary Material~S3, which gives per resource
 the period compared and the rows set aside)}.
 \revnote{Accord avec les sources (A2.1, 1er décembre) : chiffres
 provisoires, relevés par \texttt{test\_sources} sur le code de la branche ;
-à refaire sur la 1.1.0, dont le job réseau de la CI archive le rapport.}
+à refaire sur la 1.1.0, dont le job réseau de la CI archive le rapport.
+S3 est produit (5 décembre, \texttt{paper/supplementary/S3-agreement.md},
+\texttt{.csv} et \texttt{.json}, écrit par \texttt{make -C paper agreement}
+depuis ce rapport) : méthode, tableau par ressource, lieux écartés, lignes
+sans lieu, doublons rassemblés ; \texttt{test\_paper} échoue si ces chiffres
+et ceux de S3 divergent. Les deux autres renvois à S3 (rattachement des
+identifiants, millésimes et groupements) restent à y verser.}
 
 \attnpar{Chiffres à produire sur la version 1.1.0 et rapport à archiver en
 S3 (A1.1, A2.1) ; bilan de la correspondance géographique (A3.1) et mesures

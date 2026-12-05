@@ -1,0 +1,457 @@
+{
+ "databases": {
+  "covid19india": {
+   "first": "2020-01-30",
+   "gathered": 0,
+   "last": "2021-06-01",
+   "last_values": 136,
+   "last_values_gap": 0.0,
+   "left_out": 529,
+   "no_place": 0,
+   "rows": 16060,
+   "totals": 1810,
+   "totals_gap": 0.0,
+   "variables": [
+    "tot_deaths",
+    "tot_cases",
+    "tot_recovered",
+    "tot_test"
+   ]
+  },
+  "covidtracking": {
+   "first": "2020-01-14",
+   "gathered": 0,
+   "last": "2021-03-07",
+   "last_values": 398,
+   "last_values_gap": 0.0,
+   "left_out": 0,
+   "no_place": 0,
+   "rows": 20780,
+   "totals": 3703,
+   "totals_gap": 0.0,
+   "variables": [
+    "tot_deaths",
+    "tot_hosp",
+    "cur_hosp",
+    "tot_icu",
+    "cur_icu",
+    "tot_neg_test",
+    "tot_pos_test",
+    "tot_onVentilator",
+    "cur_onVentilator",
+    "tot_test"
+   ]
+  },
+  "dgs": {
+   "first": "2020-11-11",
+   "gathered": 0,
+   "last": "2022-03-03",
+   "last_values": 20,
+   "last_values_gap": 0.0,
+   "left_out": 0,
+   "no_place": 0,
+   "rows": 20944,
+   "totals": 68,
+   "totals_gap": 0.0,
+   "variables": [
+    "tot_cases"
+   ]
+  },
+  "dpc": {
+   "first": "2020-02-24",
+   "gathered": 0,
+   "last": "2025-01-08",
+   "last_values": 40,
+   "last_values_gap": 0.0,
+   "left_out": 0,
+   "no_place": 0,
+   "rows": 37401,
+   "totals": 3562,
+   "totals_gap": 0.0,
+   "variables": [
+    "tot_cases",
+    "tot_deaths"
+   ]
+  },
+  "ebolardc": {
+   "first": "2026-05-14",
+   "gathered": 0,
+   "last": "2026-12-02",
+   "last_values": 281,
+   "last_values_gap": 0.0,
+   "left_out": 0,
+   "no_place": 85,
+   "rows": 18106,
+   "totals": 417,
+   "totals_gap": 0.0,
+   "variables": [
+    "tot_confirmed",
+    "tot_deaths",
+    "tot_suspected_cases",
+    "tot_suspected_deaths",
+    "tot_contacts_traced",
+    "cur_confirmed",
+    "cur_suspected_cases",
+    "cur_suspected_deaths",
+    "cur_hospitalised"
+   ]
+  },
+  "escovid19data": {
+   "first": "2020-02-09",
+   "gathered": 0,
+   "last": "2023-07-02",
+   "last_values": 250,
+   "last_values_gap": 0.0,
+   "left_out": 0,
+   "no_place": 0,
+   "rows": 52754,
+   "totals": 7130,
+   "totals_gap": 0.0,
+   "variables": [
+    "tot_deaths",
+    "tot_cases",
+    "cur_cases",
+    "cur_hosp",
+    "tot_hosp",
+    "cur_icu",
+    "tot_recovered"
+   ]
+  },
+  "europa": {
+   "first": "2020-01-03",
+   "gathered": 6409,
+   "last": "2023-05-03",
+   "last_values": 457,
+   "last_values_gap": 0.0,
+   "left_out": 0,
+   "no_place": 0,
+   "rows": 281346,
+   "totals": 4826,
+   "totals_gap": 0.0,
+   "variables": [
+    "tot_deaths",
+    "tot_positive",
+    "cur_hosp",
+    "cur_icu"
+   ]
+  },
+  "govcy": {
+   "first": "2020-03-09",
+   "gathered": 0,
+   "last": "2022-04-14",
+   "last_values": 4,
+   "last_values_gap": 0.0,
+   "left_out": 0,
+   "no_place": 0,
+   "rows": 767,
+   "totals": 3038,
+   "totals_gap": 0.0,
+   "variables": [
+    "tot_deaths",
+    "tot_cases",
+    "cur_hosp",
+    "cur_icu"
+   ]
+  },
+  "imed": {
+   "first": "2020-02-26",
+   "gathered": 0,
+   "last": "2022-12-20",
+   "last_values": 87,
+   "last_values_gap": 0.0,
+   "left_out": 5068,
+   "no_place": 0,
+   "rows": 108080,
+   "totals": 1981,
+   "totals_gap": 0.0,
+   "variables": [
+    "tot_deaths",
+    "tot_cases"
+   ]
+  },
+  "jhu": {
+   "first": "2020-01-22",
+   "gathered": 0,
+   "last": "2023-03-09",
+   "last_values": 585,
+   "last_values_gap": 0.0,
+   "left_out": 17145,
+   "no_place": 0,
+   "rows": 970407,
+   "totals": 3429,
+   "totals_gap": 0.0,
+   "variables": [
+    "tot_deaths",
+    "tot_confirmed",
+    "tot_recovered"
+   ]
+  },
+  "jhu-usa": {
+   "first": "2020-01-22",
+   "gathered": 0,
+   "last": "2023-03-09",
+   "last_values": 112,
+   "last_values_gap": 0.0,
+   "left_out": 4572,
+   "no_place": 0,
+   "rows": 7639812,
+   "totals": 2286,
+   "totals_gap": 0.0,
+   "variables": [
+    "tot_deaths",
+    "tot_cases"
+   ]
+  },
+  "jpnmhlw": {
+   "first": "2020-05-09",
+   "gathered": 0,
+   "last": "2023-05-09",
+   "last_values": 94,
+   "last_values_gap": 0.0,
+   "left_out": 0,
+   "no_place": 0,
+   "rows": 103024,
+   "totals": 2192,
+   "totals_gap": 0.0,
+   "variables": [
+    "tot_deaths",
+    "tot_cases"
+   ]
+  },
+  "measles-usa": {
+   "first": "2025-01-16",
+   "gathered": 0,
+   "last": "2026-10-02",
+   "last_values": 49,
+   "last_values_gap": 0.0,
+   "left_out": 0,
+   "no_place": 0,
+   "rows": 1691,
+   "totals": 449,
+   "totals_gap": 0.0,
+   "variables": [
+    "tot_cases"
+   ]
+  },
+  "minciencia": {
+   "first": "2020-03-30",
+   "gathered": 346,
+   "last": "2021-01-08",
+   "last_values": 346,
+   "last_values_gap": 0.0,
+   "left_out": 0,
+   "no_place": 1360,
+   "rows": 30424,
+   "totals": 84,
+   "totals_gap": 0.0,
+   "variables": [
+    "tot_cases"
+   ]
+  },
+  "moh": {
+   "first": "2020-01-25",
+   "gathered": 0,
+   "last": "2025-05-31",
+   "last_values": 60,
+   "last_values_gap": 0.0,
+   "left_out": 0,
+   "no_place": 0,
+   "rows": 97605,
+   "totals": 6141,
+   "totals_gap": 0.0,
+   "variables": [
+    "tot_cases",
+    "tot_deaths",
+    "beds_icu_covid",
+    "vax"
+   ]
+  },
+  "mpoxgh": {
+   "first": "2022-05-01",
+   "gathered": 0,
+   "last": "2026-04-30",
+   "last_values": 282,
+   "last_values_gap": 0.0,
+   "left_out": 0,
+   "no_place": 0,
+   "rows": 155453,
+   "totals": 2922,
+   "totals_gap": 0.0,
+   "variables": [
+    "total_deaths",
+    "total_cases"
+   ]
+  },
+  "owid": {
+   "first": "2020-01-01",
+   "gathered": 1408,
+   "last": "2024-08-14",
+   "last_values": 3445,
+   "last_values_gap": 0.0,
+   "left_out": 0,
+   "no_place": 0,
+   "rows": 380511,
+   "totals": 26402,
+   "totals_gap": 2.1617375187356374e-16,
+   "variables": [
+    "total_deaths",
+    "total_cases",
+    "total_tests",
+    "total_tests_per_thousand",
+    "total_vaccinations",
+    "total_boosters",
+    "total_people_vaccinated",
+    "total_people_fully_vaccinated",
+    "total_people_vaccinated_per_hundred",
+    "total_cases_per_million",
+    "total_deaths_per_million",
+    "total_vaccinations_per_hundred",
+    "cur_reproduction_rate",
+    "cur_icu_patients",
+    "cur_hosp_patients",
+    "cur_weekly_hosp_admissions",
+    "cur_idx_positive_rate",
+    "total_gdp_per_capita",
+    "cur_excess_mortality",
+    "cur_excess_mortality_cumulative_per_million"
+   ]
+  },
+  "phe": {
+   "first": "2020-01-30",
+   "gathered": 0,
+   "last": "2023-11-22",
+   "last_values": 1747,
+   "last_values_gap": 0.0,
+   "left_out": 0,
+   "no_place": 0,
+   "rows": 1988030,
+   "totals": 5898,
+   "totals_gap": 0.0,
+   "variables": [
+    "tot_deaths",
+    "tot_cases",
+    "tot_tests",
+    "tot_vacc1",
+    "tot_vacc2"
+   ]
+  },
+  "rki": {
+   "first": "2020-03-02",
+   "gathered": 0,
+   "last": "2023-01-26",
+   "last_values": 802,
+   "last_values_gap": 0.0,
+   "left_out": 0,
+   "no_place": 0,
+   "rows": 850922,
+   "totals": 2122,
+   "totals_gap": 0.0,
+   "variables": [
+    "tot_deaths",
+    "tot_cases"
+   ]
+  },
+  "sciensano": {
+   "first": "2020-03-01",
+   "gathered": 0,
+   "last": "2025-04-30",
+   "last_values": 55,
+   "last_values_gap": 0.0,
+   "left_out": 0,
+   "no_place": 62271,
+   "rows": 760508,
+   "totals": 6567,
+   "totals_gap": 0.0,
+   "variables": [
+    "tot_cases",
+    "tot_hosp",
+    "tot_icu",
+    "tot_res",
+    "tot_ecmo"
+   ]
+  },
+  "spf": {
+   "first": "2020-03-18",
+   "gathered": 0,
+   "last": "2023-07-10",
+   "last_values": 2436,
+   "last_values_gap": 0.0,
+   "left_out": 0,
+   "no_place": 0,
+   "rows": 386113,
+   "totals": 20084,
+   "totals_gap": 0.0,
+   "variables": [
+    "tot_P",
+    "tot_T",
+    "tot_dchosp",
+    "cur_hosp",
+    "tot_rad",
+    "cur_rea",
+    "cur_idx_tx_incid",
+    "incid_hosp",
+    "incid_rea",
+    "incid_rad",
+    "incid_dchosp",
+    "cur_idx_R",
+    "cur_idx_tx_occupation_sae",
+    "cur_tx_pos",
+    "tot_vacc1",
+    "tot_vacc_complet",
+    "tot_vacc_rappel",
+    "tot_vacc2_rappel",
+    "cur_nb_A0",
+    "cur_nb_A1",
+    "cur_tx_A1",
+    "cur_nb_C0",
+    "cur_nb_C1",
+    "cur_tx_C1"
+   ]
+  },
+  "spfnational": {
+   "first": "2020-03-18",
+   "gathered": 0,
+   "last": "2023-06-30",
+   "last_values": 7,
+   "last_values_gap": 0.0,
+   "left_out": 0,
+   "no_place": 0,
+   "rows": 1255,
+   "totals": 7450,
+   "totals_gap": 0.0,
+   "variables": [
+    "tot_dc_hosp",
+    "cur_reanimation",
+    "cur_hospitalises",
+    "cur_cas",
+    "tot_dc_esms",
+    "tot_dc",
+    "cur_tx_pos"
+   ]
+  },
+  "sumeau": {
+   "first": "2022-08-01",
+   "gathered": 0,
+   "last": "2026-10-12",
+   "last_values": 2,
+   "last_values_gap": 0.0,
+   "left_out": 0,
+   "no_place": 0,
+   "rows": 220,
+   "totals": 359,
+   "totals_gap": 0.0,
+   "variables": [
+    "ratio12",
+    "ratio54"
+   ]
+  }
+ },
+ "run": {
+  "date": "2026-12-05",
+  "mode": "archive",
+  "pandas": "3.0.2",
+  "python": "3.12.3",
+  "pyvoa": "1.0.0",
+  "rtol": 1e-06
+ }
+}

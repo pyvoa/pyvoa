@@ -255,6 +255,59 @@ def test_the_checksums_pyvoa_ships_are_those_of_the_manifest() -> None:
     )
 
 
+def _agreement():
+    """Import ``paper/agreement.py``, the writer of Supplementary Material S3."""
+    sys.path.insert(0, str(ROOT / "paper"))
+    try:
+        import agreement
+    finally:
+        sys.path.remove(str(ROOT / "paper"))
+    return agreement
+
+
+def test_s3_is_written_from_its_report() -> None:
+    """Supplementary Material S3 is the report of ``tests/test_sources.py``.
+
+    Reviewers ask how the data were checked against their sources (R1.1,
+    R2.3, R3.1, R4.6, E.1). ``make -C paper agreement REPORT=<file>`` keeps
+    the report the test wrote and writes S3 from it, Markdown and CSV; the
+    test fails when either was edited by hand, or when the test's list of
+    locations set aside changes without S3 following.
+    """
+    import json
+
+    agreement = _agreement()
+    report = json.loads(agreement.REPORT.read_text(encoding="utf-8"))
+    assert agreement.SORTIE.read_text(encoding="utf-8") == agreement.text(report), (
+        "S3 differs from its report: run make -C paper agreement"
+    )
+    assert agreement.TABLE.read_text(encoding="utf-8") == agreement.csv_text(report), (
+        "the table of S3 differs from its report: run make -C paper agreement"
+    )
+
+
+def test_the_agreement_the_paper_states_is_that_of_s3(body: str) -> None:
+    """The figures section 3 gives for the agreement with the sources are those of S3.
+
+    They are copied from the report into the manuscript by hand; a new report,
+    for a release, must bring the text along.
+    """
+    import json
+
+    agreement = _agreement()
+    t = agreement.totals(json.loads(agreement.REPORT.read_text(encoding="utf-8")))
+    text = " ".join(body.split())
+    mantissa, exponent = f"{t['gap']:.0e}".split("e")
+    for claim in (
+        f"The {t['resources']} resources agree with their sources",
+        f"{t['date_totals']:,} dates compared over their {t['indicators']} indicators",
+        f"each of the {t['last_values']:,} pairs of a place and an indicator",
+        f"${mantissa}\\times10^{{{int(exponent)}}}$",
+    ):
+        claim = claim.replace(",", "\\,")
+        assert claim in text, f"the manuscript does not say {claim!r}, as S3 does"
+
+
 def test_python_floor_matches_pyproject(tex: str, pyproject: dict) -> None:
     """C6 is the compilation-requirements row of the SoftwareX code metadata.
 

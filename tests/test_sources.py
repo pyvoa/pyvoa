@@ -38,9 +38,11 @@ that give no place and the records given twice that ``keeplast`` gathered.
 
 from __future__ import annotations
 
+import datetime
 import functools
 import json
 import os
+import platform
 from pathlib import Path
 
 import numpy as np
@@ -433,7 +435,8 @@ def write_report(live):
     from pyvoa import __version__
 
     run = {"pyvoa": __version__, "mode": "live" if live else "archive",
-           "pandas": pd.__version__, "rtol": RTOL}
+           "pandas": pd.__version__, "python": platform.python_version(),
+           "date": datetime.date.today().isoformat(), "rtol": RTOL}
     path = os.environ.get("PYVOA_SOURCES_REPORT")
     if path:
         with open(path, "w", encoding="utf-8") as handle:
