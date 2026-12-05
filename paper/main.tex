@@ -702,9 +702,7 @@ years most resources cover, and a list of countries gives any other
 membership}.
 \texttt{GeoCountry} provides sub-national units with their geometries and
 populations\rev{, whose sources and vintages Supplementary Material~S3
-gives}\attn{les millésimes des populations sont en S3 (pays : projection
-2026 des WPP 2024, pour des données de 2020--2023) ; une phrase dans les
-limites ? (A5.1, A3.1)}; for France and the United States, variants place the overseas
+gives}; for France and the United States, variants place the overseas
 territories next to the mainland or omit them. Finally, \texttt{GPDBuilder}
 joins the table to the geometries, yielding a single geopandas
 \texttt{GeoDataFrame}~\cite{geopandas} held internally. \rev{Table~\ref{tab:geoexamples}
@@ -907,6 +905,13 @@ $i$ of population $P_i$ (one location without \texttt{'sumall'})\rev{: the
 rate of a group is its count over its population, not a sum of rates. A
 location without a known population is left out of both, with a warning, and
 a location named twice, by itself and through a grouping, counts once}.
+\rev{$P_i$ is one population per location, at every date: for a country,
+Worldometer's 2026 figure, from the World Population Prospects
+2024~\cite{wpp2024}; below it, a census of 2001 to 2020, or an estimate of
+unstated year, in the six geographies that carry one (Supplementary
+Material~S3). A rate for 2021 thus uses a population about 5\% off that
+year's in the median country, and up to a fifth off where it changes
+fastest.}
 \texttt{'smooth7'} replaces $C_t$ by $\bar{C}_t$ before any difference is
 taken: \texttt{what='daily', option='smooth7'} gives
 $\bar{C}_t-\bar{C}_{t-1}=w_t/7$, the mean of the seven daily values up to
@@ -927,6 +932,14 @@ vérifié sur \texttt{owid}, France, que la sortie égale la différence des
 moyennes mobiles, la moyenne mobile des valeurs quotidiennes et
 \texttt{weekly}/7 (4 décembre). Les équations ne comptent pas dans les 4000
 mots.}
+\revnote{Populations (A5.1 ; R2.7, R3.8, R4.4), 5 décembre : un dénominateur
+fixe par lieu, quelle que soit la date (\texttt{normbypop}, une population
+par lieu). Sources et années relues sur les copies archivées (S3). Écart
+entre 2021 et 2026 calculé sur la page Worldometer archivée, aux taux de
+croissance annuels qu'elle donne, sur cinq ans : écart absolu médian 4,7~\%,
+9e décile 13,4~\%, au plus 19,2~\% (234 pays et territoires). Seules six
+géographies portent une population infranationale (France, États-Unis, OMS
+Europe, Grèce, Japon, RDC).}
 
 
 \textbf{Outputs.} \texttt{get()} returns a table with one row per date and
@@ -1193,7 +1206,8 @@ pf.hist(which='cur_hosp', when='31/12/2021',
 The same grammar addresses a French source at \emph{département} granularity.
 It also introduces the \texttt{option} keyword. Here,
 \texttt{option='normalize:pop1M'} divides the count by the population that the
-geolocation layer carries, turning patient numbers into a rate per million
+geolocation layer carries\rev{, here the legal populations INSEE published
+for 2018, in force in 2021}, turning patient numbers into a rate per million
 inhabitants, so that \emph{départements} of very different sizes can be
 compared. By default, \texttt{hist()} ranks the bars by value and draws the
 twelve highest (Fig.~\ref{fig:hist}).
@@ -1211,7 +1225,9 @@ rate, from Santé publique France.}
 les noms y sont complets, la coupure passant de 20 à 25 caractères par
 défaut (« Alpes-de-Haute-Provence », 23), et dans leur casse officielle. La
 sortie de \texttt{pdf.head(4)} ci-dessous est à jour.}
-\attnpar{Source et année des populations à citer (A5.1).}
+\revnote{Populations (A5.1 ; R2.7, R3.8) : celles de la Fig.~4 sont les
+populations légales 2018 de l'INSEE, parues le 28 décembre 2020 et en
+vigueur au 1er janvier 2021 (S3).}
 
 Called with the same keywords, \texttt{pf.get()} returns the data themselves
 rather than a picture: every \emph{département}, as a
