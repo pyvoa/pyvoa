@@ -380,7 +380,11 @@ repository~\cite{wahltinez2022} has been frozen since September 2022. The
 recent Python library \texttt{epidatasets}~\cite{coelho2026} lists 43
 epidemiological sources, 22 of which returned data from their provider when
 we ran them in December 2026; each is read by a Python module of its own
-that keeps the source's locations, with a cache but no archive.}
+that keeps the source's locations, with a cache but no archive. Software
+ages as well as data: installed with pip in a fresh Python~3.12 environment
+in December 2026, COVID19Py, the Python client of COVID-19 Data Hub and
+PANDEM-Source failed at import, on a package they use without declaring it
+or on a newer release of one whose version they leave open.}
 \revnote{Proposition (A12.3 ; R6.1, R6.2) : outils comparables, recherche
 ciblée du 4 décembre (sous-agent, \texttt{suivi/audits/outils.md}) ; faits
 clés revérifiés le même jour (instantanés et date du dernier fichier de
@@ -395,13 +399,23 @@ module ; un cache de 24~h, pas d'archive), puis ses 43 sources exécutées le
 d'exemple, 8 échouent (domaine disparu, classe ou module absent de la
 dépendance, serveur injoignable), 2 demandent une clé, 2 non testées. La
 lecture seule en donnait 37. PANDEM-Source vérifié dans son code (voir la
-note du Tableau~2).}
+note du Tableau~2). Installation (5 décembre, à la demande de Tristan ;
+\texttt{outils-execution.md}, métadonnées relues par moi) : COVID19Py
+importe \texttt{requests} sans rien déclarer ; \texttt{covid19dh} importe
+\texttt{pkg\_resources} (setuptools), qu'il ne déclare pas et qu'un venv
+neuf n'a pas (il a fallu setuptools~$<$~81) ; PANDEM-Source déclare
+\texttt{tweepy} sans version et lit \texttt{tweepy.Stream}, présent dans
+la 4.12.1, absent de la 4.14, puis bute lui aussi sur
+\texttt{pkg\_resources}. Côté \texttt{pyvoa}, les jobs \emph{test} et
+\emph{minimum} de la CI.}
 
 
 \texttt{pyvoa} was designed to combine data access, geographic reconciliation,
 visualisation, and data preservation within a single Python framework\rev{,
 for four diseases so far, its archive tied to each release and citable by
-its DOI. A new data resource, or a new disease, takes in most cases one JSON
+its DOI, and its continuous integration installs it afresh on every pull
+request, with the oldest and the newest versions of its dependencies it
+allows (Section~\ref{sec:history}). A new data resource, or a new disease, takes in most cases one JSON
 descriptor and no code (Section~\ref{sec:architecture})}.
 Table~\ref{tab:comparison} summarises the main differences between
 \texttt{pyvoa} and the tools discussed above.
