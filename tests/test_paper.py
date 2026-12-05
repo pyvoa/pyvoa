@@ -271,6 +271,35 @@ def test_the_checksums_pyvoa_ships_are_those_of_the_manifest() -> None:
     )
 
 
+def _performance():
+    """Import ``paper/performance.py``, the writer of Supplementary Material S4."""
+    sys.path.insert(0, str(ROOT / "paper"))
+    try:
+        import performance
+    finally:
+        sys.path.remove(str(ROOT / "paper"))
+    return performance
+
+
+def test_s4_is_written_from_its_report() -> None:
+    """Supplementary Material S4 is the JSON ``paper/performance.py`` writes.
+
+    Reviewers ask for the time and the memory pyvoa takes (R1.2, R6.2, R6.8,
+    E.1). ``make -C paper performance`` measures them and writes the JSON and
+    the Markdown of S4; the test fails when the Markdown was edited by hand,
+    or no longer follows the JSON. It skips until S4 has been measured.
+    """
+    import json
+
+    performance = _performance()
+    if not performance.REPORT.exists():
+        pytest.skip("S4 not measured yet: make -C paper performance")
+    report = json.loads(performance.REPORT.read_text(encoding="utf-8"))
+    assert performance.SORTIE.read_text(encoding="utf-8") == performance.text(report), (
+        "S4 differs from its JSON: run python paper/performance.py --md"
+    )
+
+
 def _agreement():
     """Import ``paper/agreement.py``, the writer of Supplementary Material S3."""
     sys.path.insert(0, str(ROOT / "paper"))

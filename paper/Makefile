@@ -10,6 +10,7 @@
 #   make agreement  write Supplementary Material S3, the agreement with the
 #                   sources (REPORT=<file> takes a new report of test_sources)
 #   make geography  match the locations of every resource again, then write S3
+#   make performance  measure time and memory: Supplementary Material S4
 #   make check   run the paper/code consistency tests alone
 #   make clean   remove build artefacts, keep the PDFs
 #   make clean-figures  remove the generated figures/ (not the drawn ones)
@@ -37,7 +38,7 @@ FIGURES  = figures/fig2_timeseries_weu.pdf figures/fig3_map_g20.pdf \
 # elsarticle-num.bst, which ships with the class), then pdflatex twice.
 HAVE_LATEXMK := $(shell command -v $(LATEXMK) 2>/dev/null)
 
-.PHONY: all draft final check figures architecture catalogue descriptor manifest agreement geography clean clean-figures distclean
+.PHONY: all draft final check figures architecture catalogue descriptor manifest agreement geography performance clean clean-figures distclean
 
 all: draft
 
@@ -114,6 +115,13 @@ agreement:
 geography:
 	$(PYTHON) -I geography.py
 	$(PYTHON) -I agreement.py
+
+# Supplementary Material S4: the time and the memory pyvoa takes, resource by
+# resource, each step in a fresh process with its own empty or full cache
+# (never the user's); about twenty minutes and 0.9 GiB from Zenodo. Run it
+# on a machine at rest, on the release the manuscript describes.
+performance:
+	$(PYTHON) -I performance.py
 
 clean:
 ifdef HAVE_LATEXMK

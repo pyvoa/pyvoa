@@ -43,6 +43,11 @@ written from the repository, never by hand (but for two tables of S3, below):
                       resource matched with its geography, the units left
                       without data and the members of the groupings
                       (geography.py; parses every resource), then S3 again
+    make performance  S4-performance.json and .md: the time and the memory
+                      pyvoa takes, resource by resource, from an empty cache
+                      to a map (performance.py; network, about twenty
+                      minutes; never touches the user's cache; --md writes
+                      the Markdown again from the JSON)
 
 Two tables of S3 are kept by hand, each row with its evidence:
 `S3-vintages.csv`, the source and vintage of every geographic reference, and
@@ -52,8 +57,9 @@ Two tables of S3 are kept by hand, each row with its evidence:
 `tests/test_paper.py` fails when S1 no longer follows the guide or the
 descriptor, when S2 misses a file a descriptor reads or differs from
 `pyvoa/archive.json`, when S3 no longer follows its report or the
-manuscript gives other figures than it, and when its vintages miss a
-geographic file of S2 or its groupings one that `where` takes.
+manuscript gives other figures than it, when its vintages miss a
+geographic file of S2 or its groupings one that `where` takes, and when S4
+no longer follows its JSON.
 
 ## Why the manuscript is in this repository
 
