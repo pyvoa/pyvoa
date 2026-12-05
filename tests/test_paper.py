@@ -235,6 +235,22 @@ def test_s1_is_the_descriptor_section_of_the_contributing_guide() -> None:
     )
 
 
+def test_s2_is_written_from_its_table() -> None:
+    """The Markdown of S2 is its CSV, each DOI a link to its record."""
+    import csv
+
+    sys.path.insert(0, str(ROOT / "paper"))
+    try:
+        import manifest
+    finally:
+        sys.path.remove(str(ROOT / "paper"))
+    with (manifest.SORTIE / "S2-archive-manifest.csv").open(encoding="utf-8", newline="") as f:
+        rows = list(csv.DictReader(f))
+    md = (manifest.SORTIE / "S2-archive-manifest.md").read_text(encoding="utf-8")
+    assert md == manifest.markdown(rows), (
+        "S2-archive-manifest.md differs from its CSV: run python -I paper/manifest.py --md"
+    )
+
 def test_the_checksums_pyvoa_ships_are_those_of_the_manifest() -> None:
     """``pyvoa/archive.json`` lists the files of S2, with the same checksums.
 

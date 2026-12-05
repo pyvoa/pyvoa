@@ -20,7 +20,8 @@ there is one. ``make -C paper manifest`` writes
 ``paper/supplementary/S2-archive-manifest.csv`` and ``.md``, and
 ``pyvoa/archive.json``, the checksums the package ships and checks every file
 it downloads from the archive against; run it again for a release whose
-descriptors or archive record change.
+descriptors or archive record change. ``python -I manifest.py --md`` writes
+the Markdown again from the CSV alone, without the network.
 
 Project : pyvoa
 Authors : Tristan Beau, Julien Browaeys, Olivier Dadoun
@@ -212,8 +213,51 @@ def cached_md5(row):
     return ''
 
 
+def _code(x):
+    return f'`{x}`' if x else ''
+
+
+def markdown(rows):
+    """Return S2 as Markdown, from the rows of its CSV.
+
+    Parameters
+    ----------
+    rows : list of dict
+        The rows of ``S2-archive-manifest.csv``, as ``csv.DictReader`` gives
+        them.
+
+    Returns
+    -------
+    str
+        The table of the files, each DOI a link to its record.
+    """
+    lines = ['# Supplementary Material S2: the archived files pyvoa reads', '',
+             ('Every file a release of pyvoa reads from the Zenodo archive: the data of '
+              'each resource (one row per dataset of its descriptor) and the reference '
+              'files of the geographic layer. *Source*: the original address of the file; '
+              '*record*: the Zenodo record it is read from, its DOI a link to it; *MD5*: '
+              'its checksum, as Zenodo gives it. Written by `paper/manifest.py`.'), '',
+             '| Kind | Resource | Part | Record | DOI | File | Size | MD5 | Source |',
+             '|---|---|---|---|---|---|---:|---|---|']
+    for r in rows:
+        doi = f"[{r['doi']}](https://doi.org/{r['doi']})" if r['doi'] else ''
+        lines.append(f"| {r['kind']} | `{r['resource']}` | {r['part']} | {r['record']} "
+                     f"| {doi} | {_code(r['file'])} | {r['size']} | {_code(r['md5'])} "
+                     f"| <{r['source']}> |")
+    return '\n'.join(lines) + '\n'
+
+
 def main():
-    """Write the manifest, CSV and Markdown, and say what does not match."""
+    """Write the manifest, CSV and Markdown, and say what does not match.
+
+    With ``--md``, only write the Markdown again, from the CSV kept.
+    """
+    if '--md' in sys.argv[1:]:
+        with open(SORTIE / 'S2-archive-manifest.csv', newline='', encoding='utf-8') as f:
+            rows = list(csv.DictReader(f))
+        (SORTIE / 'S2-archive-manifest.md').write_text(markdown(rows), encoding='utf-8')
+        print(f"-> {(SORTIE / 'S2-archive-manifest.md').relative_to(ICI.parent)}")
+        return True
     rows = data_files() + geographic_files()
     records = zenodo_records(r['record'] for r in rows if r['record'])
     problems = []
@@ -237,19 +281,7 @@ def main():
         writer = csv.DictWriter(f, fieldnames=COLUMNS, extrasaction='ignore')
         writer.writeheader()
         writer.writerows(rows)
-    lines = ['# Supplementary Material S2: the archived files pyvoa reads', '',
-             ('Every file a release of pyvoa reads from the Zenodo archive: the data of '
-              'each resource (one row per dataset of its descriptor) and the reference '
-              'files of the geographic layer. *Source*: the original address of the file; '
-              '*record*: the Zenodo record it is read from; *MD5*: its checksum, as Zenodo '
-              'gives it. Written by `paper/manifest.py`.'), '',
-             '| Kind | Resource | Part | Record | DOI | File | Size | MD5 | Source |',
-             '|---|---|---|---|---|---|---:|---|---|']
-    for r in rows:
-        lines.append(f"| {r['kind']} | `{r['resource']}` | {r['part']} | {r['record']} "
-                     f"| {r['doi']} | `{r['file']}` | {r['size']} | `{r['md5']}` "
-                     f"| <{r['source']}> |")
-    (SORTIE / 'S2-archive-manifest.md').write_text('\n'.join(lines) + '\n', encoding='utf-8')
+    (SORTIE / 'S2-archive-manifest.md').write_text(markdown(rows), encoding='utf-8')
     files = {f"{r['record']}/{r['file']}": {'md5': r['md5'], 'size': r['size']}
              for r in rows if r['md5']}
     archive = {'about': ('The MD5 checksum of every archived file this release of pyvoa '

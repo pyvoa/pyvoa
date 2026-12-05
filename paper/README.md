@@ -32,7 +32,8 @@ written from the repository, never by hand (but for two tables of S3, below):
     make manifest     S2-archive-manifest.csv and .md: every file a release
                       reads from the Zenodo archive, with its record, DOI and
                       MD5 checksum, from the Zenodo API, and
-                      pyvoa/archive.json (manifest.py; network)
+                      pyvoa/archive.json (manifest.py; network; with
+                      --md, the Markdown alone, again, from the CSV)
     make agreement    S3-agreement.json, .md and .csv: the agreement of every
                       data resource with its source files, the report of
                       tests/test_sources.py (agreement.py; REPORT=<file> takes
