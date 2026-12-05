@@ -348,7 +348,7 @@ from other sources.
 Several software tools have also been developed to facilitate access to pandemic data. \texttt{covid}~\cite{covid_pypi} and
 \texttt{COVID19Py}~\cite{covid19py} provide lightweight interfaces to a small
 number of original data sources, but offer limited support for analysis and
-visualisation\rev{, and the servers COVID19Py queries no longer answer}. The COVIDcast Epidata API \rev{(application programming interface)}~\cite{reinhart2021} offers a
+visualisation. The COVIDcast Epidata API \rev{(application programming interface)}~\cite{reinhart2021} offers a
 well-documented collection of \revdel{more than 170 signals from 12 data
 sources}\rev{more than 500 signals from 19 data sources, 18 of them open to all
 and five still updated, added by its maintainers through a pipeline for
@@ -1130,7 +1130,9 @@ The four examples below are taken from the notebooks and scripts of the
 repository (\texttt{examples/}\rev{, at release 1.1.0}); run in sequence after
 \texttt{pip install pyvoa\rev{==1.1.0}}, each produces the output shown\rev{.
 They share the import and the \texttt{setvis()} call of the first, and are
-otherwise independent}.
+otherwise independent}. \rev{They illustrate the interface;
+Section~\ref{sec:impact} gives an analysis combining two providers
+(Fig.~\ref{fig:wastewater}).}
 \revnote{Version figée et dépendances entre exemples (A11.1 ; R2.13, R4.10).}
 
 \subsection{Comparing countries through time series}
@@ -1381,7 +1383,9 @@ plus courte : ces citations à la dernière phrase des limites (« inference
 and forecasting are left to\ldots »).}
 
 \textbf{Teaching and outreach.} pyvoa has been used since 2020 in a physics
-and data analysis course at Université Paris Cité, and was designed with this
+and data analysis course at Université Paris Cité\attn{À remplir par les
+auteurs (A15.1, R6.12) : niveau du cours (L1, L2, L3, master ?), années,
+nombre d'étudiants par an, et une page publique s'il en existe une.}, and was designed with this
 use in mind: a complete figure takes a few lines, and every accepted value
 can be listed at run time. Students thus work with real data, heterogeneous
 and incomplete, from the first session rather than with a cleaned teaching
@@ -1477,7 +1481,10 @@ Cité and Sorbonne Université for institutional support.
 Funding: This work was supported by the IdEx « Université Paris Cité 2022 »,
 funded by the French State under the « Investissements d'avenir » programme
 [grant number ANR-18-IDEX-0001]; and by the « Institut Covid-19 Ad Memoriam »
-of Université Paris Cité. The funders had no role in the design of the
+of Université Paris Cité\rev{, for the ADOCO project (Analysing COVID-19 data),
+whose aims were to consolidate the software and its documentation, to
+preserve the open data it reads, to prepare teaching material for the
+public, and to publish this work}. The funders had no role in the design of the
 software, the writing of the article or the decision to submit it for
 publication.
 
