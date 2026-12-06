@@ -11,7 +11,8 @@ not offer), or fails with any other exception (``error``: most likely a bug).
 
 The sections are those of the notebook:
 
-    databases  every database: plot, hist and map with bokeh, map with matplotlib
+    databases  every database: plot, hist and map with bokeh, map with matplotlib;
+               the plot of four places drawn among those with a value
     regions    a time series of every region of the world (jhu)
     charts     every typeofplot, typeofhist and typeofmap (on every tile) on owid,
                each drawn under matplotlib then bokeh
@@ -342,14 +343,30 @@ def describe(result):
 # the sections, after the cells of the notebook
 # --------------------------------------------------------------------------
 
+def with_data():
+    """Return the places with a value of the default variable, sorted.
+
+    Most of a geography can be without data -- 453 of the 519 health zones
+    of ebolardc, 200 of the 248 countries of mpoxgh -- and four places drawn
+    among all of them would mostly be refused for want of a value.
+    """
+    try:
+        data = pf.get()
+    except Exception:   # the cases that follow will say what went wrong
+        return []
+    which = next(c for c in data.columns if c not in ('date', 'where', 'code', 'geometry'))
+    has = data.groupby('where')[which].apply(lambda s: s.fillna(0).ne(0).any())
+    return sorted(has[has].index)
+
+
 def databases(t, dbs, reload, rng):
     """Draw every database: plot, hist and map with bokeh, map with matplotlib."""
     for db in dbs:
         if not t.setwhom('databases', db, reload=reload):
             continue
         pf.setvis('bokeh')
-        where = pf.listwhere()
-        if isinstance(where, list) and len(where) > 4:
+        where = with_data()
+        if len(where) > 4:
             t.case('databases', 'plot', where=rng.sample(where, k=4))
         t.case('databases', 'plot')
         t.case('databases', 'hist')
