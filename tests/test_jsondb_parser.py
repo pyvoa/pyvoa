@@ -432,6 +432,57 @@ def test_dataparser_exposes_the_keyword_urls(offline_parser):
     assert offline_parser.get_keyword_url("tot_cases").startswith("https://")
 
 
+def test_dataparser_says_when_a_variable_has_no_definition(offline_parser):
+    """A column without 'description' reads as such, never as a KeyError."""
+    assert offline_parser.get_keyword_definition("tot_deaths") == "No description"
+
+
+def _wide_parser(monkeypatch, tmp_path, **dataset):
+    """Build a DataParser from a wide file, one column per date, as jhu ships."""
+    wide = tmp_path / "wide.csv"
+    wide.write_text("location,Lat,5/1/20,5/2/20,5/3/20\nFRA,46.2,10,12,15\n", encoding="utf-8")
+    metadata = {
+        "geoinfo": {"granularity": "country", "iso3": "FRA", "locationmode": "code"},
+        "datasets": [{
+            "urldata": "https://example.org/frozen/wide.csv",
+            "separator": ",",
+            "namedata": "tot_deaths",
+            # as in every wide file shipped: it is what makes the parser read
+            # the date columns, which the descriptor cannot name
+            "dropcolumns": ["Lat"],
+            "columns": [{"name": "where", "alias": "location"}],
+            **dataset,
+        }],
+    }
+    monkeypatch.setattr(MetaInfo, "getcurrentmetadata", lambda self, namedb: metadata)
+    monkeypatch.setattr(jsondb_parser, "get_local_from_url",
+                        lambda url, *args, **kwargs: str(wide))
+    monkeypatch.setattr(jsondb_parser.coge, "GeoManager", _FakeGeoManager)
+    monkeypatch.setattr(jsondb_parser.coge, "GeoInfo", _FakeGeoInfo)
+    return jsondb_parser.DataParser("wide_db")
+
+
+def test_a_wide_file_takes_its_definition_from_descriptiondata(monkeypatch, tmp_path):
+    """The values of a wide file have no column: the dataset defines them."""
+    parser = _wide_parser(monkeypatch, tmp_path,
+                          descriptiondata="Cumulative number of deaths")
+    assert parser.get_keyword_definition("tot_deaths") == "Cumulative number of deaths"
+    assert parser.get_keyword_url("tot_deaths") == "https://example.org/frozen/wide.csv"
+
+
+def test_a_wide_file_without_descriptiondata_is_undefined_not_an_error(monkeypatch, tmp_path):
+    # getwhichinfo() raised a bare KeyError on jhu, rki, imed, jpnmhlw, jhu-usa
+    parser = _wide_parser(monkeypatch, tmp_path)
+    assert parser.get_keyword_definition("tot_deaths") == "No description"
+    assert parser.get_keyword_url("tot_deaths") == "https://example.org/frozen/wide.csv"
+
+
+def test_a_renamed_wide_file_is_defined_under_its_pyvoa_name(monkeypatch, tmp_path):
+    parser = _wide_parser(monkeypatch, tmp_path, namedata="deaths",
+                          renamedata="tot_deaths", descriptiondata="Deaths")
+    assert parser.get_keyword_definition("tot_deaths") == "Deaths"
+
+
 class _FakeWorldGeoManager(_FakeGeoManager):
     """A world whose geography holds a country the source never reports."""
 

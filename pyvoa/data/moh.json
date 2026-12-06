@@ -27,6 +27,7 @@
 			{"name":"date"},
 			{
 			       "name":"tot_cases",
+			       "description": "Cumulative number of COVID-19 cases, per Malaysian state, computed by pyvoa as the running sum of the MoH daily count of cases reported in the 24 h since the last report (cases_new), each dated by its report date.",
 			       "alias":"cases_new",
 			       "cumulative":true
 		       }
@@ -45,6 +46,7 @@
                         {"name":"date"},
 			{
 			       "name":"tot_deaths",
+			       "description": "Cumulative number of deaths due to COVID-19, per Malaysian state, computed by pyvoa as the running sum of the MoH daily deaths (deaths_new), each death dated by the date it was reported to the public, not the date of death.",
 			       "alias":"deaths_new",
 			       "cumulative":true
 		       }
@@ -60,7 +62,7 @@
                    "alias":"state"
                         },
 			 {"name":"date"},
-		       {"name":"beds_icu_covid"}
+		       {"name":"beds_icu_covid", "description": "Number of critical care beds dedicated to COVID-19 on a given day, per Malaysian state, as reported by the Ministry of Health; a current capacity value (stock), neither cumulative nor a count of patients."}
 	 ]
         },
 	{
@@ -74,7 +76,7 @@
                    "alias":"state"
                         },
 			 {"name":"date"},
-                       {"name":"vax","alias":"daily_partial"}
+                       {"name":"vax", "description": "Daily number of individuals receiving the first dose of a two-dose COVID-19 vaccination protocol, per Malaysian state, as reported by the Ministry of Health, dated by the day of administration recorded up to 23:59.","alias":"daily_partial"}
 	 ]
 	}
   ]

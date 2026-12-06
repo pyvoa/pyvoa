@@ -62,18 +62,22 @@
 			},
 		    {
 				"name":"tot_dchosp",
+				"description": "Cumulative number of deaths of COVID-19 patients in hospital, all ages, per département, by date of report to Santé publique France (SI-VIC); excludes deaths in nursing homes and at home.",
 				"alias":"dchosp"
 		    },
 		    {	   
 				"name":"cur_hosp",
+				"description": "Number of patients currently hospitalised for COVID-19 (prevalence), all ages, per département, by date of report to Santé publique France (SI-VIC).",
 				"alias":"hosp"
 		    },
 		    {
 				"name":"tot_rad",
+				"description": "Cumulative number of patients hospitalised for COVID-19 who returned home, all ages, per département, by date of report to Santé publique France (SI-VIC).",
 				"alias":"rad"
 		    },
 		    {
 			 	"name":"cur_rea",
+			 	"description": "Number of COVID-19 patients currently in intensive or critical care (prevalence), all ages, per département, by date of report to Santé publique France (SI-VIC).",
 				"alias":"rea"
 		    },
 		    {
@@ -118,10 +122,12 @@
 			},
 			{
 				"name":"cur_idx_R",
+				"description": "Effective reproduction number of SARS-CoV-2 (dimensionless, weekly estimate), regional value repeated for each département, dated by extraction date; reflects the epidemic situation about 7 days earlier.",
 				"alias":"R"
 			},
 			{
         		"name":"cur_idx_tx_occupation_sae",
+        		"description": "Occupancy of intensive care by COVID-19 patients: patients currently in ICU, intensive or continuous care as a percentage of initial ICU bed capacity (before surge), regional value repeated per département, by extraction date.",
 				"alias":"taux_occupation_sae"
 			},
 			{
@@ -149,18 +155,22 @@
 			},
 			{
 				"name":"tot_vacc1",
+				"description": "Cumulative number of people who received at least a first dose of COVID-19 vaccine, all ages, per département of residence, by date of injection (VAC-SI).",
 				"alias":"n_cum_dose1"
 			},
 			{
         		"name":"tot_vacc_complet",
+        		"description": "Cumulative number of people with a complete primary COVID-19 vaccination (two doses, one dose of a single-dose vaccine or after prior infection), all ages, per département of residence, by date of injection (VAC-SI).",
 				"alias":"n_cum_complet"
 			},
 			{
 				"name":"tot_vacc_rappel",
+				"description": "Cumulative number of fully primo-vaccinated people who received at least one COVID-19 booster dose, all ages, per département of residence, by date of injection (VAC-SI).",
 				"alias":"n_cum_rappel"
 			},
 			{
 				"name":"tot_vacc2_rappel",
+				"description": "Cumulative number of people who received a second COVID-19 booster dose, all ages, per département of residence, by date of injection (VAC-SI).",
 				"alias":"n_cum_2_rappel"
 			}
 			]

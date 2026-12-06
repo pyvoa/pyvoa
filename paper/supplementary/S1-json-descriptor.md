@@ -95,6 +95,7 @@ listed here.
 | `namedata` | for a **wide** file, whose columns are dates: the name of the values once melted to long form; a long file must not carry it | `jhu` |
 | `var_name` | with `namedata`, for a wide file whose columns are **places** and rows dates | `rki`, `jpnmhlw` |
 | `renamedata` | with `namedata`, the pyvoa name to give the values instead | `rki` |
+| `descriptiondata` | with `namedata`, what the values are, as `pf.getwhichinfo()` gives it: a wide file has no column to carry a `description` | `jhu` |
 | `dropcolumns` | with `namedata`, columns removed before the melt | `imed` |
 
 **A column**
@@ -103,7 +104,7 @@ listed here.
 |---|---|
 | **`name`** | the pyvoa name; `where` and `date` are required among the columns, and a running total is named `tot_...` or `total_...` |
 | `alias` | the source's column name, when it differs |
-| `description` | what the variable is, as `pf.getwhichinfo()` gives it |
+| `description` | what the variable is, as `pf.getwhichinfo()` gives it: the provider's definition, cumulative or not, the unit, the date a value is attached to (report, publication, specimen, death) and the scope (in hospital only, …) |
 | `cumulative` | `true` for a source of increments: pyvoa sums them into a running total, per place |
 | `fillmissing` | `true` with `cumulative` for a sparse source: the days it skips count as zero, so that the sum does not stop at the first gap |
 | `intensive` | `true` for a rate per inhabitant: averaged, weighted by population, where places are merged, instead of summed |

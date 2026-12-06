@@ -10,7 +10,8 @@ Since 1.0.0 (2026-11-05), in short:
   1 January 2021.
 - archive: archived files checked against their checksums, safer downloads,
   `setwhom(reload=False)` on a fresh installation.
-- catalogue: the disease, provider and licence of every database.
+- catalogue: the disease, provider and licence of every database; the
+  definition of every variable.
 - behaviour changes: place names as their geography writes them, labels cut
   at 25 characters.
 
@@ -33,6 +34,11 @@ Data and places:
   classes), and records a source gives twice (`europa`'s Austria in
   2020–2021, `minciencia`, `owid`), now gathered by a new descriptor key,
   `keeplast`.
+- fix: `dgs` read a 14-day mean, published weekly, as a daily count and
+  summed it, which gave about a seventh of the cases; its variable is now
+  `cur_cases_14d`, the cases of the 14 days before each release.
+- fix: `rki` counted Eisenach twice, a frozen column the Wartburgkreis
+  includes since their merger in 2021 (78 deaths, 1,975 cases).
 - fix: with `sumall` and `normalize`, a group's rate leaves out the
   locations whose population is unknown.
 - rows without a location are dropped with a warning giving their share
@@ -63,6 +69,11 @@ Catalogue:
   returned by `listwhom(detailed=True)` and recalled by `setwhom()`; the
   README table adds the disease and the archived period.
 - `CONTRIBUTING.md` §6 documents every key of the JSON descriptors.
+- `getwhichinfo()` defines every variable from its provider's documentation:
+  cumulative or not, the date a value is attached to, the scope (deaths in
+  hospital only, lateral flow tests only…). It no longer raises a `KeyError`
+  on `jhu`, `jhu-usa`, `rki`, `imed` and `jpnmhlw`, whose files have one
+  column per date: a new descriptor key, `descriptiondata`, defines them.
 
 Charts:
 
@@ -76,6 +87,9 @@ Behaviour changes:
   "Bouches-Du-Rhône"): some 270 names change, and code comparing them with
   title-cased strings needs updating.
 - chart labels cut names at 25 characters instead of 20.
+- variables renamed: `sciensano`'s `tot_hosp`, `tot_icu`, `tot_res` and
+  `tot_ecmo` become `cur_…`, since they count the patients present, not a
+  running total; `dgs`'s `tot_cases` becomes `cur_cases_14d` (above).
 - an unknown variable raises a `PyvoaError` naming the closest one, instead
   of a `KeyError`.
 

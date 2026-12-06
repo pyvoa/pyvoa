@@ -14,12 +14,13 @@
   "datasets": [
   	{
 	 "urldata": "https://zenodo.org/records/18682655/files/rki_deaths-rki-by-ags.csv?content",
-	 "namedata":"deaths", 
+	 "namedata":"deaths",
+	 "descriptiondata": "Cumulative number of COVID-19 deaths, per Landkreis (district, AGS code), from the RKI case-level data compiled by covid-19-germany-gae, each death dated by the reporting date (Meldedatum) of its case, not the date of death.", 
 	 "renamedata":"tot_deaths", 
 	 "var_name":"true",
 	 "urlparent":"https://github.com/jgehrcke/covid-19-germany-gae/raw/master/deaths-rki-by-ags.csv",
 	 "separator":",",
-	 "dropcolumns":["sum_deaths"],
+	 "dropcolumns":["sum_deaths","16056"],
 	 "columns": [
 		 {
 		    "name":"date",
@@ -28,12 +29,13 @@
 		  ]
   		}, 
     {"urldata": "https://zenodo.org/records/18682655/files/cases-rki-by-ags.csv?content",
-	 "namedata":"cases", 
+	 "namedata":"cases",
+	 "descriptiondata": "Cumulative number of laboratory-reported COVID-19 cases, per Landkreis (district, AGS code), from the RKI case-level data compiled by covid-19-germany-gae, each case dated by its reporting date (Meldedatum) at the health office.", 
 	 "renamedata":"tot_cases", 
 	 "var_name":"true",
 	 "urlparent":"https://github.com/jgehrcke/covid-19-germany-gae/raw/master/cases-rki-by-ags.csv",
 	 "separator":",",
-	 "dropcolumns":["sum_cases"],
+	 "dropcolumns":["sum_cases","16056"],
 	 "columns": [
 		 {
 		    "name":"date",

@@ -28,10 +28,10 @@
 			"alias":"Date",
 			"name":"date"
              	       },
-		       {"alias":"Deceased","name":"tot_deaths"},
-               {"alias":"Confirmed","name":"tot_cases"},
-               {"alias":"Recovered","name":"tot_recovered"},
-               {"alias":"Tested","name":"tot_test"}   
+		       {"alias":"Deceased","name":"tot_deaths", "description": "Cumulative number of deceased COVID-19 cases, per Indian state or union territory, from the covid19india.org state time series, each value given for the date of the figures it aggregates; Telangana is summed into Andhra Pradesh and Ladakh into Jammu and Kashmir by pyvoa."},
+               {"alias":"Confirmed","name":"tot_cases", "description": "Cumulative number of confirmed COVID-19 cases, per Indian state or union territory, from the covid19india.org state time series, each value given for the date of the figures it aggregates; Telangana is summed into Andhra Pradesh and Ladakh into Jammu and Kashmir by pyvoa."},
+               {"alias":"Recovered","name":"tot_recovered", "description": "Cumulative number of COVID-19 cases recorded as recovered, per Indian state or union territory, from the covid19india.org state time series, dated by the row's date; pyvoa sums Telangana into Andhra Pradesh and Ladakh into Jammu and Kashmir."},
+               {"alias":"Tested","name":"tot_test", "description": "Cumulative number of COVID-19 tests conducted, per Indian state or union territory, as reported in state bulletins and compiled by covid19india.org, each value given for the date of the figures; Telangana is summed into Andhra Pradesh and Ladakh into Jammu and Kashmir by pyvoa."}   
 	 ]
 	}
   ]

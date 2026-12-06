@@ -646,6 +646,11 @@ class DataParser:
                   pandas_temp = pandas_temp.melt(id_vars='where',var_name='date',value_name=value_name)
               if "renamedata" in list(datasets.keys()):
                   pandas_temp = pandas_temp.rename(columns={value_name:datasets['renamedata']})
+              # a wide file has no column to describe its values: the
+              # dataset gives their definition, 'descriptiondata'
+              melted = datasets.get('renamedata', value_name)
+              self.keyword_definition[melted] = datasets.get('descriptiondata', 'No description')
+              self.keyword_url[melted] = url
 
           if usecols and ('semaine' in usecols or 'week' in usecols):
                  pandas_temp['date'] = [ week_to_date(i) for i in pandas_temp['date']]
@@ -883,9 +888,25 @@ class DataParser:
       return self.url
 
   def get_keyword_definition(self,which):
-      """Return available keywords (originally named original keywords) definition."""
+      """Return the definition of a variable, as its descriptor gives it.
+
+      Parameters
+      ----------
+      which : str
+          the variable name.
+
+      Returns
+      -------
+      The definition, or 'No description' when the descriptor gives none.
+
+      Raises
+      ------
+      PyvoaError
+          if which is missing or is not a variable of this
+          database.
+      """
       if which and which in self.get_available_keywords():
-          return self.keyword_definition[which]
+          return self.keyword_definition.get(which, 'No description')
       else:
           raise PyvoaError("Missing which or which not in ",self.get_available_keywords())
 
@@ -908,7 +929,7 @@ class DataParser:
           database.
       """
       if which and which in self.get_available_keywords():
-          return self.keyword_url[which]
+          return self.keyword_url.get(which)
       else:
           raise PyvoaError("Missing which or which not in ",self.get_available_keywords())
 

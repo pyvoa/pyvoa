@@ -33,13 +33,13 @@
 			{
 			"name":"date"
              	       },
-		       {"alias":"deceased","name":"tot_deaths"},
-                       {"alias":"cases_accumulated","name":"tot_cases"},
-                       {"alias":"activos","name":"cur_cases"},
-                       {"alias":"hospitalized","name":"cur_hosp"},
-                       {"alias":"hospitalized_accumulated","name":"tot_hosp"},
-                       {"alias":"intensive_care","name":"cur_icu"},
-                       {"alias":"recovered","name":"tot_recovered"}
+		       {"alias":"deceased","name":"tot_deaths", "description": "Cumulative number of COVID-19 deaths per Spanish province, as reported by each autonomous community and compiled by escovid19data, by date of the regional report."},
+                       {"alias":"cases_accumulated","name":"tot_cases", "description": "Cumulative number of detected COVID-19 cases per Spanish province, as reported by each autonomous community and compiled by escovid19data, by date of the regional report."},
+                       {"alias":"activos","name":"cur_cases", "description": "Number of active COVID-19 cases per Spanish province (current value), as reported by each autonomous community and compiled by escovid19data, by date of the regional report."},
+                       {"alias":"hospitalized","name":"cur_hosp", "description": "Number of COVID-19 patients currently in hospital per Spanish province (prevalence), as reported by each autonomous community and compiled by escovid19data, by date of the regional report; early values are cumulative in some regions."},
+                       {"alias":"hospitalized_accumulated","name":"tot_hosp", "description": "Cumulative number of COVID-19 hospital admissions per Spanish province, as reported by each autonomous community and compiled by escovid19data, by date of the regional report."},
+                       {"alias":"intensive_care","name":"cur_icu", "description": "Number of COVID-19 patients in intensive care per Spanish province, as reported by each autonomous community and compiled by escovid19data, by date of the regional report."},
+                       {"alias":"recovered","name":"tot_recovered", "description": "Number of people recovered from COVID-19 per Spanish province, as reported by each autonomous community and compiled by escovid19data, by date of the regional report."}
 	 ]
 	}
   ]

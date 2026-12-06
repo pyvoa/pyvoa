@@ -19,16 +19,16 @@
     		   "alias":"state"	
 			},
       {"name":"date"},
-	       {"alias":"death","name":"tot_deaths"},
-               {"alias":"hospitalizedCumulative","name":"tot_hosp"},
-               {"alias":"hospitalizedCurrently","name":"cur_hosp"},
-               {"alias":"inIcuCumulative","name":"tot_icu"},
-               {"alias":"inIcuCurrently","name":"cur_icu"},
-               {"alias":"negative","name":"tot_neg_test"},
-               {"alias":"positive","name":"tot_pos_test"},
-               {"alias":"onVentilatorCumulative","name":"tot_onVentilator"},
-               {"alias":"onVentilatorCurrently","name":"cur_onVentilator"},
-               {"alias":"totalTestResults","name":"tot_test"}
+	       {"alias":"death","name":"tot_deaths", "description": "Cumulative number of COVID-19 deaths (confirmed or probable case diagnosis, CSTE definition), per US state or territory, as reported by the state and recorded by The COVID Tracking Project on the date it collected them."},
+               {"alias":"hospitalizedCumulative","name":"tot_hosp", "description": "Cumulative number of people ever hospitalised with confirmed or suspected COVID-19, per US state or territory, as reported by the state and recorded by The COVID Tracking Project on the date it collected them."},
+               {"alias":"hospitalizedCurrently","name":"cur_hosp", "description": "Number of people currently hospitalised with confirmed or suspected COVID-19 (a stock, not cumulative), per US state or territory, as reported by the state and recorded by The COVID Tracking Project on the date it collected them."},
+               {"alias":"inIcuCumulative","name":"tot_icu", "description": "Cumulative number of people ever in intensive care with confirmed or suspected COVID-19, per US state or territory, as reported by the state and recorded by The COVID Tracking Project on the date it collected them."},
+               {"alias":"inIcuCurrently","name":"cur_icu", "description": "Number of people currently in intensive care with confirmed or suspected COVID-19 (a stock, not cumulative), per US state or territory, as reported by the state and recorded by The COVID Tracking Project on the date it collected them."},
+               {"alias":"negative","name":"tot_neg_test", "description": "Cumulative number of people with a negative PCR test (an estimate, possibly mixing people and specimens), per US state or territory, as reported or derived by The COVID Tracking Project on the date it collected them."},
+               {"alias":"positive","name":"tot_pos_test", "description": "Cumulative number of COVID-19 cases, confirmed plus probable (CSTE definition), per US state or territory, as reported by the state and recorded by The COVID Tracking Project on the date it collected them."},
+               {"alias":"onVentilatorCumulative","name":"tot_onVentilator", "description": "Cumulative number of people ever hospitalised under advanced ventilation with confirmed or suspected COVID-19, per US state or territory, as reported by the state and recorded by The COVID Tracking Project on the date it collected them."},
+               {"alias":"onVentilatorCurrently","name":"cur_onVentilator", "description": "Number of people currently hospitalised under advanced ventilation with confirmed or suspected COVID-19 (a stock, not cumulative), per US state or territory, as reported by the state and recorded by The COVID Tracking Project on the date it collected them."},
+               {"alias":"totalTestResults","name":"tot_test", "description": "Cumulative number of viral (mostly PCR) test results, per US state or territory, in units that differ by state (test encounters, specimens or people, else positives plus negatives), as recorded by The COVID Tracking Project on the date it collected them."}
 	 ]
 	}
   ]

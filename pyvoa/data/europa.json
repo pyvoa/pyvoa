@@ -32,18 +32,22 @@
              	       },
 		      {		
 			"name":"tot_deaths",
+			"description": "Cumulative number of COVID-19 deaths, per country (sum of admin-1 regions for European countries), as published by the national authorities and compiled daily by the European Commission's Joint Research Centre.",
 			"alias":"CumulativeDeceased"
 		       },
 			{
                 	"name":"tot_positive",
+                	"description": "Cumulative number of positive (confirmed) COVID-19 cases, per country (sum of admin-1 regions for European countries), as published by the national authorities and compiled daily by the European Commission's Joint Research Centre.",
 			"alias":"CumulativePositive"
 			},
                 	{
 			"name":"cur_hosp",
+			"description": "Number of COVID-19 patients currently in hospital (a stock, not cumulative), per country (sum of admin-1 regions), as published by the national authorities and compiled by the European Commission's Joint Research Centre; reported by a few countries only.",
 			"alias":"Hospitalized"
 		        },
 			{
                 	"name":"cur_icu",
+                	"description": "Number of COVID-19 patients currently in intensive care (a stock, not cumulative), per country (sum of admin-1 regions), as published by the national authorities and compiled by the European Commission's Joint Research Centre; reported by a few countries only.",
 			"alias":"IntensiveCare"
 			}
 		  ]
