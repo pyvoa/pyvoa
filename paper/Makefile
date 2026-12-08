@@ -3,6 +3,14 @@
 #   make draft   manuscript with the editorial annotations, in red
 #   make final   manuscript without them: the file to submit
 #   make figures re-run the examples that produce figures/
+#   make architecture  draw Fig. 1 from its TikZ source
+#   make catalogue  write the rows of the catalogue table from pyvoa
+#   make descriptor write Supplementary Material S1, the JSON descriptor
+#   make manifest   write Supplementary Material S2, the archived files read
+#   make agreement  write Supplementary Material S3, the agreement with the
+#                   sources (REPORT=<file> takes a new report of test_sources)
+#   make geography  match the locations of every resource again, then write S3
+#   make performance  measure time and memory: Supplementary Material S4
 #   make check   run the paper/code consistency tests alone
 #   make clean   remove build artefacts, keep the PDFs
 #   make clean-figures  remove the generated figures/ (not the drawn ones)
@@ -17,8 +25,9 @@ PYTHON  ?= python3
 MAIN     = main.tex
 
 # Only the figures paper_examples.py writes. figures/ also holds drawn
-# artwork (the architecture schema), which no rule here may remove: it is
-# not reproducible from the code.
+# artwork (the architecture schema of the submitted paper), which no rule
+# here may remove: it is not reproducible from the code. Fig. 1 is drawn by
+# make architecture from figures/fig1_architecture.tex.
 FIGURES  = figures/fig2_timeseries_weu.pdf figures/fig3_map_g20.pdf \
            figures/fig4_hist_spf.pdf figures/fig5_ebola_drc.pdf \
            figures/fig6_wastewater_spf.pdf
@@ -29,7 +38,7 @@ FIGURES  = figures/fig2_timeseries_weu.pdf figures/fig3_map_g20.pdf \
 # elsarticle-num.bst, which ships with the class), then pdflatex twice.
 HAVE_LATEXMK := $(shell command -v $(LATEXMK) 2>/dev/null)
 
-.PHONY: all draft final check figures clean clean-figures distclean
+.PHONY: all draft final check figures architecture catalogue descriptor manifest agreement geography performance clean clean-figures distclean
 
 all: draft
 
@@ -69,6 +78,50 @@ check:
 # of them, and the only one that keeps them in step with the listings.
 figures:
 	cd ../examples/pyfiles && $(PYTHON) paper_examples.py
+
+# Fig. 1, drawn at its printed size in TikZ, its fonts embedded
+architecture:
+	cd figures && $(PDFLATEX) -interaction=nonstopmode -halt-on-error fig1_architecture.tex
+	@cd figures && rm -f fig1_architecture.aux fig1_architecture.log
+	@echo "-> paper/figures/fig1_architecture.pdf"
+
+# The catalogue table is generated too: its rows are pf.listwhom(detailed=True),
+# read from the descriptors, and tests/test_paper.py fails when they differ.
+catalogue:
+	$(PYTHON) catalogue.py
+
+# Supplementary Material S1: section 6 of CONTRIBUTING.md, the JSON
+# descriptor, with that of measles-usa as shipped; its PDF needs pandoc and
+# lualatex. tests/test_paper.py fails when the Markdown no longer follows.
+descriptor:
+	$(PYTHON) -I descriptor.py
+
+# Supplementary Material S2: every file pyvoa reads from the Zenodo archive,
+# with its record and checksum, from the Zenodo API (network). Needs the
+# geography built, from the cache when it holds the files.
+manifest:
+	$(PYTHON) -I manifest.py
+
+# Supplementary Material S3: the report of tests/test_sources.py, the
+# agreement of every data resource with its source files. REPORT names the
+# JSON the test wrote (PYVOA_SOURCES_REPORT, or the sources-report artefact
+# of the weekly CI job); without it, S3 is written again from the JSON kept.
+agreement:
+	$(PYTHON) -I agreement.py $(REPORT)
+
+# The geographic part of S3: every resource parsed again (from the cache when
+# it holds the files), its locations matched with its geography, the members
+# of the groupings; S3-geography.json, then S3 written again.
+geography:
+	$(PYTHON) -I geography.py
+	$(PYTHON) -I agreement.py
+
+# Supplementary Material S4: the time and the memory pyvoa takes, resource by
+# resource, each step in a fresh process with its own empty or full cache
+# (never the user's); about twenty minutes and 0.9 GiB from Zenodo. Run it
+# on a machine at rest, on the release the manuscript describes.
+performance:
+	$(PYTHON) -I performance.py
 
 clean:
 ifdef HAVE_LATEXMK

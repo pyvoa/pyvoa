@@ -1,4 +1,7 @@
 {
+  "disease": "COVID-19",
+  "licence": "Licence Ouverte / Etalab 2.0",
+  "provider": "Santé publique France",
   "header": "SPFNational",
   "geoinfo": {
     "granularity": "country",
@@ -17,7 +20,7 @@
 		{
       			"name": "tot_dc_hosp",
       			"alias": "dchosp",
-      			"description": "Cumul des décès (cumul des décès constatés à l'hôpital et en EMS)"
+      			"description": "Cumulative number of COVID-19 deaths in hospital in France, all ages, by date of report to Santé publique France (SI-VIC); excludes deaths in nursing homes and at home."
     		},
     		{
       			"name": "cur_reanimation",
@@ -41,6 +44,7 @@
     		},
     		{
       			"name": "tot_dc",
+      			"description": "Cumulative number of COVID-19 deaths in France, all ages: deaths in hospital (SI-VIC) plus deaths in social and medico-social establishments (ESMS, chiefly nursing homes); excludes deaths at home.",
       			"alias": "dc_tot"
     		},
     		{

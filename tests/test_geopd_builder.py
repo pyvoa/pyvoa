@@ -77,3 +77,69 @@ def test_normbypop_says_when_a_geography_has_no_population():
     builder = _builder(_Country(with_population=False))
     with pytest.raises(PyvoaError, match='No population is known for the subregions of Congo, The Democratic Republic of the'):
         builder.normbypop(_frame(['Bunia'], ['GPI6I83O7L6']), 'cases', 'normalize:pop')
+
+
+class _Parsed(Exception):
+    """Raised by the stand-in parser below: the builder went to parse."""
+
+
+def _unparsed_builder(monkeypatch, db="spf"):
+    # a builder made for reload=False: no parser, and nothing to draw with
+    builder = GPDBuilder.__new__(GPDBuilder)
+    builder.db = db
+
+    def parse():
+        raise _Parsed
+
+    monkeypatch.setattr(builder, "get_parserdb", parse)
+    monkeypatch.setattr(builder, "setvisu", lambda db, geo: None)
+    monkeypatch.setattr(builder, "getvisu", lambda: None)
+    return builder
+
+
+@pytest.mark.parametrize("live, name", [(False, "dataspf.pkl"), (True, "dataspf_live.pkl")])
+def test_the_pickles_of_a_live_parse_are_kept_apart(cache_dir, monkeypatch, live, name):
+    # shared, a live parse left its data where reload=False read them back in
+    # archive mode, without a word
+    from pyvoa import tools
+
+    builder = _unparsed_builder(monkeypatch)
+    tools.set_live_mode(live)
+    with pytest.raises(_Parsed):
+        builder.factory(reload=False)
+    assert builder.namepkldata == name
+
+
+def test_reload_false_parses_a_database_never_saved_on_this_machine(cache_dir, monkeypatch):
+    # a first session, or a fresh cache, has no pickle to read: reload=False
+    # failed there with "Pickle file not found", the notebook for beginners
+    # on a fresh installation included
+    said = []
+    monkeypatch.setattr(geopd_builder, "info", lambda *args: said.append(" ".join(args)))
+    builder = _unparsed_builder(monkeypatch)
+    with pytest.raises(_Parsed):
+        builder.factory(reload=False)
+    assert said == ["spf has not been parsed on this machine yet: parsing it now."]
+
+
+def test_reload_false_reads_the_pickles_back_without_parsing(cache_dir, monkeypatch):
+    from pyvoa import tools
+
+    lists = {"listwhich": ["tot_cases"], "listwhere": {True: ["Ain"], False: ["Ain"]}}
+    tools.dumppkl("dataspf.pkl", {"data": "the data", **lists})
+    tools.dumppkl("geospf.pkl", {"geo": "the geometry"})
+    builder = _unparsed_builder(monkeypatch)
+    data, geo, _ = builder.factory(reload=False)
+    assert (data, geo) == ("the data", "the geometry")
+    assert builder.reload is False
+    assert builder.getsavedlists() == lists
+
+
+def test_a_pickle_missing_its_twin_is_not_read(cache_dir, monkeypatch):
+    # the data without their geometry (a save cut short): parsed again
+    from pyvoa import tools
+
+    tools.dumppkl("dataspf.pkl", {"data": "the data", "listwhich": [], "listwhere": []})
+    builder = _unparsed_builder(monkeypatch)
+    with pytest.raises(_Parsed):
+        builder.factory(reload=False)

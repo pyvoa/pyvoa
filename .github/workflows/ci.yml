@@ -5,12 +5,21 @@ on:
     branches: [main]
   pull_request:
   schedule:
-    # Monday 05:17 UTC: the only job that talks to upstream data providers.
+    # Monday 05:17 UTC: the jobs that talk to upstream data providers, and
+    # the audit of the dependencies.
     - cron: '17 5 * * 1'
   workflow_dispatch:
 
 permissions:
   contents: read
+
+env:
+  # The errors after which the network jobs run a test again (twice, two
+  # minutes apart, pytest-rerunfailures): Zenodo answering 429 or 5xx, or
+  # not answering, as pyvoa's PyvoaError reports it. A provider failing, or
+  # a file missing from the archive, still fails at once.
+  # tests/test_tools.py checks this pattern against pyvoa's messages.
+  ZENODO_FAILING: '(429|50[0-4]) [A-Za-z ]*Error: .*for url: https://zenodo\.org/|host=.zenodo\.org'
 
 concurrency:
   # the event is part of the group, so that a manual dispatch or the weekly
@@ -226,8 +235,9 @@ jobs:
     # genuinely download data run on the weekly schedule and on demand only.
     if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
-    # tests/test_sources.py parses every shipped database, downloads included
-    timeout-minutes: 60
+    # tests/test_sources.py parses every shipped database, downloads included,
+    # after up to 15 minutes waiting for Zenodo and with tests run again
+    timeout-minutes: 75
     strategy:
       fail-fast: false
       matrix:
@@ -242,6 +252,11 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
+      # Zenodo down makes every download wait, and the job end cancelled
+      # with nothing to say why: wait for it here, or say it is down
+      - name: Wait until Zenodo serves the archive
+        run: python3 .github/zenodo_reachable.py
+
       - uses: actions/setup-python@v7
         with:
           python-version: ${{ matrix.python-version }}
@@ -252,15 +267,91 @@ jobs:
         if: matrix.deps == 'newest'
         run: |
           python -m pip install --upgrade pip
-          python -m pip install -e ".[dev]"
+          python -m pip install -e ".[dev]" pytest-rerunfailures
 
-      # same resolution as the `minimum` job
+      # same resolution as the `minimum` job; pytest-rerunfailures apart, at
+      # the newest release the floor of pytest allows
       - name: Install pyvoa at its declared floors
         if: matrix.deps == 'oldest'
         run: |
           python -m pip install --disable-pip-version-check uv
           uv pip install --system --resolution lowest-direct -e ".[dev]"
+          uv pip install --system pytest-rerunfailures "pytest==$(python -c 'import pytest; print(pytest.__version__)')"
           uv pip list --system
 
+      # tests/test_sources.py writes what its comparisons covered to the job
+      # summary and to sources-report.json, kept with the run
       - name: Run the tests that hit upstream servers
-        run: pytest -q -m network
+        env:
+          PYVOA_SOURCES_REPORT: sources-report.json
+        run: pytest -q -m network --reruns 2 --reruns-delay 120 --only-rerun "$ZENODO_FAILING"
+
+      - name: Upload the agreement with the sources
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: sources-report-${{ matrix.deps }}
+          path: sources-report.json
+          if-no-files-found: warn
+
+  live:
+    name: pytest tests/test_sources.py, live sources
+    # Every database read from its provider, as live mode reads it (its
+    # archive when the provider's file is gone), against an independent read
+    # of the same files: a provider that changes its format fails this job
+    # before a user meets it. The archive is checked by `network`.
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v7
+
+      # the geography and the archive-only datasets come from Zenodo here too
+      - name: Wait until Zenodo serves the archive
+        run: python3 .github/zenodo_reachable.py
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: pyproject.toml
+
+      - name: Install pyvoa and its test dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e ".[dev]" pytest-rerunfailures
+
+      - name: Compare the live sources with their parse
+        env:
+          PYVOA_SOURCES_LIVE: '1'
+          PYVOA_SOURCES_REPORT: sources-report-live.json
+        run: pytest -q -m network --reruns 2 --reruns-delay 120 --only-rerun "$ZENODO_FAILING" tests/test_sources.py
+
+      - name: Upload the agreement with the live sources
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: sources-report-live
+          path: sources-report-live.json
+          if-no-files-found: warn
+
+  audit:
+    name: pip-audit (known vulnerabilities of the dependencies)
+    # The dependencies of pyvoa, resolved to their newest releases as a user
+    # gets them, against the advisories of PyPI and OSV: a vulnerability
+    # published for one of them fails this job, weekly, and never blocks a
+    # pull request.
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+
+      - name: Audit the dependencies of pyvoa
+        run: |
+          python -m pip install --disable-pip-version-check pip-audit
+          pip-audit --desc on .

@@ -3,6 +3,9 @@
 Static charts: the ``date``, ``versus`` and ``yearly`` plots, the three
 histogram kinds, and maps. Every figure is created by the ``decomatplotlib``
 decorator, which also stamps the pyvoa logo on it when 'pyvoalogo' is True.
+Their type is sized relative to matplotlib's ``font.size`` (10 points
+unless set otherwise), never in points: setting it in ``matplotlib.rcParams``
+scales every text of a chart, the legends and labels of a map included.
 
 Project : pyvoa
 Authors : Tristan Beau, Julien Browaeys, Olivier Dadoun
@@ -23,12 +26,16 @@ from PIL import Image
 from pyvoa.__version__ import __version__
 from pyvoa.kwargs_options import TILE_ATTRIBUTION, InputOption
 from pyvoa.tools import (
+    PIE_LABELSHARE,
     PyvoaError,
     equal_area_projection,
     min_max_range,
     projection_half_extent,
     scientific_label,
 )
+
+# the width of the borders of a map, in points
+MAP_BORDER = 0.25
 
 
 class visu_matplotlib:
@@ -159,8 +166,11 @@ class visu_matplotlib:
         legend = kwargs.get('legend',None)
         ay_type = kwargs.get('scale',self.av.d_graphicsinput_args['scale'][0])
         return_pltaxis = kwargs.get('return_pltaxis')
-        ax.set_xlabel("date", fontsize=10)
-        ax.set_ylabel(which, fontsize=10)
+        # sizes relative to rcParams['font.size'] (10 by default), which
+        # in points never followed it: a figure set to a larger type, as the
+        # manuscript's are, kept 8-point legends (reviewer 2, point 10)
+        ax.set_xlabel("date")
+        ax.set_ylabel(which)
         ax.set_yscale(ay_type)
         ax.grid(True)
         st=['-','--',':']
@@ -182,7 +192,7 @@ class visu_matplotlib:
                     label=label,
                     linestyle=st[idx]
                 )
-        ax.legend(loc="upper right", fontsize=8, title_fontsize=10, ncol=len(which))
+        ax.legend(loc="upper right", fontsize='small', title_fontsize='medium', ncol=len(which))
         ax.xaxis.set_major_formatter(mdates.DateFormatter('%d/%m/%y'))
 
         def sci_formatter(x, pos):
@@ -223,8 +233,8 @@ class visu_matplotlib:
         ax = kwargs['ax']
         return_pltaxis = kwargs.get('return_pltaxis')
         loc = list(input['where'].unique())
-        ax.set_xlabel(which[0], fontsize=10)
-        ax.set_ylabel(which[1], fontsize=10)
+        ax.set_xlabel(which[0])
+        ax.set_ylabel(which[1])
         ax.grid(True)
         leg=[]
         for col in loc:
@@ -271,7 +281,7 @@ class visu_matplotlib:
 
         ax.set_xticks(month_starts)
         ax.set_xticklabels(month_labels)
-        ax.set_ylabel(which[0], fontsize=10)
+        ax.set_ylabel(which[0])
         ax.grid(True)
         ax.legend()
         if return_pltaxis:
@@ -284,7 +294,9 @@ class visu_matplotlib:
         The 'maxcountrydisplayed' (12 by default) largest locations get a
         slice each, and AllVisu gathers the others into a 'SumOthers' slice,
         with every location under 2 % of the total, whose percentage would be
-        written over its neighbours'. The legend lists the slices drawn.
+        written over its neighbours'. A slice under 5 % of the total
+        (PIE_LABELSHARE) has its percentage in the legend only, which lists
+        every slice drawn with its share.
 
         Returns
         -------
@@ -306,10 +318,21 @@ class visu_matplotlib:
         # latter the slices took the default cycle, and the colour of each
         # location and the white of 'SumOthers' were lost. The thin edge keeps
         # the white slice visible.
-        ax =  input.plot(kind="pie",y=which, colors=list(color), autopct='%1.1f%%', legend=True,
+        # the percentage is written on a slice of PIE_LABELSHARE or more only:
+        # the labels of the thinner ones fell over one another
+        # ax =  input.plot(kind="pie",y=which, colors=list(color), autopct='%1.1f%%', legend=True,
+        ax =  input.plot(kind="pie",y=which, colors=list(color), legend=True,
+        autopct=lambda p: f'{p:.1f}%' if p >= 100*PIE_LABELSHARE else '',
+        # 0.7 of the radius rather than 0.6, where a slice is wider: the
+        # labels of two neighbouring slices of 5 to 9 % touched at 0.6 once
+        # the chart was printed at a column's width
+        pctdistance=0.7,
         title=title, ylabel='', labeldistance=None,ax=ax,
         wedgeprops={'edgecolor': '#BBBBBB', 'linewidth': 0.5})
-        ax.legend(bbox_to_anchor=(1., 0.9), loc='upper left',title=which)
+        total = input[which].sum()
+        labels = [f'{w} ({100*v/total:.1f}%)' for w, v in zip(input.index, input[which])]
+        # ax.legend(bbox_to_anchor=(1., 0.9), loc='upper left',title=which)
+        ax.legend(labels, bbox_to_anchor=(1., 0.9), loc='upper left',title=which)
         ax.set_title(title)
         if return_pltaxis:
             return ax
@@ -574,15 +597,18 @@ class visu_matplotlib:
         input = input[
             input['from_db'].astype(bool)
             ]
+        # borders of a quarter of a point (MAP_BORDER), the thinnest line
+        # publishers advise for print: at 0.2 they fell below it once a map
+        # was printed at its size
         if not input_missing.empty:
             plot = input_missing.plot(
                 ax=ax,
                 color='#FCE4EC',
                 edgecolor='black',
-                linewidth=0.2,
+                linewidth=MAP_BORDER,
             )
             ax.text(0.5, 0.05, "In pink: no data available",
-            ha='center', va='bottom', color='#E91E63', fontsize=10, transform=ax.transAxes,
+            ha='center', va='bottom', color='#E91E63', fontsize='medium', transform=ax.transAxes,
             bbox={'facecolor': 'white', 'edgecolor': 'none', 'alpha': 0.8, 'pad': 3})
 
         plot = input.plot(
@@ -593,7 +619,7 @@ class visu_matplotlib:
             vmin=min_col,
             vmax=max_col,
             edgecolor='black',
-            linewidth=0.2,
+            linewidth=MAP_BORDER,
             legend_kwds={
                 'label': which,
                 'orientation': "horizontal",
@@ -623,7 +649,7 @@ class visu_matplotlib:
                     xy=(pt.x, pt.y),
                     ha='center',
                     va='center',
-                    fontsize=6,
+                    fontsize='xx-small',
                     color='black',
                     path_effects=[pe.withStroke(linewidth=1.5, foreground='white')],
                 )
@@ -633,7 +659,7 @@ class visu_matplotlib:
         formatter.set_powerlimits((-2, 3))
 
         cbar.xaxis.set_major_formatter(formatter)
-        cbar.tick_params(labelsize=8)
+        cbar.tick_params(labelsize='small')
 
         ax.set_axis_off()
         ax.set_title(title)
@@ -662,7 +688,7 @@ class visu_matplotlib:
             # map, under the note rather than across it
             cx.add_basemap(ax, crs=data_crs, source=source, headers=headers, attribution=False)
             ax.text(0.995, 0.005, TILE_ATTRIBUTION[tile], ha='right', va='bottom',
-                fontsize=6, color='#444444', transform=ax.transAxes,
+                fontsize='xx-small', color='#444444', transform=ax.transAxes,
                 bbox={'facecolor': 'white', 'edgecolor': 'none', 'alpha': 0.6, 'pad': 1})
         if return_pltaxis:
             return ax

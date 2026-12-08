@@ -76,7 +76,9 @@ class InputOption:
                         'guideline':[False,True],\
                          #does None need here 'scale':[None,'linear','log']
                         'scale':['linear','log'],\
-                        'maxlettersdisplayed':20,\
+                        # 25: every French department, US state or Spanish province
+                        # whole ("Alpes-de-Haute-Provence", 23); 20 cut Fig. 4's
+                        'maxlettersdisplayed':25,\
                         'maxcountrydisplayed':12,\
                         'pyvoalogo':[False,True],\
                         'return_pltaxis':[True,False],\

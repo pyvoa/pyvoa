@@ -68,6 +68,16 @@ FIGDIR = _default_figdir()
 # savefig resolution, 100 dpi by default. Elsevier asks for at least 300 dpi
 # for such halftone artwork, so every figure is saved at 300.
 matplotlib.rcParams['savefig.dpi'] = 300
+# Every figure is drawn at the size the manuscript prints it, which the .tex
+# keeps (\includegraphics with no width): what is set here is what the reader
+# sees. pyvoa draws a 10 x 5 inch chart, which the submitted paper printed at
+# half that size or so, its 10-point type at 5 points (reviewers 1 and 2 of
+# the SoftwareX revision). At their printed size the type is 9 points, the
+# legend of a time series and the scale of a map 7.5 (pyvoa sizes them
+# relative to font.size), and the curves keep matplotlib's 1.5-point lines. The text of the manuscript is 390 TeX points
+# wide, 5.4 inches: no figure is wider.
+matplotlib.rcParams['font.size'] = 9
+TEXTWIDTH = 390 / 72.27    # inches
 
 # Nothing is factored out into a constant. Each listing spells its arguments
 # out literally, so that the .tex and this file can be diffed line by line; a
@@ -93,10 +103,18 @@ def banner(n: int, title: str, snippet: str) -> None:
     print("-" * 78)
 
 
-def save(pf, name: str) -> None:
-    """Write the current figure into ./figures/, whatever the backend."""
+def save(pf, name: str, size: tuple[float, float]) -> None:
+    """Write the current figure into ./figures/, whatever the backend.
+
+    A matplotlib chart is first given the size, in inches, at which the
+    manuscript prints it. Its axes are the outcome of the last call, which
+    front.savefig() writes; a bokeh chart has no figure to resize.
+    """
     FIGDIR.mkdir(parents=True, exist_ok=True)
     target = FIGDIR / name
+    chart = pf.__pyvoafront_instance__.outcome
+    if hasattr(chart, 'figure'):
+        chart.figure.set_size_inches(size)
     try:
         pf.savefig(str(target))
         print(f"    -> {target}")
@@ -121,7 +139,7 @@ def example_1(pf, vis: str) -> None:
     pf.setvis(vis)
     pf.plot(which='total_deaths', where='Western Europe',
             what='daily', option='smooth7')
-    save(pf, "fig2_timeseries_weu.pdf")
+    save(pf, "fig2_timeseries_weu.pdf", (TEXTWIDTH, 2.6))
 
 
 # ---------------------------------------------------------------------------
@@ -138,7 +156,7 @@ def example_2(pf, vis: str) -> None:
     # No what=: for a tot_ variable the cumulative value is what is mapped,
     # which is what the caption of Fig. 3 now claims.
     pf.map(which='tot_confirmed', where='G20', when='31/12/2021')
-    save(pf, "fig3_map_g20.pdf")
+    save(pf, "fig3_map_g20.pdf", (6.7, 4.2))
 
 
 # ---------------------------------------------------------------------------
@@ -154,7 +172,7 @@ def example_3(pf, vis: str) -> None:
     pf.setvis(vis)
     pf.setwhom('spf')
     pf.hist(which='cur_hosp',when='31/12/2021',option='normalize:pop1M')
-    save(pf, "fig4_hist_spf.pdf")
+    save(pf, "fig4_hist_spf.pdf", (4.5, 2.9))
 
     # The manuscript follows Fig. 4 with the frame the very same selection
     # returns, printed as a console session: the figure and the table behind it
@@ -217,7 +235,7 @@ def example_4(pf, vis: str) -> None:
     # ebolardc is read from its provider only, never archived: the date pins
     # the figure, which would otherwise follow the latest situation report.
     pf.hist(which='tot_confirmed', typeofhist='pie', when='01/10/2026')
-    save(pf, "fig5_ebola_drc.pdf")
+    save(pf, "fig5_ebola_drc.pdf", (3.8, 3.8))
 
 
 # ---------------------------------------------------------------------------
@@ -281,6 +299,7 @@ def example_6(pf, vis: str) -> None:
     without delaying them.
     """
     banner(6, "wastewater against cases and hospital admissions (Fig. 6)", """
+        import matplotlib.dates as mdates
         import matplotlib.pyplot as plt
         import pandas as pd
 
@@ -303,14 +322,19 @@ def example_6(pf, vis: str) -> None:
                              for k in ('confirmed cases', 'hospital admissions')},
                             index=lags)
 
-        fig, (left, right) = plt.subplots(1, 2, figsize=(10, 3.6),
-                                          width_ratios=(2.2, 1))
-        (weekly / weekly.max()).plot(ax=left, xlabel='',
-                                     ylabel='weekly mean / its maximum')
-        corr.plot(ax=right, marker='o', legend=False,
-                  xlabel='weeks after the wastewater',
-                  ylabel='correlation with wastewater')
+        fig, (left, right) = plt.subplots(1, 2, figsize=(5.2, 2.7),
+                                          width_ratios=(2, 1), layout='constrained')
+        (weekly / weekly.max()).plot(ax=left, xlabel='', legend=False, x_compat=True,
+                                     rot=0, ylabel='weekly mean / its maximum')
+        months = mdates.MonthLocator(bymonth=range(1, 13, 2))
+        left.xaxis.set_major_locator(months)
+        left.xaxis.set_major_formatter(mdates.ConciseDateFormatter(months))
+        corr.plot(ax=right, marker='o', legend=False, xticks=range(-2, 5, 2),
+                  xlabel='lag (weeks)', ylabel='correlation with wastewater')
+        fig.legend(*left.get_legend_handles_labels(), loc='outside upper center',
+                   ncol=3)
     """)
+    import matplotlib.dates as mdates
     import matplotlib.pyplot as plt
     import pandas as pd
 
@@ -333,13 +357,17 @@ def example_6(pf, vis: str) -> None:
                          for k in ('confirmed cases', 'hospital admissions')},
                         index=lags)
 
-    fig, (left, right) = plt.subplots(1, 2, figsize=(10, 3.6),
-                                      width_ratios=(2.2, 1))
-    (weekly / weekly.max()).plot(ax=left, xlabel='',
-                                 ylabel='weekly mean / its maximum')
-    corr.plot(ax=right, marker='o', legend=False,
-              xlabel='weeks after the wastewater',
-              ylabel='correlation with wastewater')
+    fig, (left, right) = plt.subplots(1, 2, figsize=(5.2, 2.7),
+                                      width_ratios=(2, 1), layout='constrained')
+    (weekly / weekly.max()).plot(ax=left, xlabel='', legend=False, x_compat=True,
+                                 rot=0, ylabel='weekly mean / its maximum')
+    months = mdates.MonthLocator(bymonth=range(1, 13, 2))
+    left.xaxis.set_major_locator(months)
+    left.xaxis.set_major_formatter(mdates.ConciseDateFormatter(months))
+    corr.plot(ax=right, marker='o', legend=False, xticks=range(-2, 5, 2),
+              xlabel='lag (weeks)', ylabel='correlation with wastewater')
+    fig.legend(*left.get_legend_handles_labels(), loc='outside upper center',
+               ncol=3)
 
     print(textwrap.indent(corr.round(2).to_string(), "    "))
     for k in corr:

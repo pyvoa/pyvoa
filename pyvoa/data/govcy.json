@@ -1,4 +1,7 @@
 {
+  "disease": "COVID-19",
+  "licence": "CC BY 4.0",
+  "provider": "Government of Cyprus",
   "header": "Cyprus",
     "geoinfo": {
     "granularity": "country",

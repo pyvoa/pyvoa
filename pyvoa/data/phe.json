@@ -1,4 +1,7 @@
 {
+  "disease": "COVID-19",
+  "licence": "OGL v3.0",
+  "provider": "Public Health England / UKHSA",
   "header": "Public Health England",
     "geoinfo": {
     "granularity": "subregion",
@@ -14,7 +17,7 @@
   	 "columns": [
         {"name":"where","alias":"areaCode"},
         {"name":"date"},
-		{"alias":"cumDeaths28DaysByDeathDate","name":"tot_deaths"}
+		{"alias":"cumDeaths28DaysByDeathDate","name":"tot_deaths", "description": "Cumulative number of deaths of people who died within 28 days of their first positive COVID-19 test, whatever the cause, per lower-tier local authority of residence, by date of death, as published by UKHSA (ex-PHE)."}
 	 ]
 	},
     {	
@@ -25,7 +28,7 @@
   	 "columns": [
         {"name":"where","alias":"areaCode"},
         {"name":"date"},
-		{"alias":"cumCasesBySpecimenDate","name":"tot_cases"}
+		{"alias":"cumCasesBySpecimenDate","name":"tot_cases", "description": "Cumulative number of COVID-19 cases (lab-confirmed positive tests, plus in England lateral flow tests not contradicted by PCR within 72 hours), per lower-tier local authority of residence, by specimen date, as published by UKHSA (ex-PHE); England counts reinfections from 2022."}
 	 ]
 	},
     {	
@@ -36,7 +39,7 @@
   	 "columns": [
         {"name":"where","alias":"areaCode"},
         {"name":"date"},
-		{"alias":"cumLFDTestsBySpecimenDate","name":"tot_tests"}
+		{"alias":"cumLFDTestsBySpecimenDate","name":"tot_tests", "description": "Cumulative number of rapid lateral flow test results (positive, negative or void) processed, per lower-tier local authority in England, by specimen date, as published by UKHSA (ex-PHE); PCR tests are not included."}
 	 ]
 	},
     {	
@@ -47,7 +50,7 @@
   	 "columns": [
         {"name":"where","alias":"areaCode"},
         {"name":"date"},
-		{"alias":"cumPeopleVaccinatedFirstDoseByVaccinationDate","name":"tot_vacc1"}
+		{"alias":"cumPeopleVaccinatedFirstDoseByVaccinationDate","name":"tot_vacc1", "description": "Cumulative number of people who received a first dose of a COVID-19 vaccine, per lower-tier local authority of residence, by vaccination date, as published by UKHSA (ex-PHE) from the national immunisation records."}
 	 ]
 	},
     {	
@@ -58,7 +61,7 @@
   	 "columns": [
         {"name":"where","alias":"areaCode"},
         {"name":"date"},
-		{"alias":"cumPeopleVaccinatedSecondDoseByVaccinationDate","name":"tot_vacc2"}
+		{"alias":"cumPeopleVaccinatedSecondDoseByVaccinationDate","name":"tot_vacc2", "description": "Cumulative number of people who received a second dose of a COVID-19 vaccine, per lower-tier local authority of residence, by vaccination date, as published by UKHSA (ex-PHE) from the national immunisation records."}
 	 ]
 	}
   ]

@@ -1,4 +1,7 @@
 {
+  "disease": "COVID-19 (SARS-CoV-2 in wastewater)",
+  "licence": "Licence Ouverte / Etalab 2.0",
+  "provider": "Santé publique France (SUM'Eau)",
   "header": "sumeau, 'Surveillance du Sars-Cov-2 dans les eaux usées' selected",
   "geoinfo": {
     "granularity": "country",

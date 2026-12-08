@@ -1,4 +1,7 @@
 {
+  "disease": "COVID-19",
+  "licence": "GPL-3.0 (DSSG compilation; DGS data without a published licence)",
+  "provider": "Direção-Geral da Saúde, via DSSG Portugal",
   "header": "dgs",
     "geoinfo": {
     "granularity": "region",
@@ -23,7 +26,8 @@
 			"alias":"data",
 			"name":"date"
              	       },
-		       {"alias":"confirmados_1","name":"tot_cases","cumulative":true}
+		       {"alias":"confirmados_14","name":"cur_cases_14d",
+		        "description":"Number of COVID-19 cases in the 14 days before each weekly DGS release, per district (its municipalities summed), computed by DSSG from DGS's rounded 14-day incidence per 100,000 and the municipal population; not cumulative."}
 	 ]
 	}
   ]

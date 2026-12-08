@@ -14,6 +14,7 @@ https://pyvoa.org/
 """
 
 import datetime as dt
+import difflib
 import re
 
 import geopandas as gpd
@@ -31,14 +32,214 @@ from pyvoa.tools import (
    dumppkl,
    extract_dates,
    flat_list,
+   get_live_mode,
    getnonnegfunc,
    info,
    kwargs_values_testing,
+   pklexists,
    readpkl,
+   tostdstring,
    verb,
 )
 
 _quiet_chained_assignment()
+
+
+def is_cumulative(name):
+    """Return whether a variable is named as a running total.
+
+    pyvoa names its cumulative variables ``tot_...`` or ``total_...``; the
+    default ``which`` of ``get()`` rests on the same rule.
+
+    Parameters
+    ----------
+    name : str
+        The name of the variable.
+
+    Returns
+    -------
+    bool
+        True if the name starts with ``tot_`` or ``total_``.
+    """
+    return str(name).startswith(('tot_', 'total_'))
+
+
+# the longest gap, in days, over which a running total is interpolated
+MAX_INTERPOLATED_GAP = 31
+
+
+def fill_gaps(values, cumulative):
+    """Return one location's series with the days its source left empty filled.
+
+    A running total is interpolated linearly between two published values: a
+    day, or a week, that the source skipped then takes its share of the
+    increase reported at the end of the gap, instead of an increase of zero
+    followed by the whole of it at once, and the total is unchanged. A gap of
+    more than ``MAX_INTERPOLATED_GAP`` days is not interpolated: a constant
+    pace over months of silence (816 days in one of owid's vaccination series)
+    would be invented, so the last value is kept, as for any other variable.
+    After its last published value a series keeps that value; before its
+    first it has none, as filling backwards gave sumeau's ratio54, measured
+    from February 2024, as a constant over the 18 months before.
+
+    Parameters
+    ----------
+    values : pandas.Series
+        The values of one location, in date order, one row a day.
+    cumulative : bool
+        Whether the series is a running total, see :func:`is_cumulative`.
+
+    Returns
+    -------
+    pandas.Series
+        The series with its gaps filled, on the same index.
+    """
+    if cumulative and values.dtype.kind in 'fiu' and values.isna().any():
+        values = pd.Series(values.to_numpy(dtype=float, na_value=np.nan),
+                           index=values.index, name=values.name)
+        missing = values.isna()
+        # the length of the gap each empty day belongs to
+        gap = missing.groupby((~missing).cumsum()).transform('sum')
+        interpolated = values.interpolate(limit_area='inside')
+        values = interpolated.where(~missing | (gap <= MAX_INTERPOLATED_GAP))
+    return values.ffill()
+
+
+def read_when(when):
+    """Return the dates a 'when' argument asks for.
+
+    Parameters
+    ----------
+    when : str or None
+        A date, ``dd/mm/yyyy``, or a range, ``dd/mm/yyyy:dd/mm/yyyy`` with
+        either side possibly left empty; see :func:`pyvoa.tools.extract_dates`,
+        which checks them.
+
+    Returns
+    -------
+    tuple or None
+        None when no date is asked for, else ``(first, last, single)``: the
+        first and last dates as ``pandas.Timestamp``, None for a side of the
+        range left empty, and whether a single date was asked for, in which
+        case first and last are that date.
+    """
+    if not when or when == ['']:
+        return None
+    first, last = extract_dates(when)
+
+    def stamp(day):
+        # a Timestamp spans 1678 to 2261: a date beyond is moved anyway
+        return pd.Timestamp(min(max(day, dt.date(1678, 1, 1)), dt.date(2261, 12, 31)))
+
+    sides = when.split(':')
+    if len(sides) == 1:
+        return stamp(last), stamp(last), True
+    return (stamp(first) if sides[0] else None,
+            stamp(last) if sides[1] else None, False)
+
+
+def starts_later(dates, data_first, what, options):
+    """Return why a quantity has no value on the first dates of the data.
+
+    Parameters
+    ----------
+    dates : pandas.Series
+        The dates on which one location at least has a value of the quantity.
+    data_first : pandas.Timestamp
+        The first date with data, for the same locations.
+    what : str
+        'current', 'daily' or 'weekly'.
+    options : list of str
+        The options applied.
+
+    Returns
+    -------
+    str
+        An aside for the messages of :func:`settle_when` -- " (the data start
+        on 16/01/2025, and a series has no 'daily' value on its first day)" --,
+        or '' when the quantity starts with the data.
+    """
+    if dates.empty or pd.isna(data_first) or dates.min() <= data_first:
+        return ''
+    reasons = []
+    if 'smooth7' in options:
+        reasons.append("no 'smooth7' value over its first six days")
+    if what == 'daily':
+        reasons.append("no 'daily' value on its first day")
+    elif what == 'weekly':
+        reasons.append("no 'weekly' value over its first seven days")
+    because = ', and a series has ' + ' and '.join(reasons) if reasons else ''
+    return f" (the data start on {data_first:%d/%m/%Y}{because})"
+
+
+def settle_when(dates, asked, name, why=''):
+    """Return the first and last dates of a query, among those with a value.
+
+    A query reads the dates on which one of its locations at least has a
+    value of the quantity asked for, which may start after the data do:
+    'daily' has no value on the first date, 'weekly' none over the first
+    seven. Without a date asked for, the query takes them all. A single date
+    outside them is moved to the nearest one, and a range cut to them, with a
+    warning; a side of the range left empty is cut without one. A range with
+    none of them is refused.
+
+    Parameters
+    ----------
+    dates : pandas.Series
+        The dates on which one location at least has a value.
+    asked : tuple or None
+        What :func:`read_when` made of 'when'.
+    name : str
+        The quantity, as get() names its column, for the messages.
+    why : str, optional
+        Why its values start after the data, see :func:`starts_later`.
+
+    Returns
+    -------
+    tuple of pandas.Timestamp
+        The first and last dates of the query, twice the same for one date.
+
+    Raises
+    ------
+    PyvoaError
+        If the quantity has no value at all, or none over the range asked for.
+    """
+    if dates.empty:
+        raise PyvoaError(f"No value of '{name}' for the locations asked for.")
+    first, last = dates.min(), dates.max()
+    if asked is None:
+        return first, last
+    beg, end, single = asked
+    day = '%d/%m/%Y'
+    if single:
+        if beg < first:
+            PyvoaWarning(f"No value of '{name}' before {first:{day}}{why}: "
+                         f"{first:{day}} is considered.")
+            return first, first
+        if beg > last:
+            PyvoaWarning(f"No value of '{name}' after {last:{day}}: {last:{day}} is considered.")
+            return last, last
+        return beg, end
+    before = end is not None and end < first
+    if before or (beg is not None and beg > last):
+        if beg is None:
+            span = f'up to {end:{day}}'
+        elif end is None:
+            span = f'from {beg:{day}} on'
+        else:
+            span = f'from {beg:{day}} to {end:{day}}'
+        raise PyvoaError(f"No value of '{name}' {span}{why if before else ''}: "
+                         f"its values run from {first:{day}} to {last:{day}}.")
+    if beg is None or beg < first:
+        if beg is not None:
+            PyvoaWarning(f"No value of '{name}' before {first:{day}}{why}: "
+                         f"the range starts on {first:{day}}.")
+        beg = first
+    if end is None or end > last:
+        if end is not None:
+            PyvoaWarning(f"No value of '{name}' after {last:{day}}: the range ends on {last:{day}}.")
+        end = last
+    return beg, end
 
 
 class GPDBuilder:
@@ -69,7 +270,8 @@ class GPDBuilder:
             True, the default, parses the database at once. False leaves it
             unparsed, for ``front.setwhom(reload=False)``, which reads the data
             back from the pickles instead: the parser is then only built if
-            something asks for it, through :meth:`get_parserdb`.
+            something asks for it, through :meth:`get_parserdb` -- as
+            :meth:`factory` does when there is no pickle to read.
         """
         if db_name is not None:
             verb("Init of geopd_builder.GPDBuilder()")
@@ -152,30 +354,38 @@ class GPDBuilder:
        data with the list :meth:`listwhich` gives and both answers of
        :meth:`listwhere`, the geometry with the description of the locations.
        With ``reload=False``, reads them back instead, without parsing: build
-       the GPDBuilder with ``parse=False`` for that. Either way, builds the
+       the GPDBuilder with ``parse=False`` for that. A database never saved on
+       this machine -- a first session, a fresh cache -- has no pickle to read:
+       it is parsed and saved then, as with ``reload=True``, and
+       :attr:`reload` says so afterwards. Either way, builds the
        AllVisu that draws them, and keeps the two lists for
-       :meth:`getsavedlists`.
+       :meth:`getsavedlists`. A database parsed in live mode has pickles of
+       its own (``<db>_live.pkl``), so that ``reload=False`` reads back the
+       parse of the mode in force, never the other's.
 
        Parameters
        ----------
        reload : bool
-           True, the default, parses and saves; False reads the saved pickles.
+           True, the default, parses and saves; False reads the saved pickles,
+           or parses and saves if there are none.
 
        Returns
        -------
        tuple
            (the data, without its geometry; one 'where'/'geometry' row per
            location; the AllVisu).
-
-       Raises
-       ------
-       PyvoaError
-           With ``reload=False``, if the database was never saved on this
-           machine.
        """
-       f = self.db+'.pkl'
+       # the live parse has pickles of its own: shared, a live parse left its
+       # data where reload=False read them back in archive mode, unannounced
+       # f = self.db+'.pkl'
+       f = self.db+('_live' if get_live_mode() else '')+'.pkl'
        self.namepkldata = 'data'+f
        self.namepklgeo  = 'geo'+f
+       if not reload and not (pklexists(self.namepkldata) and pklexists(self.namepklgeo)):
+          # nothing saved on this machine yet: a script or a notebook asking
+          # reload=False for its speed would fail on a fresh installation
+          info(f"{self.db} has not been parsed on this machine yet: parsing it now.")
+          reload = True
        if reload:
           data, geo=self.split_data_geo(self.get_parserdb().get_maingeopandas())
           datadata = {}
@@ -319,7 +529,10 @@ class GPDBuilder:
         """Expand a list of locations into the individual places it covers.
 
         A region name is replaced by the subregions it contains, so that a
-        selection such as 'Occitanie' becomes the departements below it. Names
+        selection such as 'Occitanie' becomes the departements below it. A
+        code becomes the name of its unit, regardless of case: at subregion
+        granularity a subregion's ('11' is the Aude, not Île-de-France), at
+        region granularity a region's. Names
         already at the requested level are kept as they are.
 
         Parameters
@@ -344,20 +557,35 @@ class GPDBuilder:
         exploded = []
         for i in listloc:
             if typeloc == 'subregion':
-                if self.geo.is_region(i):
+                # a code is read as a subregion's: '11' is the Aude, not
+                # Île-de-France, whose region code it is too; the name the
+                # geography gives replaces the code, since the selection below
+                # compares names
+                sub = self.geo.is_subregion(i)
+                if sub and tostdstring(sub) != tostdstring(i):
+                    tmp = sub
+                elif self.geo.is_region(i):
                     i = [self.geo.is_region(i)]
                     tmp = self.geo.get_subregions_from_list_of_region_names(i,output='name')
-                elif self.geo.is_subregion(i):
-                   tmp = i
+                elif sub:
+                    # tmp = i
+                    tmp = sub
                 else:
                     raise PyvoaError(i + ': not subregion nor region ... what is it ?')
             elif typeloc == 'region':
                 tmp = self.geo.get_region_list()
+                codes = tmp.code_region.astype(str).str.upper()
 
-                if i.isdigit():
-                    tmp = list(tmp.loc[tmp.code_region==i]['name_region'])
+                # if i.isdigit():
+                if (codes == i.upper()).any():
+                    # a region's code, regardless of case ('PT.LI', 'pt.li')
+                    tmp = list(tmp.loc[codes == i.upper()]['name_region'])
                 elif self.geo.is_region(i):
-                    tmp = self.geo.get_regions_from_macroregion(name=i,output='name')
+                    # the geography's own name: get_regions_from_macroregion
+                    # compares it as written, and 'lisboa' brought back
+                    # "Portugal continental" with Lisboa
+                    # tmp = self.geo.get_regions_from_macroregion(name=i,output='name')
+                    tmp = self.geo.get_regions_from_macroregion(name=self.geo.is_region(i),output='name')
                     if self.currentmetadata['geoinfo']['iso3'] in ['USA', 'FRA', 'ESP', 'PRT']:
                         tmp = tmp[:-1]
                 else:
@@ -566,9 +794,20 @@ class GPDBuilder:
                 # dates) took more memory than the machine had
                 # temp["geometry"] = temp["geometry"].buffer(0)
                 geometryjoined = temp.loc[temp.date == temp.date.max()]["geometry"].buffer(0).unary_union
+                if has_normalize:
+                    # the rate of a grouping is the count of the members whose
+                    # population is known over that population: a member
+                    # without one is left out of both, as normbypop() says.
+                    # Its count used to go into the sum alone -- Puerto Rico's,
+                    # Guam's... raised jhu-usa's rate by 0.56% (reviewer 4)
+                    temp = temp.loc[temp['population'].notna()]
                 # a location with no value on a date counts with its last one
-                # (Olivier Dadoun, d7197e3: the histograms of sumall)
-                temp[which] = temp.groupby('where')[which].ffill()
+                # (Olivier Dadoun, d7197e3: the histograms of sumall), a
+                # running total with its value interpolated over a gap
+                # temp[which] = temp.groupby('where')[which].ffill()
+                for c in ([which] if isinstance(which, str) else which):
+                    temp[c] = temp.groupby('where')[c].transform(
+                        lambda s, c=c: fill_gaps(s, is_cumulative(c)))
                 temp = temp.groupby(['date'])[which].sum(min_count=1).reset_index()
                 temp['where'] = len(temp)*[wherejoined]
                 temp['code'] = len(temp)*[codejoined]
@@ -601,11 +840,19 @@ class GPDBuilder:
        particular 'nonneg', which redistributes values so as to remove the
        negative ones.
 
-       The 'when' range cuts the database and a frame passed as 'input' alike.
-       A single date is only selected at the very end, once 'daily' and
-       'weekly' have been computed, so that it keeps a day before it to be
-       differenced against. 'normalize:...' writes its rate to a column of its
-       own, '<which> normalize:...'.
+       The days a source left empty are filled first, location by location,
+       by :func:`fill_gaps`. The options and the 'daily' and 'weekly'
+       differences are then computed over the whole series, and the 'when'
+       range, or single date, is only cut at the very end, from the database
+       and from a frame passed as 'input' alike: the first days of the range
+       keep the days before them to be differenced and smoothed against. The
+       first day of a series has no 'daily' value, its first seven no 'weekly'
+       one, its first six no 'smooth7' one. 'when' is settled on the dates on
+       which one of the locations asked for at least has a value of what is
+       handed out (:func:`settle_when`): a date outside them is moved to the
+       nearest one, a range cut to them, a range with none refused.
+       'normalize:...' writes its rate to a column of its own,
+       '<which> normalize:...'.
        """
        defaultargs = InputOption().d_batchinput_args
        # normbypop() names the locations without a population once per call
@@ -622,6 +869,23 @@ class GPDBuilder:
        # what  = kwargs.get('what')
        when  = kwargs.get('when')
        where = kwargs.get('where')
+       # a variable the table does not hold is named here, with the closest
+       # one there is; it used to surface as a bare KeyError from pandas, as
+       # owid's 'gdp_per_capita', which pyvoa calls 'total_gdp_per_capita'
+       if kwargs['kwargsuser']['input'].empty:
+           available = list(self.listwhich(self.db))
+       else:
+           available = [c for c in input.columns if c not in ('date', 'where', 'code', 'geometry')]
+       unknown = [w for w in flat_list(which) if w not in available]
+       if unknown:
+           close = {w: difflib.get_close_matches(str(w), available, n=1) for w in unknown}
+           hints = [f"'{w}' (did you mean '{c[0]}'?)" if c else f"'{w}'"
+                    for w, c in close.items()]
+           if kwargs['kwargsuser']['input'].empty:
+               where_to_look = ' in ' + str(self.db) + ': listwhich() gives the ones available.'
+           else:
+               where_to_look = ': your table has ' + ', '.join(map(str, available)) + '.'
+           raise PyvoaError('Unknown variable ' + ', '.join(hints) + where_to_look)
        if kwargs['kwargsuser']['input'].empty:
            remove_all_execept_which = [x for x in self.listwhich(self.db) if x not in which]
            input = input.drop(columns=remove_all_execept_which)
@@ -649,7 +913,9 @@ class GPDBuilder:
                 values |= set(self.get_available_keywords())
 
             def carried(g):
-                g = g.droplevel(0).reindex(all_dates).ffill()
+                g = g.droplevel(0).reindex(all_dates)
+                for c in g.columns:
+                    g[c] = fill_gaps(g[c], c in values and is_cumulative(c))
                 labels = [c for c in g.columns if c not in values]
                 g[labels] = g[labels].bfill()
                 return g
@@ -665,37 +931,26 @@ class GPDBuilder:
        if not pd.api.types.is_datetime64_any_dtype(input['date']):
           input['date'] = pd.to_datetime(input['date'], errors='coerce')
 
-       when_beg_data, when_end_data = input.date.min().date(), input.date.max().date()
-       when_beg, when_end = dt.date(1, 1, 1), dt.date.today()
-
-       if when:
-           when_beg, when_end = extract_dates(when)
-           if when_beg < when_beg_data:
-                when_beg = when_beg_data
-                PyvoaWarning("No available data before "+str(when_beg_data) + ' - ' + str(when_beg) + ' is considered')
-           if when_end > when_end_data:
-                when_end = when_end_data
-                PyvoaWarning("No available data after "+str(when_end_data) + ' - ' + str(when_end) + ' is considered')
-       else:
-            when_beg, when_end = input.date.min(), input.date.max()
-       when_beg = pd.Timestamp(when_beg)
-       when_end = pd.Timestamp(when_end)
-
-       when_beg_data, when_end_data = when_beg, when_end
-
-       kwargs['when']=[when_beg_data.strftime("%d/%m/%Y")+':'+when_end_data.strftime("%d/%m/%Y")]
+       # 'when' is read here and settled at the very end (settle_when), on
+       # the dates the quantity asked for has a value: the first date of the
+       # data has no 'daily' value, and a single date before it used to be
+       # moved at one end only, which left an empty range
+       # when_beg_data, when_end_data = input.date.min().date(), input.date.max().date()
+       when_asked = read_when(when)
 
        bypopvalue = None
        #datesunique = list(input.date.unique())
-       # A single date is selected at the very end, once 'daily' and 'weekly'
-       # have been computed: cut here, the day would have no day before it to
-       # be differenced against, and every daily value would come out NaN.
-       if when_beg != when_end:
-           kwargs['input'] = input.loc[(input.date>=when_beg)&(input.date<=when_end)]
-       else:
-           kwargs['input'] = input
+       # The 'when' range, like a single date, is cut at the very end, once
+       # 'daily', 'weekly' and 'smooth7' have been computed. Cut here, its
+       # first day had no day before it to be differenced against, and its
+       # first week was smoothed over the days of the range alone: a steady
+       # ten cases a day came out as zero over the first seven days.
+       # if when_beg != when_end:
+       #     kwargs['input'] = input.loc[(input.date>=when_beg)&(input.date<=when_end)]
+       # else:
+       kwargs['input'] = input
 
-       # 'input' must carry the cut made above: the rest reads it, not kwargs
+       # 'input' must be the whole table: the rest reads it, not kwargs
        if kwargs['kwargsuser']['input'].empty:
           input = self.whereclustered(**kwargs)
        else:
@@ -713,13 +968,16 @@ class GPDBuilder:
 
        prefix = ['date', 'where']
        suffix = ['code','geometry']
+       # the first date with data for the locations asked for: a quantity
+       # that starts later, as 'daily' does, says why (settle_when)
+       data_first = input.loc[input[which].notna().any(axis=1), 'date'].min()
        for w in which:
            option = kwargs.get('option',defaultargs['option'][0])
-           # a day without a value takes the last one before it; the days
-           # before a location's first value stay missing. Filled backwards,
-           # they took that first value: sumeau's ratio54, measured from
-           # February 2024, read as a constant over the 18 months before.
-           input[w] = input.groupby('where', observed=True)[w].ffill()
+           # a day without a value is filled from the days around it, a
+           # running total interpolated, anything else carried forward; the
+           # days before a location's first value stay missing (fill_gaps)
+           input[w] = input.groupby('where', observed=True)[w].transform(
+               fill_gaps, cumulative=is_cumulative(w))
 
            #kwargs['input'] = input
            #if kwargs['kwargsuser']['input'].empty:
@@ -745,12 +1003,10 @@ class GPDBuilder:
                    temppd = getnonnegfunc(temppd, w)
                elif o == 'smooth7':
                     temppd[w] = temppd[w].astype(float)
-                    observed = temppd[w].notna()
-                    temppd.loc[:,w] = temppd.groupby(['where'])[w].rolling(7,min_periods=7).mean().reset_index(level=0,drop=True)
                     # the first six days of a series have no full week behind
-                    # them and take the first full week's mean; the days
-                    # before the series starts stay missing
-                    temppd.loc[:,w] = temppd.groupby('where', observed=True)[w].bfill().where(observed)
+                    # them and no mean. They took the first full week's, which
+                    # 'daily' then turned into six days of zero.
+                    temppd.loc[:,w] = temppd.groupby(['where'])[w].rolling(7,min_periods=7).mean().reset_index(level=0,drop=True)
                     temppd = temppd.reset_index(drop=True)
                elif o == 'sumall':
                     if 'geometry' in list(temppd.columns):
@@ -782,16 +1038,34 @@ class GPDBuilder:
 
            windows = InputOption().windows
            for k,v in windows.items():
+               # the first day of a series has nothing to be differenced
+               # against, its first seven days for 'weekly': no value. They
+               # took the next difference of the same location, a value the
+               # source never gave.
                input.loc[:,w+k]  = input.groupby('where')[w].diff(v)
-               # the first day(s) of a series, which have nothing to be
-               # differenced against, take the next difference of the same
-               # location; before the series starts, nothing
-               input.loc[:,w+k]  = input.groupby('where', observed=True)[w + k].bfill().where(input[w].notna())
                if bypopvalue is not None:
                   input = self.normbypop(input, w+k ,bypopvalue)
 
-       if when_beg == when_end:
-          input = input[(input.date >= pd.to_datetime(when_beg)) & (input.date <= pd.to_datetime(when_end))]
+       # 'when' is settled on the dates at least one location has a value of
+       # what is handed out, the column front picks: '<which> <what>', or
+       # its normalised twin when there is one
+       what = kwargs.get('what', 'current')
+       if isinstance(what, list):
+           what = what[0]
+       options = [o for o in flat_list(kwargs.get('option', [''])) if o]
+       normalize = next((o for o in options if o.startswith('normalize:')), None)
+       served, names = [], []
+       for w in which:
+           column = w if what == 'current' else w + ' ' + what
+           names.append(' '.join([column] + options))
+           if normalize and column + ' ' + normalize in input.columns:
+               column += ' ' + normalize
+           served.append(column)
+       valued = input.loc[input[served].notna().any(axis=1), 'date']
+       when_beg, when_end = settle_when(valued, when_asked, ', '.join(names),
+                                        starts_later(valued, data_first, what, options))
+       kwargs['when'] = [when_beg.strftime("%d/%m/%Y")+':'+when_end.strftime("%d/%m/%Y")]
+       input = input[(input.date >= when_beg) & (input.date <= when_end)]
 
        if 'geometry' in input.columns:
          input = gpd.GeoDataFrame(input, geometry=input.geometry, crs='EPSG:4326').reset_index(drop=True)
@@ -876,7 +1150,8 @@ class GPDBuilder:
     nopop = sorted(uniquepandy.loc[uniquepandy[pop_field].isna(), 'where'].astype(str).unique())
     if nopop and nopop != getattr(self, '_nopop_warned', None):
         PyvoaWarning('No population is known for '+', '.join(nopop)
-                     +': their normalised values are left empty.')
+                     +': their normalised values are left empty, and a sum'
+                     +' normalised by population (sumall) leaves them out.')
     self._nopop_warned = nopop
     if pop_field not in pandy.columns:
         pandy = pd.merge(pandy,uniquepandy,on='where',how='outer')
@@ -965,63 +1240,66 @@ class GPDBuilder:
 
         return smoothed
 
-   def get_posteriors(self,sr, window=7, min_periods=1):
-        """Estimate the posterior distribution of the reproduction number Rt.
-
-        Bayesian day-by-day update over a grid of possible Rt values, with a
-        gamma prior and a Poisson likelihood whose rate follows from the
-        previous day's count and a serial interval of seven days. Adapted from
-        the kaggle notebook credited above the method.
-
-        Parameters
-        ----------
-        sr : pd.Series
-            the smoothed daily counts.
-        window : int
-            the smoothing window, kept for signature
-            compatibility.
-        min_periods : int
-            likewise.
-
-        Returns
-        -------
-        tuple
-            (posteriors over the Rt grid for each day, the log
-            likelihood of the series).
-        """
-        from scipy import stats as sps
-        # We create an array for every possible value of Rt
-        R_T_MAX = 12
-        r_t_range = np.linspace(0, R_T_MAX, R_T_MAX*100+1)
-
-        # Gamma is 1/serial interval
-        # https://wwwnc.cdc.gov/eid/article/26/6/20-0357_article
-        GAMMA = 1/7
-
-        lam = sr[:-1].values * np.exp(GAMMA * (r_t_range[:, None] - 1))
-
-        # Note: if you want to have a Uniform prior you can use the following line instead.
-        # I chose the gamma distribution because of our prior knowledge of the likely value
-        # of R_t.
-
-        # prior0 = np.full(len(r_t_range), np.log(1/len(r_t_range)))
-        prior0 = np.log(sps.gamma(a=3).pdf(r_t_range) + 1e-14)
-
-        likelihoods = pd.DataFrame(
-            # Short-hand way of concatenating the prior and likelihoods
-            data = np.c_[prior0, sps.poisson.logpmf(sr[1:].values, lam)],
-            index = r_t_range,
-            columns = sr.index)
-
-        # Perform a rolling sum of log likelihoods. This is the equivalent
-        # of multiplying the original distributions. Exponentiate to move
-        # out of log.
-        posteriors = likelihoods.rolling(window,
-                                     axis=1,
-                                     min_periods=min_periods).sum()
-        posteriors = np.exp(posteriors)
-
-        # Normalize to 1.0
-        posteriors = posteriors.div(posteriors.sum(axis=0), axis=1)
-
-        return posteriors
+   # get_posteriors() is called from nowhere: a Bayesian estimate of the
+   # reproduction number never wired to any option. Commented out, with the
+   # import of scipy it held, which pyvoa does not declare (December 2026).
+   # def get_posteriors(self,sr, window=7, min_periods=1):
+   #      """Estimate the posterior distribution of the reproduction number Rt.
+   #
+   #      Bayesian day-by-day update over a grid of possible Rt values, with a
+   #      gamma prior and a Poisson likelihood whose rate follows from the
+   #      previous day's count and a serial interval of seven days. Adapted from
+   #      the kaggle notebook credited above the method.
+   #
+   #      Parameters
+   #      ----------
+   #      sr : pd.Series
+   #          the smoothed daily counts.
+   #      window : int
+   #          the smoothing window, kept for signature
+   #          compatibility.
+   #      min_periods : int
+   #          likewise.
+   #
+   #      Returns
+   #      -------
+   #      tuple
+   #          (posteriors over the Rt grid for each day, the log
+   #          likelihood of the series).
+   #      """
+   #      from scipy import stats as sps
+   #      # We create an array for every possible value of Rt
+   #      R_T_MAX = 12
+   #      r_t_range = np.linspace(0, R_T_MAX, R_T_MAX*100+1)
+   #
+   #      # Gamma is 1/serial interval
+   #      # https://wwwnc.cdc.gov/eid/article/26/6/20-0357_article
+   #      GAMMA = 1/7
+   #
+   #      lam = sr[:-1].values * np.exp(GAMMA * (r_t_range[:, None] - 1))
+   #
+   #      # Note: if you want to have a Uniform prior you can use the following line instead.
+   #      # I chose the gamma distribution because of our prior knowledge of the likely value
+   #      # of R_t.
+   #
+   #      # prior0 = np.full(len(r_t_range), np.log(1/len(r_t_range)))
+   #      prior0 = np.log(sps.gamma(a=3).pdf(r_t_range) + 1e-14)
+   #
+   #      likelihoods = pd.DataFrame(
+   #          # Short-hand way of concatenating the prior and likelihoods
+   #          data = np.c_[prior0, sps.poisson.logpmf(sr[1:].values, lam)],
+   #          index = r_t_range,
+   #          columns = sr.index)
+   #
+   #      # Perform a rolling sum of log likelihoods. This is the equivalent
+   #      # of multiplying the original distributions. Exponentiate to move
+   #      # out of log.
+   #      posteriors = likelihoods.rolling(window,
+   #                                   axis=1,
+   #                                   min_periods=min_periods).sum()
+   #      posteriors = np.exp(posteriors)
+   #
+   #      # Normalize to 1.0
+   #      posteriors = posteriors.div(posteriors.sum(axis=0), axis=1)
+   #
+   #      return posteriors

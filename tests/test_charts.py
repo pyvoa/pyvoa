@@ -137,9 +137,41 @@ def test_matplotlib_map_is_drawn_and_saved(no_tile_download, tmp_path,
         return_pltaxis=True, pyvoalogo=False)
     # a tile, when asked for, is drawn under the shapes
     assert len(ax.images) == (1 if tile else 0)
+    # borders of a quarter of a point, the thinnest line advised for print
+    widths = {w for c in ax.collections for w in c.get_linewidths()}
+    assert widths == {0.25}
     name = tmp_path / "map.png"
     ax.figure.savefig(name, bbox_inches="tight")
     assert name.stat().st_size > 0
+    plt.close("all")
+
+
+def test_the_type_of_a_chart_follows_matplotlib_font_size(frame, no_tile_download):
+    # set in points, the axis labels, legends and map credits ignored
+    # rcParams['font.size']: the manuscript's figures, set to a larger type,
+    # kept 8-point legends and 6-point credits (reviewer 2, point 10)
+    from matplotlib import rc_context
+    from matplotlib.font_manager import FontProperties
+
+    from pyvoa.visu_matplotlib import visu_matplotlib
+
+    with rc_context({"font.size": 20}):
+        small, xxsmall = (FontProperties(size=s).get_size_in_points()
+                          for s in ("small", "xx-small"))
+        pf.setvis("matplotlib")
+        pf.plot(input=pf.get(input=frame, which="cur_rea"), which="cur_rea")
+        ax = plt.gcf().axes[0]
+        assert ax.xaxis.label.get_size() == ax.yaxis.label.get_size() == 20
+        assert {t.get_size() for t in ax.get_legend().get_texts()} == {small}
+        ax = visu_matplotlib().matplotlib_map(
+            input=_map_frame(["2021-03-01"]), which="cur_rea", title="",
+            tile="openstreet", typeofmap=["not dense"], projection="mercator",
+            return_pltaxis=True, pyvoalogo=False)
+        credit, = (t for t in ax.texts if "OpenStreetMap" in t.get_text())
+        assert credit.get_size() == xxsmall
+        colourbar = ax.figure.axes[-1]
+        assert {t.get_size() for t in colourbar.get_xticklabels()} == {small}
+    assert small > 16 > xxsmall > 11
     plt.close("all")
 
 
@@ -188,6 +220,28 @@ def test_map_of_an_in_house_frame_needs_no_database(no_tile_download, cache_dir,
     _saved(tmp_path, vis)
 
 
+@pytest.mark.parametrize("vis", ["matplotlib", "bokeh"])
+@pytest.mark.parametrize("chart", ["hist", "map"])
+def test_a_chart_of_the_first_date_draws_the_first_daily_value(
+        no_tile_download, cache_dir, monkeypatch, tmp_path, vis, chart):
+    """Draw the day after the first date, the first with a 'daily' value.
+
+    The first date of a series has nothing to be differenced against: a
+    histogram of it came out empty without a word, and a map failed on it.
+    """
+    monkeypatch.setattr(pf.__pyvoafront_instance__, "gpdbuilder", None)
+    pf.setvis(vis)
+    frame = _map_frame(pd.to_datetime(["2021-03-01", "2021-03-02", "2021-03-03"]))
+    getattr(pf, chart)(input=frame.drop(columns="code"), which="cur_rea",
+                       what="daily", when="01/03/2021")
+    if vis == "matplotlib":
+        titles = [ax.get_title() for ax in plt.gcf().axes]
+    else:
+        titles = [_saved(tmp_path, vis).read_text(encoding="utf-8")]
+    assert any("(02/03/2021)" in t for t in titles)
+    plt.close("all")
+
+
 def test_savefig_leaves_the_next_bokeh_chart_out_of_its_file(frame, tmp_path):
     """Write the file savefig() names, and that one only.
 
@@ -226,6 +280,40 @@ def test_hist_by_value_draws_values_that_are_all_equal(cache_dir, tmp_path, vis,
     pf.setvis(vis)
     pf.hist(input=_last_date_frame(values), which="cur_rea", typeofhist="value")
     _saved(tmp_path, vis)
+    plt.close("all")
+
+
+def test_pie_slices_have_colours_of_their_own_and_thin_ones_no_label(cache_dir):
+    # past twenty locations front's colours repeat, and two slices of the
+    # Ebola figure were the same grey; slices under 5 % had their labels
+    # written over one another (reviewer 3, point 10)
+    import matplotlib.colors as mcolors
+
+    # front colours the places in their order in the frame, from twenty
+    # colours: the large slices go to places twenty apart, which share one
+    names = [f"Zone {k:02d}" for k in range(30)]
+    large = (0, 20, 1, 21, 2, 22, 3, 23, 4, 24, 5, 25)
+    big = [20.0, 15.0, 12.0, 9.0, 7.0, 4.5, 4.0, 3.5, 3.0, 2.5, 2.2, 2.1]
+    shares = [big[large.index(k)] if k in large else 0.85 for k in range(30)]
+    frame = pd.DataFrame({
+        "date": pd.to_datetime(["2021-03-01"] * 30 + ["2021-03-02"] * 30),
+        "where": names * 2,
+        "cur_rea": [1.0] * 30 + shares,
+    })
+    pf.setvis("matplotlib")
+    pf.hist(input=frame, which="cur_rea", typeofhist="pie")
+    ax = plt.gcf().axes[0]
+    wedges = [p for p in ax.patches if p.__class__.__name__ == "Wedge"]
+    colours = [mcolors.to_hex(w.get_facecolor()) for w in wedges]
+    coloured = [c for c in colours if c != "#ffffff"]
+    assert len(coloured) == len(set(coloured))
+    labels = [t for t in ax.texts if t.get_text()]
+    assert labels and all(float(t.get_text().rstrip("%")) >= 5 for t in labels)
+    # written at 0.7 of the radius, where a slice is wider than at
+    # matplotlib's 0.6: the labels of 8.4 and 6.8 % touched in Fig. 5
+    assert all(np.hypot(*t.get_position()) == pytest.approx(0.7) for t in labels)
+    legend = [t.get_text() for t in ax.get_legend().get_texts()]
+    assert any(t.endswith("(4.5%)") for t in legend)
     plt.close("all")
 
 

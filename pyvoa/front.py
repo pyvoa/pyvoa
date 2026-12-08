@@ -58,6 +58,7 @@ from pyvoa.tools import (
     kwargs_values_testing,
     prioritize_keyword,
     set_live_mode,
+    shown_name,
 )
 
 # Aliased, and deliberately so. The loop at the foot of this module copies every
@@ -371,22 +372,38 @@ class front:
     def setwhom(self,base,**kwargs):
         """Select the database the following calls read from.
 
-        With ``reload=True``, the default, downloads it, parses it, builds its
+        With ``reload=True``, the default, parses its files, builds its
         geography and saves the result as pickles; with ``reload=False``, reads
         the table, the variables and the locations back from those pickles
-        instead. Either way it then prints the summary :meth:`get_echoinfo`
-        gives. Asking for the database already selected is not skipped: it is
+        instead, or parses and saves them if this machine has none yet. Either
+        way it downloads only what the cache lacks: an archived
+        file once and for all, a file read from its provider again once its
+        copy is a few hours old (:meth:`setlive`). It then prints the summary
+        :meth:`get_echoinfo` gives. Asking for the database already selected is not skipped: it is
         done again, as ``reload`` says. This is the call every other one depends
         on: nothing but :meth:`listwhom` works before it.
+
+        Parsing says what it leaves out. Rows that give no location -- cases
+        of no known province, as in ``sciensano`` (1.4 % of Belgium's),
+        ``minciencia`` (about 3 %) or ``ebolardc`` -- are left out with a
+        warning giving their share of each variable: a sum over the locations
+        then falls short of the national figure by as much. Identifiers that
+        match no location of the geography -- national totals listed among
+        regions, cruise ships, Berlin's districts given beside Berlin -- are
+        left out too, and listed with ``set_verbose_mode(2)``.
 
         Parameters
         ----------
         base : str
             The database to select; :meth:`listwhom` lists them.
         reload : bool, optional
-            True, the default, parses the source again. False reads the pickle
-            of a previous parse instead, without parsing, and fails if the
-            database has never been loaded on this machine. :meth:`getwhom`
+            True, the default, parses the files again, as the cache holds
+            them. False reads the pickle of a previous parse instead, without
+            parsing; a database never loaded on this machine is parsed then,
+            once, as with True, and saved for the next time. That pickle is read back as it was saved, unchecked: one
+            saved by an earlier release of pyvoa, or from a stored copy pyvoa
+            has since replaced because it was not the archived file, stays as
+            it is until a call with ``reload=True``. :meth:`getwhom`
             with ``detailed`` and :meth:`getwhichinfo`, which read what only
             the parser knows, parse it then, once.
 
@@ -409,6 +426,10 @@ class front:
         # reads back itself: it is not to parse the database again
         self.gpdbuilder  = builder.GPDBuilder(db_name=base, parse=reload)
         self.gpdbuilderdata, self.gpdbuildergeo, self.allvisu = self.gpdbuilder.factory(reload)
+        # reload=False parses all the same a database with no pickle on this
+        # machine: what follows answers from that parse
+        reload = self.gpdbuilder.reload
+        self.reload = reload
         if not reload:
             saved = self.gpdbuilder.getsavedlists()
             self.lwhich = saved['listwhich']
@@ -420,10 +441,11 @@ class front:
     def get_echoinfo(self, dico = None):
          """Print a summary of the selected database.
 
-         Reports the variables it offers, a handful of example locations, and
-         the first and last dates it covers. Output goes through info(), so it
-         is silent unless the verbosity allows it. :meth:`setwhom` calls it with
-         what it has just parsed or read back.
+         Reports its catalogue entry, as :meth:`listwhom` gives it -- disease,
+         provider, coverage, licence of the data, availability --, the variables it
+         offers, a handful of example locations, and the first and last dates
+         it covers. Output goes through info(), so it is silent at verbosity
+         0. :meth:`setwhom` calls it with what it has just parsed or read back.
 
          Parameters
          ----------
@@ -450,6 +472,13 @@ class front:
          mypd    = dico['mypd']
 
          info('Few information concernant the selected database : ', self.db)
+         # its catalogue entry, from the descriptor (reviewer 4, point 10)
+         entry = self._whom_entry(self.meta.getcurrentmetadata(self.db))
+         info('Disease : ', entry['disease'])
+         info('Provider : ', entry['provider'])
+         info('Coverage : ', entry['iso3'] + ', ' + entry['granularity'])
+         info('Licence of the data : ', entry['licence'])
+         info('Availability : ', entry['availability'])
          info('Available key-words, which ∈', sorted(lwhich))
          if isinstance(lwhere, list):
                sample = random.choices(lwhere, k=min(5, len(lwhere)))
@@ -472,8 +501,9 @@ class front:
         """List the locations the current database can be asked for.
 
         Asks the builder of the selected database, whose ``listwhere`` describes
-        what a location is for each granularity; when the database was selected
-        with ``reload=False``, returns the list saved with the pickle instead.
+        what a location is for each granularity; when the database was read
+        back from its pickles (``reload=False``), returns the list saved with
+        them instead.
 
         Parameters
         ----------
@@ -485,7 +515,9 @@ class front:
         Returns
         -------
         list of str or str
-            The locations, sorted.
+            The locations, sorted. In a national or sub-national database they
+            are written as :meth:`get` writes them: the geography's names, a
+            name it gives in capitals title-cased (Greece's prefectures).
         """
         lwhere = None
         if self.reload:
@@ -496,6 +528,13 @@ class front:
             # a single list
             if isinstance(lwhere, dict):
                 lwhere = lwhere[bool(cluster_and_not)]
+        # the names written as get() writes them: Greece's prefectures, which
+        # the geography gives in capitals, title-cased. Only for a national or
+        # sub-national database, whose names all come from its geography: a
+        # world-wide one lists groupings such as 'OECD' too
+        iso3 = self.meta.getcurrentmetadata(self.db)['geoinfo']['iso3']
+        if isinstance(lwhere, list) and iso3 not in ('WLD', 'EUR'):
+            lwhere = sorted(shown_name(w) for w in lwhere)
         return lwhere
 
     def help(self,):
@@ -833,9 +872,16 @@ class front:
         ----------
         where : str or list of str, optional
             The location(s) to select. Defaults to every location the database
-            holds; :meth:`listwhere` lists them. In a table passed as
-            ``input``, the names are those of its 'where' column, compared
-            regardless of case.
+            holds; :meth:`listwhere` lists them. A grouping of countries --
+            'G20', 'European Union', 'Western Europe' -- stands for its members
+            on 1 January 2021, whatever the dates asked for; give the countries
+            themselves for another membership. A place is given by its name,
+            regardless of case, or by its code: '91' and 'Essonne' select the
+            same departement, '2a' and '2A' Corse-du-Sud. In a database of
+            subregions a code is a subregion's -- '11' is the Aude, not
+            Île-de-France, whose region code it is too; in a database of
+            regions, a region's. In a table passed as ``input``, the names are
+            those of its 'where' column, compared regardless of case.
         which : str or list of str, optional
             The variable(s) to read. Defaults to the death count when the
             database has one -- the first of 'tot_deaths', 'total_deaths',
@@ -848,7 +894,11 @@ class front:
             :meth:`listwhat`.
         when : str, optional
             A date as ``dd/mm/yyyy``, or a range as ``dd/mm/yyyy:dd/mm/yyyy``.
-            Either side of the range may be left empty.
+            Either side of the range may be left empty. A date on which none
+            of the locations has a value is moved, with a warning, to the
+            nearest one that has, and a range is cut to them: 'daily' has no
+            value on the first date of the data, 'weekly' none over its first
+            seven. A range without any is refused.
         option : str or list of str, optional
             One or more of '', 'nonneg', 'smooth7', 'sumall' or
             'normalize:pop...'; see :meth:`listoption`.
@@ -882,9 +932,10 @@ class front:
             If no database has been selected and no ``input`` was given, if
             ``input`` is not a DataFrame or lacks its 'date', 'where' or data
             column, if a keyword or one of its values is not recognised, if a
-            location asked for in ``where`` is absent from the database, or if
-            ``typeofplot`` or ``typeofhist`` is passed, both belonging to
-            :meth:`plot` and :meth:`hist`.
+            location asked for in ``where`` is absent from the database, if
+            the range ``when`` asks for holds no value, or if ``typeofplot``
+            or ``typeofhist`` is passed, both belonging to :meth:`plot` and
+            :meth:`hist`.
 
         Notes
         -----
@@ -898,6 +949,41 @@ class front:
         :meth:`map` only. For the two frame outputs, 'where' is an *ordered*
         ``Categorical``, ranked by the value each location reaches on the last
         date selected, which is the order the charts draw in.
+
+        Computations start from the running totals the sources publish, the
+        variables named ``tot_...`` or ``total_...``. A day a source leaves
+        empty is filled before anything else, location by location: a running
+        total is interpolated linearly between the two values around it, so
+        that a missing day, or a source published once a week, shows a steady
+        increase rather than a zero followed by a jump, and the total is kept.
+        A silence of more than a month is not interpolated, so as not to
+        invent a pace over it: the last value is kept, as for any other
+        variable. After a location's last published value, that value is
+        kept; before its first, there is none.
+
+        'daily' and 'weekly' are then the difference with the day, or the
+        week, before: a series has no 'daily' value on its first day and no
+        'weekly' value over its first seven. 'smooth7' replaces the series by
+        its mean over the seven days ending on each date, with no value over a
+        series' first six days, before any difference is taken: ``what='daily',
+        option='smooth7'`` is the difference of two successive means, which is
+        the mean of the seven daily values ending on the date, a seventh of
+        'weekly'. The
+        options are applied in the order given, 'sumall' last; 'nonneg'
+        redistributes a decrease of a running total over the days before it,
+        so as to keep the total. ``when`` is cut last: a value does not depend
+        on the range asked for. It is cut to the dates on which one of the
+        locations asked for at least has a value of the quantity handed out,
+        so that no date comes out without any: ``what='daily'`` starts the
+        day after the data, and a histogram or a map of their first date
+        shows the day after, with a warning saying so.
+
+        With 'sumall', a location named twice -- by itself and through a
+        grouping or a region it belongs to -- counts once, and
+        'normalize:...' gives the rate of the group: the count of its
+        locations whose population is known, over that population, not a sum
+        of rates. A location without a known population is left out of both,
+        and a warning names it.
         """
         return kwargs['input']
 
@@ -956,7 +1042,8 @@ class front:
                     new_geo['where'] = new_geo['where'].apply(lambda x: x.upper())
                     new_geo = new_geo.set_index('where')['geometry'].to_dict()
                     input['geometry'] = input['where'].apply(lambda x: x.upper()).map(new_geo)
-                    input['where'] = input['where'].apply(lambda x: x.title())
+                    # the names stay as the geography gives them (A10.2)
+                    # input['where'] = input['where'].apply(lambda x: x.title())
                     kwargs['input'] = input
                 else:
                     #if not self.gpdbuilder.gettypeofgeometry().is_exploded_geometry():
@@ -1010,9 +1097,16 @@ class front:
         ----------
         where : str or list of str, optional
             The location(s) to select. Defaults to every location the database
-            holds; :meth:`listwhere` lists them. In a table passed as
-            ``input``, the names are those of its 'where' column, compared
-            regardless of case.
+            holds; :meth:`listwhere` lists them. A grouping of countries --
+            'G20', 'European Union', 'Western Europe' -- stands for its members
+            on 1 January 2021, whatever the dates asked for; give the countries
+            themselves for another membership. A place is given by its name,
+            regardless of case, or by its code: '91' and 'Essonne' select the
+            same departement, '2a' and '2A' Corse-du-Sud. In a database of
+            subregions a code is a subregion's -- '11' is the Aude, not
+            Île-de-France, whose region code it is too; in a database of
+            regions, a region's. In a table passed as ``input``, the names are
+            those of its 'where' column, compared regardless of case.
         which : str or list of str, optional
             The variable(s) to read. Defaults to the death count when the
             database has one -- the first of 'tot_deaths', 'total_deaths',
@@ -1025,7 +1119,11 @@ class front:
             :meth:`listwhat`.
         when : str, optional
             A date as ``dd/mm/yyyy``, or a range as ``dd/mm/yyyy:dd/mm/yyyy``.
-            Either side of the range may be left empty.
+            Either side of the range may be left empty. A date on which none
+            of the locations has a value is moved, with a warning, to the
+            nearest one that has, and a range is cut to them: 'daily' has no
+            value on the first date of the data, 'weekly' none over its first
+            seven. A range without any is refused.
         option : str or list of str, optional
             One or more of '', 'nonneg', 'smooth7', 'sumall' or
             'normalize:pop...'; see :meth:`listoption`.
@@ -1082,7 +1180,7 @@ class front:
             The scale of the value axis. Defaults to 'linear'.
         maxlettersdisplayed : int, optional
             Length past which a location name is cut in the labels, legends and
-            tooltips of the chart, followed by '...'; 20 by default, 5 at least.
+            tooltips of the chart, followed by '...'; 25 by default, 5 at least.
             Two names cut to the same label keep their full length. The data
             themselves are not affected: :meth:`get` returns the names whole.
         maxcountrydisplayed : int, optional
@@ -1090,8 +1188,10 @@ class front:
             series and the histograms by location keep that many; the pie
             charts and the histograms by value gather the others into a
             'SumOthers' slice, which a pie chart also gives every location
-            under 2 % of the total, too thin a slice for its label. Must be a
-            positive integer.
+            under 2 % of the total, too thin a slice for its label. With
+            matplotlib, a pie chart writes the percentage on the slices of 5 %
+            or more, and gives every slice with its percentage in the legend.
+            Must be a positive integer.
         pyvoalogo : bool, optional
             Stamp the pyvoa logo on the figure. Defaults to False.
         return_pltaxis : bool, optional
@@ -1114,9 +1214,10 @@ class front:
         PyvoaError
             If no backend has been set up, if ``which`` names more than one
             variable, if ``dateslider`` is asked for outside bokeh, if a keyword
-            or one of its values is not recognised, or if ``typeofplot`` or
-            ``typeofhist`` is passed, both belonging to :meth:`plot` and
-            :meth:`hist`.
+            or one of its values is not recognised, if the range ``when`` asks
+            for holds no value, if every value to draw is zero, or if
+            ``typeofplot`` or ``typeofhist`` is passed, both belonging to
+            :meth:`plot` and :meth:`hist`.
 
         Notes
         -----
@@ -1166,9 +1267,16 @@ class front:
         ----------
         where : str or list of str, optional
             The location(s) to select. Defaults to every location the database
-            holds; :meth:`listwhere` lists them. In a table passed as
-            ``input``, the names are those of its 'where' column, compared
-            regardless of case.
+            holds; :meth:`listwhere` lists them. A grouping of countries --
+            'G20', 'European Union', 'Western Europe' -- stands for its members
+            on 1 January 2021, whatever the dates asked for; give the countries
+            themselves for another membership. A place is given by its name,
+            regardless of case, or by its code: '91' and 'Essonne' select the
+            same departement, '2a' and '2A' Corse-du-Sud. In a database of
+            subregions a code is a subregion's -- '11' is the Aude, not
+            Île-de-France, whose region code it is too; in a database of
+            regions, a region's. In a table passed as ``input``, the names are
+            those of its 'where' column, compared regardless of case.
         which : str or list of str, optional
             The variable(s) to read. Defaults to the death count when the
             database has one -- the first of 'tot_deaths', 'total_deaths',
@@ -1181,7 +1289,11 @@ class front:
             :meth:`listwhat`.
         when : str, optional
             A date as ``dd/mm/yyyy``, or a range as ``dd/mm/yyyy:dd/mm/yyyy``.
-            Either side of the range may be left empty.
+            Either side of the range may be left empty. A date on which none
+            of the locations has a value is moved, with a warning, to the
+            nearest one that has, and a range is cut to them: 'daily' has no
+            value on the first date of the data, 'weekly' none over its first
+            seven. A range without any is refused.
         option : str or list of str, optional
             One or more of '', 'nonneg', 'smooth7', 'sumall' or
             'normalize:pop...'; see :meth:`listoption`.
@@ -1213,7 +1325,7 @@ class front:
             The scale of the value axis. Defaults to 'linear'.
         maxlettersdisplayed : int, optional
             Length past which a location name is cut in the labels, legends and
-            tooltips of the chart, followed by '...'; 20 by default, 5 at least.
+            tooltips of the chart, followed by '...'; 25 by default, 5 at least.
             Two names cut to the same label keep their full length. The data
             themselves are not affected: :meth:`get` returns the names whole.
         maxcountrydisplayed : int, optional
@@ -1221,8 +1333,10 @@ class front:
             series and the histograms by location keep that many; the pie
             charts and the histograms by value gather the others into a
             'SumOthers' slice, which a pie chart also gives every location
-            under 2 % of the total, too thin a slice for its label. Must be a
-            positive integer.
+            under 2 % of the total, too thin a slice for its label. With
+            matplotlib, a pie chart writes the percentage on the slices of 5 %
+            or more, and gives every slice with its percentage in the legend.
+            Must be a positive integer.
         pyvoalogo : bool, optional
             Stamp the pyvoa logo on the figure. Defaults to False.
         return_pltaxis : bool, optional
@@ -1244,8 +1358,10 @@ class front:
         ------
         PyvoaError
             If no backend has been set up, if ``which`` names more than one
-            variable, if a keyword or one of its values is not recognised, or if
-            ``typeofplot`` is passed, which belongs to :meth:`plot`.
+            variable, if a keyword or one of its values is not recognised, if
+            the range ``when`` asks for holds no value, if every value to draw
+            is zero, or if ``typeofplot`` is passed, which belongs to
+            :meth:`plot`.
 
         Notes
         -----
@@ -1316,9 +1432,16 @@ class front:
         ----------
         where : str or list of str, optional
             The location(s) to select. Defaults to every location the database
-            holds; :meth:`listwhere` lists them. In a table passed as
-            ``input``, the names are those of its 'where' column, compared
-            regardless of case.
+            holds; :meth:`listwhere` lists them. A grouping of countries --
+            'G20', 'European Union', 'Western Europe' -- stands for its members
+            on 1 January 2021, whatever the dates asked for; give the countries
+            themselves for another membership. A place is given by its name,
+            regardless of case, or by its code: '91' and 'Essonne' select the
+            same departement, '2a' and '2A' Corse-du-Sud. In a database of
+            subregions a code is a subregion's -- '11' is the Aude, not
+            Île-de-France, whose region code it is too; in a database of
+            regions, a region's. In a table passed as ``input``, the names are
+            those of its 'where' column, compared regardless of case.
         which : str or list of str, optional
             The variable(s) to read. Defaults to the death count when the
             database has one -- the first of 'tot_deaths', 'total_deaths',
@@ -1331,7 +1454,11 @@ class front:
             :meth:`listwhat`.
         when : str, optional
             A date as ``dd/mm/yyyy``, or a range as ``dd/mm/yyyy:dd/mm/yyyy``.
-            Either side of the range may be left empty.
+            Either side of the range may be left empty. A date on which none
+            of the locations has a value is moved, with a warning, to the
+            nearest one that has, and a range is cut to them: 'daily' has no
+            value on the first date of the data, 'weekly' none over its first
+            seven. A range without any is refused.
         option : str or list of str, optional
             One or more of '', 'nonneg', 'smooth7', 'sumall' or
             'normalize:pop...'; see :meth:`listoption`.
@@ -1359,7 +1486,7 @@ class front:
             The scale of the value axis. Defaults to 'linear'.
         maxlettersdisplayed : int, optional
             Length past which a location name is cut in the labels, legends and
-            tooltips of the chart, followed by '...'; 20 by default, 5 at least.
+            tooltips of the chart, followed by '...'; 25 by default, 5 at least.
             Two names cut to the same label keep their full length. The data
             themselves are not affected: :meth:`get` returns the names whole.
         maxcountrydisplayed : int, optional
@@ -1367,8 +1494,10 @@ class front:
             series and the histograms by location keep that many; the pie
             charts and the histograms by value gather the others into a
             'SumOthers' slice, which a pie chart also gives every location
-            under 2 % of the total, too thin a slice for its label. Must be a
-            positive integer.
+            under 2 % of the total, too thin a slice for its label. With
+            matplotlib, a pie chart writes the percentage on the slices of 5 %
+            or more, and gives every slice with its percentage in the legend.
+            Must be a positive integer.
         pyvoalogo : bool, optional
             Stamp the pyvoa logo on the figure. Defaults to False.
         return_pltaxis : bool, optional
@@ -1393,8 +1522,9 @@ class front:
         PyvoaError
             If no backend has been set up, if 'versus' is asked for with other
             than two variables, if a keyword or one of its values is not
-            recognised, if ``typeofhist`` is passed, which belongs to
-            :meth:`hist`, or if ``dateslider`` is asked for.
+            recognised, if the range ``when`` asks for holds no value, if
+            ``typeofhist`` is passed, which belongs to :meth:`hist`, or if
+            ``dateslider`` is asked for.
 
         Notes
         -----
@@ -1494,34 +1624,65 @@ class front:
         -------
         list of str or pandas.DataFrame
             The database names, sorted; or, if ``detailed``, a DataFrame indexed
-            by them, with their 'iso3' code and their 'granularity'. Their
-            variables are not listed: they are only known once a database is
-            parsed, see :meth:`listwhich`.
+            by them, with their 'disease', the 'provider' of their data, their
+            'iso3' code, their 'granularity', the 'licence' of their data and
+            their 'availability': 'archive and live', 'archive only' or 'live
+            only'. These come from the JSON descriptors, so they are listed
+            without any network. The variables are not listed: they are only
+            known once a database is parsed, see :meth:`listwhich`.
+
+        Notes
+        -----
+        The licence is the provider's, kept with the Zenodo mirror where there
+        is one; it governs reuse of the data, not pyvoa's MIT licence. Some
+        restrict it: ``imed`` forbids commercial use, ``ebolardc`` asks for
+        permission before republication.
         """
         allpd  = self.meta.getallmetadata()
         namedb = allpd.name.to_list()
         namedb.sort()
 
         if detailed:
-            dico = {}
-            namels, iso3ls, grls = [],[],[]
-            # varls = []
+            entries = {}
             for i in namedb:
-
                 mypd = allpd.loc[allpd.name.isin([i])]
                 if mypd.validejson.values  == 'GOOD':
-                    namels.append(i)
-                    iso3 = mypd.parsingjson.values[0]['geoinfo']['iso3']
-                    iso3ls.append(iso3)
-                    gr = mypd.parsingjson.values[0]['geoinfo']['granularity']
-                    grls.append(gr)
-
-            dico.update({'dbname': namels})
-            dico.update({'iso3': iso3ls})
-            dico.update({'granularity': grls})
-            return pd.DataFrame.from_dict(dico, orient='index').T.reset_index(drop=True).set_index('dbname')
+                    entries[i] = self._whom_entry(mypd.parsingjson.values[0])
+            whom = pd.DataFrame.from_dict(entries, orient='index')
+            whom.index.name = 'dbname'
+            return whom
         else:
             return namedb
+
+    @staticmethod
+    def _whom_entry(meta):
+        """Return the catalogue entry of a database, from its JSON description.
+
+        Parameters
+        ----------
+        meta : dict
+            the JSON description of the database.
+
+        Returns
+        -------
+        dict
+            'disease', 'provider', 'iso3', 'granularity', 'licence' and
+            'availability': 'live only' without a Zenodo mirror, 'archive
+            only' with a dataset dead upstream, 'archive and live' otherwise.
+        """
+        datasets = meta['datasets']
+        if not all('zenodo.org' in d['urldata'] for d in datasets):
+            availability = 'live only'
+        elif any(d.get('archiveonly') for d in datasets):
+            availability = 'archive only'
+        else:
+            availability = 'archive and live'
+        return {'disease': meta.get('disease', ''),
+                'provider': meta.get('provider', ''),
+                'iso3': meta['geoinfo']['iso3'],
+                'granularity': meta['geoinfo']['granularity'],
+                'licence': meta.get('licence', ''),
+                'availability': availability}
 
     def listwhat(self,):
         """List the ways a variable can be reported.
@@ -1530,7 +1691,10 @@ class front:
         -------
         list of str
             The values 'what' accepts: 'current' for the value as the database
-            gives it, 'daily' and 'weekly' for its variation over that span.
+            gives it, 'daily' and 'weekly' for its variation over that span,
+            with no value over the first day, or the first seven, of a series.
+            The notes of :meth:`get` say how the days a source left empty are
+            filled.
         """
         return self.lwhat
 
@@ -1601,6 +1765,9 @@ class front:
         list of str
             'nonneg', 'smooth7', 'sumall' and the 'normalize:pop...' scales.
             The empty option, which is the default and does nothing, is left out.
+            'nonneg' removes the decreases of a running total while keeping the
+            total; 'smooth7' is the mean over the seven days ending on each date;
+            see the notes of :meth:`get`.
         """
         return [x for x in self.loption if x != '']
 
@@ -1680,8 +1847,9 @@ class front:
     def listwhich(self):
         """List the variables the current database offers.
 
-        Asks the builder of the selected database; when it was selected with
-        ``reload=False``, returns the list saved with the pickle instead.
+        Asks the builder of the selected database; when it was read back from
+        its pickles (``reload=False``), returns the list saved with them
+        instead.
 
         Returns
         -------
@@ -1717,8 +1885,10 @@ class front:
             current one, and return None. Only has an effect together with
             ``detailed``.
         detailed : bool, optional
-            Also print the ISO3 code, the granularity and the variables of the
-            database. Defaults to False.
+            Also print the catalogue entry of the database, as
+            :meth:`listwhom` gives it: disease, provider, ISO3 code,
+            granularity, licence of the data and availability. Defaults to
+            False.
         return_error : bool, optional
             Whether the absence of a selected database is an error. True, the
             default, raises; False returns None instead.
@@ -1813,9 +1983,9 @@ class front:
         """Return the whole database, as parsed, for every location and variable.
 
         The table :meth:`get` selects from, before any selection: this is the
-        raw material, not a query. When the database was selected with
-        ``reload=False``, the table saved with the pickle is returned, with a
-        warning.
+        raw material, not a query. When the database was read back from its
+        pickles (``reload=False``), the table saved with them is returned, with
+        a warning.
 
         Returns
         -------
@@ -1873,6 +2043,12 @@ class front:
         ------
         PyvoaError
             If that backend is not among the installed ones.
+
+        Notes
+        -----
+        Under matplotlib, the type of a chart is sized relative to
+        ``matplotlib.rcParams['font.size']``, 10 points unless set otherwise:
+        setting it scales every text of the chart, legends included.
 
         Examples
         --------

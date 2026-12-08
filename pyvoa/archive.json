@@ -1,0 +1,281 @@
+{
+ "about": "The MD5 checksum of every archived file this release of pyvoa reads, by Zenodo record and file name, as Zenodo gives it; pyvoa checks each file it downloads from the archive against it. Written by scripts/archive_manifest.py.",
+ "files": {
+  "10082179/jhu_time_series_covid19_confirmed_global.csv": {
+   "md5": "2c1fd68f3bc3f496d9189de0673211e8",
+   "size": 1819904
+  },
+  "10082179/jhu_time_series_covid19_deaths_global.csv": {
+   "md5": "2ec29cf81b1e6ddc65d3f1c6de5f7b54",
+   "size": 1255258
+  },
+  "10082179/jhu_time_series_covid19_recovered_global.csv": {
+   "md5": "d50360f539f45175def8835181f08fd1",
+   "size": 1020844
+  },
+  "11222015/jpnmhlw_confirmed_cases_cumulative_daily.csv": {
+   "md5": "16a62c91ae401061cd4d5bf0b6207ed6",
+   "size": 311669
+  },
+  "11222015/jpnmhlw_deaths_cumulative_daily.csv": {
+   "md5": "ddab4da0231d2669fbe034791af32e1e",
+   "size": 200118
+  },
+  "11222016/imed_greece_cases_v2.csv": {
+   "md5": "79441db76e4c57751b1f6813b2ce8e7b",
+   "size": 343057
+  },
+  "11222016/imed_greece_deaths_v2.csv": {
+   "md5": "3b3b63e3f275773e07a967e1368f47e5",
+   "size": 137728
+  },
+  "11222020/europa_jrc-covid-19-all-days-by-regions.csv": {
+   "md5": "e6fb486b5841894ccab60fe17d41be10",
+   "size": 26326694
+  },
+  "11222021/escovid19data_covid19-provincias-spain_consolidated.csv": {
+   "md5": "54b61bb6d6dafb19a08a1ebf73270491",
+   "size": 16474787
+  },
+  "11222023/dgs_data_concelhos_new.csv": {
+   "md5": "a671693fd59e6843ea7a7935ea9de273",
+   "size": 3480194
+  },
+  "11267174/jhu-usa_time_series_covid19_confirmed_US.csv": {
+   "md5": "2e5faf52c240ff812df2ff7baa188018",
+   "size": 17801222
+  },
+  "11267174/jhu-usa_time_series_covid19_deaths_US.csv": {
+   "md5": "103e0f8d5bfb179a593eb938e6214445",
+   "size": 11865683
+  },
+  "18682655/cases-rki-by-ags.csv": {
+   "md5": "8d547be75cda59b1646a8c0f8e40224a",
+   "size": 2333108
+  },
+  "18682655/rki_deaths-rki-by-ags.csv": {
+   "md5": "9b1db0b7d73c27fbee042b703ee3d011",
+   "size": 1578429
+  },
+  "18772757/phe_cumCasesBySpecimenDate.csv": {
+   "md5": "5d7fc0eed2a71eda273fc7a21760e34f",
+   "size": 22285118
+  },
+  "18772757/phe_cumDeaths28DaysByDeathDate.csv": {
+   "md5": "35a3c2baf9ff3d53348365987866cb0c",
+   "size": 17413866
+  },
+  "18772757/phe_cumLFDTestsBySpecimenDate.csv": {
+   "md5": "c831c993fbe542edb6892256e8f691cc",
+   "size": 15686261
+  },
+  "18772757/phe_cumPeopleVaccinatedFirstDoseByVaccinationDate.csv": {
+   "md5": "585f659a7bc4b5051bb33275fe5a9a85",
+   "size": 16091533
+  },
+  "18772757/phe_cumPeopleVaccinatedSecondDoseByVaccinationDate.csv": {
+   "md5": "1eac7beee1fa3a34d99c59e4d0ac6a80",
+   "size": 15969367
+  },
+  "18773580/Covid-19_std.csv": {
+   "md5": "ca9c19761c98b9d7d198ffa0dbed0b23",
+   "size": 1644228
+  },
+  "18788895/all-states-history.csv": {
+   "md5": "9b33482a251e34a59b63c084bffe9c36",
+   "size": 2738601
+  },
+  "18788975/states.csv": {
+   "md5": "9552a50632898bdf35d14992a74c7772",
+   "size": 769787
+  },
+  "18789975/owid-covid-data.csv": {
+   "md5": "435c09b9ba2bb962b13c1d936a2be13b",
+   "size": 98391483
+  },
+  "18790064/COVID19BE_CASES_AGESEX.csv": {
+   "md5": "c2d9cb0ddaa4b2e4006d112cb1d9573f",
+   "size": 35234706
+  },
+  "18790064/sciensano_COVID19BE_HOSP.csv": {
+   "md5": "f1404f1f0b3440f2a64ca0b8e941507c",
+   "size": 709602
+  },
+  "18790282/spf_sp-dep-heb-2023-06-30-16h26.csv": {
+   "md5": "c425e71d7c78ef6a132ceaf2f282fbf8",
+   "size": 1009001
+  },
+  "18790282/spf_sp-mut-7j-dep-2023-06-30-16h26.csv": {
+   "md5": "5ae7237a5c10ba3cd70a0b33e601b17c",
+   "size": 8043294
+  },
+  "18790282/spf_table-indicateurs-open-data-dep-2023-06-30-17h59.csv": {
+   "md5": "17322e5fe8fd968432ca411c5363a7ca",
+   "size": 13556173
+  },
+  "18790282/spf_table-indicateurs-open-data-dep-serie.csv": {
+   "md5": "90d88c85561ade6d3fd97728b7a52c3f",
+   "size": 9602359
+  },
+  "18790282/spf_vacsi-a-dep-2023-07-13-15h50.csv": {
+   "md5": "db61aa162a826499b027d3ddbaf197fe",
+   "size": 113703733
+  },
+  "18790282/table-indicateurs-open-data-france-2023-06-30-17h59.csv": {
+   "md5": "ae9d198a424cd2b7e1f422666dbd33b8",
+   "size": 156736
+  },
+  "23047588/chl_comuna_codes.csv": {
+   "md5": "1f8ec6a8426d9af4d3fade262416fa24",
+   "size": 5450
+  },
+  "23165146/measles_county_all_updates.csv": {
+   "md5": "f36552e0d6d8713237075df00388a0a8",
+   "size": 111032
+  },
+  "23601685/de.zxc.wiki_1348256671": {
+   "md5": "e5749005a63b50d5c093d6dc00f4f331",
+   "size": 50571
+  },
+  "23601685/en.wikipedia.org_2422603347": {
+   "md5": "a862b84dff345d5a281739759041f64d",
+   "size": 453378
+  },
+  "23601685/en.wikipedia.org_2951535408": {
+   "md5": "af71c1b0d5714e3fb482ee8d616d1a30",
+   "size": 550464
+  },
+  "23601685/en.wikipedia.org_3193032226": {
+   "md5": "1a35cfba078c9c88be0e184dc071239c",
+   "size": 121321
+  },
+  "23601685/fr.wikipedia.org_548392600": {
+   "md5": "c671f1483d13cddb8dddde543e8efb6e",
+   "size": 615078
+  },
+  "23601685/geonode.meteochile.gob.cl_1059462176.zip": {
+   "md5": "4ac33d8223364afb84d99fcec31db39d",
+   "size": 35679196
+  },
+  "23601685/github.com_1175938253.zip": {
+   "md5": "536d43383342df5e82d62b2481c3edca",
+   "size": 230647
+  },
+  "23601685/github.com_1606658814.zip": {
+   "md5": "3280fb99317261250acffa2e42e05226",
+   "size": 2773131
+  },
+  "23601685/github.com_1854498702": {
+   "md5": "e03c0e0995769525529343a24a42345b",
+   "size": 1444
+  },
+  "23601685/github.com_2101355873.zip": {
+   "md5": "1ca29c47ac5ce373d6eed54df3758ff8",
+   "size": 848825
+  },
+  "23601685/github.com_2268149835.zip": {
+   "md5": "f47b1e397e0d979e11a77ba80f0e2bd0",
+   "size": 491619
+  },
+  "23601685/github.com_2291215763": {
+   "md5": "b13781a31121de9007e186412ce7b110",
+   "size": 96066
+  },
+  "23601685/github.com_2504812701": {
+   "md5": "d7d7559a86506419678d8dcbfd22d2cd",
+   "size": 49948
+  },
+  "23601685/github.com_281814880": {
+   "md5": "5e00338e33b7cb81e2aa82a163f05789",
+   "size": 1658342
+  },
+  "23601685/github.com_2923844869": {
+   "md5": "6ac8914ae3e07ef50db278b9e0491d89",
+   "size": 1211262
+  },
+  "23601685/github.com_3559548379": {
+   "md5": "0d6111f1657a93aeb0904b2c0f79f5d3",
+   "size": 3674152
+  },
+  "23601685/github.com_398557378.zip": {
+   "md5": "3712d9c676cf69d497295750a6e768e6",
+   "size": 166595
+  },
+  "23601685/github.com_4167619742.zip": {
+   "md5": "9b0ef923728050e0f8e71d506f37cb98",
+   "size": 3111514
+  },
+  "23601685/github.com_4268107279": {
+   "md5": "8f9380f19d7c5b0ce398272b23e06d1c",
+   "size": 1727
+  },
+  "23601685/hub.arcgis.com_2789866989": {
+   "md5": "4e686d99099edc29ab4811965fcbdc44",
+   "size": 15818
+  },
+  "23601685/raw.githubusercontent.com_1086191760": {
+   "md5": "7b606383096aeeb0fc6ce242f3217d4f",
+   "size": 13524
+  },
+  "23601685/raw.githubusercontent.com_1219552663": {
+   "md5": "cf2b2334dd6a549f4911e6f54abf3b71",
+   "size": 13050092
+  },
+  "23601685/raw.githubusercontent.com_1514732914": {
+   "md5": "182eaa5c2a8d5d26afcdbfed971923ac",
+   "size": 3521849
+  },
+  "23601685/raw.githubusercontent.com_2335139325": {
+   "md5": "a8497722e8e07b3d34f6beace73540d6",
+   "size": 1133884
+  },
+  "23601685/raw.githubusercontent.com_2397056550": {
+   "md5": "7b16e7f38f6d57f01b145f5ec4b12298",
+   "size": 104735
+  },
+  "23601685/raw.githubusercontent.com_2998809187": {
+   "md5": "7064de6e063e8125aca7fb4f4dbffdc2",
+   "size": 5741119
+  },
+  "23601685/stacks.stanford.edu_894069651.zip": {
+   "md5": "2fb5bfb325dc085d705d21869c43b413",
+   "size": 7249535
+  },
+  "23601685/www.worldometers.info_3137997969": {
+   "md5": "52b1d228f18a09c58949644bd6d433e9",
+   "size": 420740
+  },
+  "23698612/mpoxgh_owid-monkeypox-data.csv": {
+   "md5": "2de6d47d7b48785164aba7188e6c2b69",
+   "size": 13236877
+  },
+  "23698613/dpc_covid19-ita-regioni.csv": {
+   "md5": "9b69b036ccda0f0bb953ce3a33994f2f",
+   "size": 8522505
+  },
+  "23698918/moh_cases_state.csv": {
+   "md5": "db0f90cdd1328c872d92e2ef54d463bb",
+   "size": 2376916
+  },
+  "23698918/moh_deaths_state.csv": {
+   "md5": "13d4c72f566c6a64127e4909759c4ae8",
+   "size": 822286
+  },
+  "23698918/moh_icu.csv": {
+   "md5": "0ed230522bd89c2d794a69e67433aa34",
+   "size": 1701908
+  },
+  "23698918/moh_vax_state.csv": {
+   "md5": "51eb39655778b1338c89770e8a7f2701",
+   "size": 2663954
+  },
+  "23822170/sum-eau-indicateurs.csv": {
+   "md5": "b1a9f57ac64d47bef6b1190174751e68",
+   "size": 188338
+  },
+  "23838249/govcy.csv": {
+   "md5": "3ce17bc81f0cfa9d1cd85a1afb517d09",
+   "size": 56474
+  }
+ }
+}

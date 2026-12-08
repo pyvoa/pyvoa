@@ -69,6 +69,36 @@ import importlib.resources as pkg_resources
 import pyvoa
 
 
+def distinct_colours(frame):
+    """Give the slices of one pie chart colours of their own, when theirs repeat.
+
+    front gives each location one colour over the whole frame, from a palette
+    of twenty: past twenty locations, colours repeat, and two slices of a pie
+    chart could share one, which its legend then cannot tell apart (Nizi and
+    Mangala, both grey, in the Ebola figure of the SoftwareX paper). Every
+    slice but 'SumOthers', white, then takes a colour of tab20 in rank order.
+
+    Parameters
+    ----------
+    frame : pandas.DataFrame
+        the slices of one date, ranked, with their 'where' and 'colors'.
+
+    Returns
+    -------
+    pandas.DataFrame
+        the frame, recoloured only if two slices shared a colour.
+    """
+    if 'colors' not in frame.columns:
+        return frame
+    others = frame['where'] == 'SumOthers'
+    if not frame.loc[~others, 'colors'].duplicated().any():
+        return frame
+    frame = frame.copy()
+    palette = [matplotlib.colors.rgb2hex(c) for c in plt.get_cmap('tab20').colors]
+    frame.loc[~others, 'colors'] = [palette[i % len(palette)] for i in range(int((~others).sum()))]
+    return frame
+
+
 class AllVisu:
     """Dispatcher routing a chart request to the backend that draws it.
 
@@ -190,7 +220,9 @@ class AllVisu:
     def decohistomap(func):
         """Decorate preparing the data of a histogram, a pie chart or a map.
 
-        Cuts the location names to ``maxlettersdisplayed`` for the labels,
+        Refuses a chart with no value on the date it draws (on any date, with
+        the date slider), or with zero everywhere. Cuts the location names to
+        ``maxlettersdisplayed`` for the labels,
         legends and tooltips, keeps the last date (unless a date slider is
         asked for), ranks the locations (by decreasing value, ties by name:
         ``tools.rank_locations``), caps a histogram by location at
@@ -199,7 +231,9 @@ class AllVisu:
         (``tools.gather_others``), along with, on a pie chart, every location
         under ``tools.PIE_MINSHARE`` (2 %) of the total. Each location of a histogram or a pie chart
         is given the colour front gave it over the whole frame, so that it
-        keeps it from one date to another; 'SumOthers' is white.
+        keeps it from one date to another; 'SumOthers' is white. Without a
+        date slider, the slices of a pie chart whose colours repeat take
+        distinct ones instead (:func:`distinct_colours`).
         """
         @wraps(func)
         def inner_hm(self, **kwargs):
@@ -218,10 +252,23 @@ class AllVisu:
             if isinstance(which, list):
                 which = which[0]
                 kwargs['which'] = which
-            if kwargs['input'][which].values.sum()==0.:
-                raise PyvoaError('All value are null for '+str(which)+ 'at the date of ' +str(kwargs['when']))
-            title = kwargs['title']
             drawn = input['date'].max()
+            first = input['date'].min()
+            day = '%d/%m/%Y'
+            span = f'on {drawn:{day}}' if first == drawn else f'from {first:{day}} to {drawn:{day}}'
+            # a date without any value drew an empty histogram without a word,
+            # and a map failed on it: the sum of missing values, NaN, is not
+            # zero, and this test let them through. The date slider shows
+            # every date, the other charts the last one.
+            shown = input[which] if kwargs['dateslider'] else input.loc[input['date'] == drawn, which]
+            if shown.isna().all():
+                raise PyvoaError(f"No value of '{which}' "
+                                 + (span if kwargs['dateslider'] else f'on {drawn:{day}}')
+                                 + ': there is nothing to draw.')
+            # if kwargs['input'][which].values.sum()==0.:
+            if not input[which].fillna(0).any():
+                raise PyvoaError(f"Every value of '{which}' is zero {span}: there is nothing to draw.")
+            title = kwargs['title']
             # what = kwargs.get('what')
             # when = kwargs.get('when') : the title now reads the date drawn
             typeofhist = kwargs.get('typeofhist')
@@ -247,6 +294,7 @@ class AllVisu:
                 elif typeofhist == 'pie':
                     # a slice too thin for its label joins 'SumOthers' too
                     input = gather_others(input, which, maxcountry, PIE_MINSHARE)
+                    input = distinct_colours(input)
 
             if kwargs['what'] in ['daily','weekly']:
                cols = [c for c in input.columns if c.endswith(kwargs['what'])]

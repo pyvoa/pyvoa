@@ -106,6 +106,34 @@ def test_visu_matplotlib_keeps_the_backend_mplbackend_names():
     assert matplotlib.get_backend().lower() == "agg"
 
 
+def _two_dates(values):
+    """Return cur_rea of two locations on 1 and 2 March 2021, in that order."""
+    import pandas as pd
+
+    return pd.DataFrame({
+        "date": pd.to_datetime(["2021-03-01"] * 2 + ["2021-03-02"] * 2),
+        "where": ["Ain", "Aisne"] * 2,
+        "cur_rea": values,
+    })
+
+
+NAN = float("nan")
+
+
+@pytest.mark.parametrize("chart", ["hist", "map"])
+@pytest.mark.parametrize(("values", "dateslider", "message"), [
+    # the sum of missing values, NaN, passed for a value: the histogram came
+    # out empty without a word, and the map failed on it
+    ([1.0, 2.0, NAN, NAN], False, "No value of 'cur_rea' on 02/03/2021"),
+    ([NAN] * 4, True, "No value of 'cur_rea' from 01/03/2021 to 02/03/2021"),
+    ([0.0, NAN, 0.0, 0.0], False, "Every value of 'cur_rea' is zero from 01/03/2021"),
+])
+def test_a_chart_with_nothing_to_draw_says_so(allvisu, chart, values, dateslider, message):
+    with pytest.raises(PyvoaError, match=message):
+        getattr(allvisu, chart)(input=_two_dates(values), which="cur_rea",
+                                maxlettersdisplayed=20, dateslider=dateslider)
+
+
 def test_bokeh_dateslider_histogram_opens_ranked_capped_on_the_last_date():
     # the source drawn before the slider moves used to hold every location in
     # alphabetical order, stacked on the maxcountrydisplayed slots, on the

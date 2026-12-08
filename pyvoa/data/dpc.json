@@ -1,4 +1,7 @@
 {
+  "disease": "COVID-19",
+  "licence": "CC BY 4.0",
+  "provider": "Dipartimento della Protezione Civile",
   "header": "Dipartimento della Protezione Civile database",
     "geoinfo": {
     "granularity": "region",
@@ -17,8 +20,8 @@
   	 "columns": [
     		{"name":"where","alias":"denominazione_regione"},
 		{"alias":"data","name":"date"},
-	    	{"alias":"totale_casi","name":"tot_cases"},
-            	{"alias":"deceduti","name":"tot_deaths"}
+	    	{"alias":"totale_casi","name":"tot_cases", "description": "Cumulative number of confirmed COVID-19 positive cases (totale_casi), per Italian region, as reported daily by the regions to the Protezione Civile, dated by the day of the bulletin; Bolzano and Trento are summed into Trentino-Alto Adige."},
+            	{"alias":"deceduti","name":"tot_deaths", "description": "Cumulative number of deaths of COVID-19 positive persons (deceduti), per Italian region, as reported daily by the regions to the Protezione Civile, each death dated by the day of the bulletin that first counted it; Bolzano and Trento are summed into Trentino-Alto Adige."}
 	 ]
 	}
   ]

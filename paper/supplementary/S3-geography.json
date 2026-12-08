@@ -1,0 +1,4820 @@
+{
+ "run": {
+  "pyvoa": "1.0.0",
+  "python": "3.12.3",
+  "date": "2026-12-05"
+ },
+ "resources": {
+  "covid19india": {
+   "granularity": "region",
+   "mode": "name",
+   "identifiers_in_files": 38,
+   "identifiers": 36,
+   "matched": 34,
+   "set_aside": 2,
+   "unmatched_with_values": 0,
+   "unmatched_without_value": 0,
+   "units": 34,
+   "units_covered": 34,
+   "empty_folded": 0,
+   "empty_absent": 0
+  },
+  "covidtracking": {
+   "granularity": "subregion",
+   "mode": "code",
+   "identifiers_in_files": 56,
+   "identifiers": 56,
+   "matched": 56,
+   "set_aside": 0,
+   "unmatched_with_values": 0,
+   "unmatched_without_value": 0,
+   "units": 56,
+   "units_covered": 56,
+   "empty_folded": 0,
+   "empty_absent": 0
+  },
+  "dgs": {
+   "granularity": "region",
+   "mode": "name",
+   "identifiers_in_files": 20,
+   "identifiers": 20,
+   "matched": 20,
+   "set_aside": 0,
+   "unmatched_with_values": 0,
+   "unmatched_without_value": 0,
+   "units": 20,
+   "units_covered": 20,
+   "empty_folded": 0,
+   "empty_absent": 0
+  },
+  "dpc": {
+   "granularity": "region",
+   "mode": "name",
+   "identifiers_in_files": 21,
+   "identifiers": 20,
+   "matched": 20,
+   "set_aside": 0,
+   "unmatched_with_values": 0,
+   "unmatched_without_value": 0,
+   "units": 20,
+   "units_covered": 20,
+   "empty_folded": 0,
+   "empty_absent": 0
+  },
+  "ebolardc": {
+   "granularity": "subregion",
+   "mode": "name",
+   "identifiers_in_files": 77,
+   "identifiers": 71,
+   "matched": 71,
+   "set_aside": 0,
+   "unmatched_with_values": 0,
+   "unmatched_without_value": 0,
+   "units": 519,
+   "units_covered": 71,
+   "empty_folded": 0,
+   "empty_absent": 448
+  },
+  "escovid19data": {
+   "granularity": "subregion",
+   "mode": "name",
+   "identifiers_in_files": 52,
+   "identifiers": 52,
+   "matched": 52,
+   "set_aside": 0,
+   "unmatched_with_values": 0,
+   "unmatched_without_value": 0,
+   "units": 52,
+   "units_covered": 52,
+   "empty_folded": 0,
+   "empty_absent": 0
+  },
+  "europa": {
+   "granularity": "country",
+   "mode": "code",
+   "identifiers_in_files": 222,
+   "identifiers": 214,
+   "matched": 214,
+   "set_aside": 0,
+   "unmatched_with_values": 0,
+   "unmatched_without_value": 0,
+   "units": 248,
+   "units_covered": 214,
+   "empty_folded": 8,
+   "empty_absent": 26
+  },
+  "govcy": {
+   "granularity": "country",
+   "mode": "code",
+   "identifiers_in_files": 1,
+   "identifiers": 1,
+   "matched": 1,
+   "set_aside": 0,
+   "unmatched_with_values": 0,
+   "unmatched_without_value": 0,
+   "units": 1,
+   "units_covered": 1,
+   "empty_folded": 0,
+   "empty_absent": 0
+  },
+  "imed": {
+   "granularity": "subregion",
+   "mode": "name",
+   "identifiers_in_files": 56,
+   "identifiers": 56,
+   "matched": 52,
+   "set_aside": 4,
+   "unmatched_with_values": 0,
+   "unmatched_without_value": 0,
+   "units": 52,
+   "units_covered": 52,
+   "empty_folded": 0,
+   "empty_absent": 0
+  },
+  "jhu": {
+   "granularity": "country",
+   "mode": "name",
+   "identifiers_in_files": 200,
+   "identifiers": 200,
+   "matched": 195,
+   "set_aside": 5,
+   "unmatched_with_values": 0,
+   "unmatched_without_value": 0,
+   "units": 248,
+   "units_covered": 195,
+   "empty_folded": 34,
+   "empty_absent": 19
+  },
+  "jhu-usa": {
+   "granularity": "subregion",
+   "mode": "name",
+   "identifiers_in_files": 58,
+   "identifiers": 58,
+   "matched": 56,
+   "set_aside": 2,
+   "unmatched_with_values": 0,
+   "unmatched_without_value": 0,
+   "units": 56,
+   "units_covered": 56,
+   "empty_folded": 0,
+   "empty_absent": 0
+  },
+  "jpnmhlw": {
+   "granularity": "subregion",
+   "mode": "name",
+   "identifiers_in_files": 48,
+   "identifiers": 47,
+   "matched": 47,
+   "set_aside": 0,
+   "unmatched_with_values": 0,
+   "unmatched_without_value": 0,
+   "units": 47,
+   "units_covered": 47,
+   "empty_folded": 0,
+   "empty_absent": 0
+  },
+  "measles-usa": {
+   "granularity": "subregion",
+   "mode": "name",
+   "identifiers_in_files": 442,
+   "identifiers": 49,
+   "matched": 49,
+   "set_aside": 0,
+   "unmatched_with_values": 0,
+   "unmatched_without_value": 0,
+   "units": 56,
+   "units_covered": 49,
+   "empty_folded": 0,
+   "empty_absent": 7
+  },
+  "minciencia": {
+   "granularity": "subregion",
+   "mode": "code",
+   "identifiers_in_files": 346,
+   "identifiers": 346,
+   "matched": 346,
+   "set_aside": 0,
+   "unmatched_with_values": 0,
+   "unmatched_without_value": 0,
+   "units": 347,
+   "units_covered": 346,
+   "empty_folded": 0,
+   "empty_absent": 1
+  },
+  "moh": {
+   "granularity": "subregion",
+   "mode": "name",
+   "identifiers_in_files": 16,
+   "identifiers": 15,
+   "matched": 15,
+   "set_aside": 0,
+   "unmatched_with_values": 0,
+   "unmatched_without_value": 0,
+   "units": 15,
+   "units_covered": 15,
+   "empty_folded": 0,
+   "empty_absent": 0
+  },
+  "mpoxgh": {
+   "granularity": "country",
+   "mode": "code",
+   "identifiers_in_files": 143,
+   "identifiers": 141,
+   "matched": 141,
+   "set_aside": 0,
+   "unmatched_with_values": 0,
+   "unmatched_without_value": 0,
+   "units": 248,
+   "units_covered": 141,
+   "empty_folded": 2,
+   "empty_absent": 105
+  },
+  "owid": {
+   "granularity": "country",
+   "mode": "code",
+   "identifiers_in_files": 237,
+   "identifiers": 229,
+   "matched": 229,
+   "set_aside": 0,
+   "unmatched_with_values": 0,
+   "unmatched_without_value": 0,
+   "units": 248,
+   "units_covered": 229,
+   "empty_folded": 8,
+   "empty_absent": 11
+  },
+  "phe": {
+   "granularity": "subregion",
+   "mode": "code",
+   "identifiers_in_files": 380,
+   "identifiers": 380,
+   "matched": 380,
+   "set_aside": 0,
+   "unmatched_with_values": 0,
+   "unmatched_without_value": 0,
+   "units": 382,
+   "units_covered": 380,
+   "empty_folded": 0,
+   "empty_absent": 2
+  },
+  "rki": {
+   "granularity": "subregion",
+   "mode": "code",
+   "identifiers_in_files": 415,
+   "identifiers": 401,
+   "matched": 401,
+   "set_aside": 0,
+   "unmatched_with_values": 0,
+   "unmatched_without_value": 0,
+   "units": 401,
+   "units_covered": 401,
+   "empty_folded": 0,
+   "empty_absent": 0
+  },
+  "sciensano": {
+   "granularity": "region",
+   "mode": "name",
+   "identifiers_in_files": 12,
+   "identifiers": 11,
+   "matched": 11,
+   "set_aside": 0,
+   "unmatched_with_values": 0,
+   "unmatched_without_value": 0,
+   "units": 11,
+   "units_covered": 11,
+   "empty_folded": 0,
+   "empty_absent": 0
+  },
+  "spf": {
+   "granularity": "subregion",
+   "mode": "code",
+   "identifiers_in_files": 104,
+   "identifiers": 102,
+   "matched": 102,
+   "set_aside": 0,
+   "unmatched_with_values": 0,
+   "unmatched_without_value": 0,
+   "units": 102,
+   "units_covered": 102,
+   "empty_folded": 0,
+   "empty_absent": 0
+  },
+  "spfnational": {
+   "granularity": "country",
+   "mode": "code",
+   "identifiers_in_files": 1,
+   "identifiers": 1,
+   "matched": 1,
+   "set_aside": 0,
+   "unmatched_with_values": 0,
+   "unmatched_without_value": 0,
+   "units": 1,
+   "units_covered": 1,
+   "empty_folded": 0,
+   "empty_absent": 0
+  },
+  "sumeau": {
+   "granularity": "country",
+   "mode": "code",
+   "identifiers_in_files": 1,
+   "identifiers": 1,
+   "matched": 1,
+   "set_aside": 0,
+   "unmatched_with_values": 0,
+   "unmatched_without_value": 0,
+   "units": 1,
+   "units_covered": 1,
+   "empty_folded": 0,
+   "empty_absent": 0
+  }
+ },
+ "empty_units": [
+  {
+   "resource": "ebolardc",
+   "code": "A0M4XJUNAN2",
+   "unit": "Binga",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "A2DADIJAGRT",
+   "unit": "Kaziba",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "A4PMWNR59BJ",
+   "unit": "Abuzi",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "AB6JRKWO5EZ",
+   "unit": "Kokolo",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "ADQFCJ05GHD",
+   "unit": "Kitona",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "ADXBRCWSLWC",
+   "unit": "Moba",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "AH4FTBD4MQK",
+   "unit": "Tshibala",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "AL39AWPQFCC",
+   "unit": "Bunkonde",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "AMSVLGSHY91",
+   "unit": "Nzaba",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "AOGHMANYK5E",
+   "unit": "Bagira",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "APONDPNYXAN",
+   "unit": "Saramabila",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "ARDLF8PNPYL",
+   "unit": "Libenge",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "ARNHJAE4L5S",
+   "unit": "Loko",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "AU2JY9HAG9U",
+   "unit": "Bili (Nord-Ubangi)",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "AUOLEE25TKO",
+   "unit": "Kole",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "AVECZXX2CDZ",
+   "unit": "Bangabola",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "BAFJ18IAF2S",
+   "unit": "Kapolowe",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "BBTWB8CD9Z3",
+   "unit": "Kimpangu",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "BDGU22QS6AS",
+   "unit": "Tshamilemba",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "BF1FDCIJIOE",
+   "unit": "Omendjadi",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "BFFPRCRP0YO",
+   "unit": "Kadutu",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "BJBUZ5ACV7T",
+   "unit": "Bandalungwa",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "BMJUXFI9O9I",
+   "unit": "Tunda",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "BNFYJIKJMDY",
+   "unit": "Banga Lubaka",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "BSSB1PA58QP",
+   "unit": "Obokote",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "BTGP4CZWZRN",
+   "unit": "Kamonia",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "BU8ZAS1K8MI",
+   "unit": "Kabondo Dianda",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "BV04PTUIL8A",
+   "unit": "Kangu",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "BWRAVV88QKY",
+   "unit": "Mbaya",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "BXI65HPZ420",
+   "unit": "Idjwi",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "BZO7DCPSXS2",
+   "unit": "Itebero",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "C66UR6NDA04",
+   "unit": "Kitenda",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "C6XRZPQNXHD",
+   "unit": "Kungu",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "CA5EITY4ZZL",
+   "unit": "Mulumba",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "CBLNDEAYRGO",
+   "unit": "Lowa",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "CEO42BLQ92C",
+   "unit": "Lotumbe",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "CFKKX16A1RM",
+   "unit": "Birambizo",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "CGC7FKCPCKB",
+   "unit": "Songa",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "CO06CO2I4NM",
+   "unit": "Bili (Bas-Uele)",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "CP7PQKQIADY",
+   "unit": "Haut Plateau",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "CPZTM1VIXB9",
+   "unit": "Yalimbongo",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "CSMZZQDFCVW",
+   "unit": "Mikalayi",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "CSWAGVYMS6Z",
+   "unit": "Sakania",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "CW1CZYDIPYA",
+   "unit": "Bunkeya",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "CXIGN9KHU8A",
+   "unit": "Bena Tshadi",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "CYCTTNJLR4L",
+   "unit": "Kimbanseke",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "CYHUQ664HCU",
+   "unit": "Mungindu",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "D1JF9OZETGE",
+   "unit": "Kalamu 1",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "D4KWG03YZRX",
+   "unit": "Yabaondo",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "D6IREK5MHIT",
+   "unit": "Masisi",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "D9LA4YKNNTO",
+   "unit": "Luebo",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "DAXI5VRLQH3",
+   "unit": "Luozi",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "DAZAA6QJHA1",
+   "unit": "Tembo",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "DD5M0LZETFF",
+   "unit": "Inga",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "DIHBLJVQG6Z",
+   "unit": "Ankoro",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "DJ29QACRQOF",
+   "unit": "Kansimba",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "DJWN21U4AVY",
+   "unit": "Boma",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "DLPIIDKVKYG",
+   "unit": "Bosobe",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "DMRUZQBRNZB",
+   "unit": "Mbandaka",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "DQ9R634PZZF",
+   "unit": "Kiri",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "DREGD3K7YFU",
+   "unit": "Kikongo",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "DSEQQND0NUW",
+   "unit": "Bomongo",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "DTBCZTLOZPN",
+   "unit": "Isangi",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "DVGATRMCIU7",
+   "unit": "Bongandanga",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "DW1XNGF2AAU",
+   "unit": "Mweka",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "DW6CXRCSTBH",
+   "unit": "Wembo Nyama",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "DWBRSFVBPK6",
+   "unit": "Katoka",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "DXIEFVDSIEA",
+   "unit": "Bengamisa",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "DZV9IPXISG1",
+   "unit": "Kwilu Ngongo",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "E3ONJTOWXJS",
+   "unit": "Mobayi Mbongo",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "E6WPBL5NQCD",
+   "unit": "Bulungu",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "EBKZ38EJPB5",
+   "unit": "Bondo",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "EDU64JGXWRE",
+   "unit": "Mushie",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "EGTXYZDGSLP",
+   "unit": "Titule",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "EIPU2GCPTIP",
+   "unit": "Kasongo Lunda",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "EOFZHH5YYMG",
+   "unit": "Panda",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "EPORODQJ1LA",
+   "unit": "Citenge",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "ER2OZDS2YSM",
+   "unit": "Ingende",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "ETPYSHZCZES",
+   "unit": "Luiza",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "EUP5FSU9VKY",
+   "unit": "Kalole",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "EWGGTHNBOZ8",
+   "unit": "Fungurume",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "EYMLZ2QVCMT",
+   "unit": "Punia",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "F0ZQH8NBAIX",
+   "unit": "Masina 1",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "F1B3Q0ALFZW",
+   "unit": "Diulu",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "F1WHO6OYNAG",
+   "unit": "Kinkonzi",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "F2SZHVPLLN6",
+   "unit": "Gemena",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "F8SPET7WQMK",
+   "unit": "Demba",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "FDLN13EHB5U",
+   "unit": "Pweto",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "FJD7WOWWI4M",
+   "unit": "Lodja",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "FJTWDPXTHPR",
+   "unit": "Tshumbe",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "FMXSE1MWVDO",
+   "unit": "Kibombo",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "FQLRNTTYYLX",
+   "unit": "Likasi",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "FTAMKLKVHL5",
+   "unit": "Lubunga (Kasaï-Central)",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "FUIPHWNOGII",
+   "unit": "Ngidinga",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "FVSLNTNVPAO",
+   "unit": "Lubilanji",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "FWBGIJWFTFW",
+   "unit": "Butumba",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "FWIMPLOZKLS",
+   "unit": "Bilomba",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "FWRUDKX9JEV",
+   "unit": "Seke Banza",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "FXSYGZ18LFK",
+   "unit": "Monieka",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "FXTBFVCGE4W",
+   "unit": "Vanga",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "FZA1YCF8PY7",
+   "unit": "Boto",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "G0UQLSRYINA",
+   "unit": "Mutena",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "G1OIHUFXLW5",
+   "unit": "Opienge",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "G2CRAXYGKEF",
+   "unit": "Opala",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "G9SAYFS8D1P",
+   "unit": "Ilebo",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "GAAOHIJU3BX",
+   "unit": "Kikwit Nord",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "GAFYM05SAXX",
+   "unit": "Kimputu",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "GBHYNSH9EJA",
+   "unit": "Befale",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "GCP2B8NMUVO",
+   "unit": "Bokoro",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "GCWEHRL00IJ",
+   "unit": "Djombo",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "GLUCPFMOELN",
+   "unit": "Bukama",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "GMHYDNCOZSE",
+   "unit": "Mont Ngafula 2",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "GMIVOPCM4AN",
+   "unit": "Wikong",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "GMLNZQJ2WDG",
+   "unit": "Ndage",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "GOYHUDWT3JN",
+   "unit": "Lubudi",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "GPDRLOGSSIE",
+   "unit": "Kafubu",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "GUAIPCINFIJ",
+   "unit": "Gungu",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "GUOV7IIEM6C",
+   "unit": "Kaniama",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "GYJFHZYH5RA",
+   "unit": "Luputa",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "GYRGZU4STGY",
+   "unit": "Nyarambe",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "GZJ4WCF5DR8",
+   "unit": "Cilundu",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "H0UZDPNTJ17",
+   "unit": "Faradje",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "H8VCQAKULYX",
+   "unit": "Lubumbashi",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "HDDYVXGN46J",
+   "unit": "Mulongo",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "HDHPGPYOW9N",
+   "unit": "Kalonda Est",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "HDI8WFQRXED",
+   "unit": "Tshudi Loto",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "HH0VFYK0M5B",
+   "unit": "Lukolela",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "HHPQBTVWNWR",
+   "unit": "Lubao",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "HHV5OPVWEOY",
+   "unit": "Yahisuli",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "HI9GSPIVZAI",
+   "unit": "Masuika",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "HL8OJFWHX3G",
+   "unit": "Masina 2",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "HL8XDWF8SNE",
+   "unit": "Mawuya",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "HLLRYITWQ4U",
+   "unit": "Muya",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "HLVN8ZEYDZZ",
+   "unit": "Bwamanda",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "HM2ZSK1VEOX",
+   "unit": "Lingomo",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "HN9ETYIXREE",
+   "unit": "Kansele",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "HNIXPSX7ZRQ",
+   "unit": "Tshela",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "HT0MYE7KOXX",
+   "unit": "Bosobolo",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "HTQZ7YF79SN",
+   "unit": "Lubutu",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "HWMDKGGSAIZ",
+   "unit": "Rethy",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "HXF5Q4AK6AD",
+   "unit": "Katoyi",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "HYPBUNCGLDT",
+   "unit": "Bena Leka",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "HYVNQXTLM57",
+   "unit": "Kalambayi Kabanga",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "I1AUDILICX5",
+   "unit": "Kinda",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "I3NXRFDG9HU",
+   "unit": "Minembwe",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "I42UXUYVTXT",
+   "unit": "Kafakumba",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "IDFKKAKVBRC",
+   "unit": "Kitangwa",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "IE0DBEVPVNB",
+   "unit": "Pangi",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "IED3F9RYVFG",
+   "unit": "Muetshi",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "IGSLFQBGSNF",
+   "unit": "Djuma",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "IHMCGDXARXG",
+   "unit": "Kilwa",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "IIMPZBLEAVX",
+   "unit": "Mimia",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "ILGYM3DFBGP",
+   "unit": "Nyanga",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "IOIN37HS2WZ",
+   "unit": "Kenya",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "IPD8STDLALC",
+   "unit": "Kalonge",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "IPDJ2AFLJ1Q",
+   "unit": "Katako Kombe",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "IPT4QLSAYMK",
+   "unit": "Kalima",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "IQA2NO6CMNJ",
+   "unit": "Rwanguba",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "IQJYCUNMVUT",
+   "unit": "Yakusu",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "IQV2DWY0B1B",
+   "unit": "Poko",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "IS2BUIOXBUG",
+   "unit": "Kibua",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "IZT3XGLBRMK",
+   "unit": "Bokonzi",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "J0LVPM9HPVN",
+   "unit": "Wangata",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "J1NWS7YZLVV",
+   "unit": "Budjala",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "J1SZ6YFMELR",
+   "unit": "Yambuku",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "J6ORYFADGON",
+   "unit": "Kamwesha",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "J7P1ASHGPX4",
+   "unit": "Djolu",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "J89PZLQ83OT",
+   "unit": "Nioki",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "JANYQJACEGA",
+   "unit": "Bafwagbogbo",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "JBCSFIBR2IO",
+   "unit": "Nzanza",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "JCOBMIBRLMV",
+   "unit": "Kalonda Ouest",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "JFTJABOA844",
+   "unit": "Monga",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "JHJFXKNFVMJ",
+   "unit": "Limete",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "JKADYYGPDPX",
+   "unit": "Kahemba",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "JKONPGCKBPG",
+   "unit": "Ruzizi",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "JM3DQXXOBLR",
+   "unit": "Bosondjo",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "JMYFFCDMIMU",
+   "unit": "Tshofa",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "JOXDAA0HM4A",
+   "unit": "Ibanda",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "JRAVXSGFJ9Z",
+   "unit": "Mosango",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "JSLNBQCXCZW",
+   "unit": "Ipamu",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "JZBIOZSJFMJ",
+   "unit": "Mubumbano",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "JZVGHLGM7HP",
+   "unit": "Mwela Lembwa",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "K06WV7FTN9D",
+   "unit": "Bagata",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "K0KK2TBPIRA",
+   "unit": "Linga",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "K31UAJNZHTJ",
+   "unit": "Bogosenubea",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "K3UBZ1NCLY7",
+   "unit": "Tshikula",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "K7IUDXSJDN7",
+   "unit": "Kabeya Kamwanga",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "KC3IE3HU6MA",
+   "unit": "Lolo",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "KH7KIJWY3EF",
+   "unit": "Kalemie",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "KIFDOJGFG3X",
+   "unit": "Kasaji",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "KJPFKWGCQYD",
+   "unit": "Bandundu",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "KL436VOUC9S",
+   "unit": "Panzi",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "KLQNBFIC8CF",
+   "unit": "Lukula",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "KO8QAFXJOIM",
+   "unit": "Katende",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "KTH7MQGYCRE",
+   "unit": "Kilela Balanda",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "KTS0PPBD4EN",
+   "unit": "Ntandembelo",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "KWCBPRSA7LA",
+   "unit": "Kabongo",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "KWVVSCW5XGJ",
+   "unit": "Dilolo",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "KXCXIF0Z6Y3",
+   "unit": "Kamana",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "KXSEHUKFQW3",
+   "unit": "Bumba",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "KYBO3GA8QOH",
+   "unit": "Police",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "KYE1R2XW3YV",
+   "unit": "Dibaya",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "KYP7VK3USWS",
+   "unit": "Bominenge",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "L08ZGLLN431",
+   "unit": "Lomela",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "L3VMLSCABZ6",
+   "unit": "Gombe",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "L4FVZJB0IJT",
+   "unit": "Mukumbi",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "LBUQ2J3ARYH",
+   "unit": "Kindu",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "LDX3QIOSC3F",
+   "unit": "Djalo Ndjeka",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "LF2ACHDYDZN",
+   "unit": "Kimbi Lulenge",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "LHKH0LPHNU0",
+   "unit": "Kajiji",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "LIWXYIAEGFN",
+   "unit": "Gbadolite",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "LJAJ763SQNI",
+   "unit": "Kimbao",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "LOM8B3VY1QR",
+   "unit": "Aketi",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "LREYTGTN3SK",
+   "unit": "Kanda Kanda",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "LRLZCT3AMHM",
+   "unit": "Luambo",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "LSVG2JR0REQ",
+   "unit": "Ngiri Ngiri",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "LW6UPGRLYFI",
+   "unit": "Bolomba",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "LXFXL6ZJQWI",
+   "unit": "Kaniola",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "M0D9IUAJJ1G",
+   "unit": "Nsele",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "M2DHXGHOGWK",
+   "unit": "Kananga",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "M5B0OKD0KAZ",
+   "unit": "Binza Ozone",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "MIAMAQYUJLY",
+   "unit": "Bolobo",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "MIXGG8RYRT9",
+   "unit": "Ndekesha",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "MJMIRJAAC1H",
+   "unit": "Gombe Matadi",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "MLE1K08HOUK",
+   "unit": "Bobozo",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "MMEUKZWYDI1",
+   "unit": "Kunda",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "MMNBP2LLLHF",
+   "unit": "Bolenge",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "MOESL4KBKOV",
+   "unit": "Shabunda",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "MRRLNYR6MW6",
+   "unit": "Kasongo",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "MSPKTJNVGMQ",
+   "unit": "Kitenge",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "MSQE0BQFXOY",
+   "unit": "Dilala",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "MUQLQUMKNYM",
+   "unit": "Mangembo",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "MX8PKWUIR5X",
+   "unit": "Uvira",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "N0NJJAHDTLK",
+   "unit": "Nsona Mpangu",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "N1K2MB4MUJ8",
+   "unit": "Moanza",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "N1N4M95JUAC",
+   "unit": "Laybo",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "N1R14RH3NVB",
+   "unit": "Kitutu",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "N1S6MK9QTE5",
+   "unit": "Lilanga Bobangi",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "N3B4XBGIP6R",
+   "unit": "Malemba Nkulu",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "N3EOJSJCXZW",
+   "unit": "Karawa",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "NBSOICH7MBC",
+   "unit": "Selembao",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "NC2XAVZLQ2A",
+   "unit": "Aba",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "NCFYK9QNJRO",
+   "unit": "Kabambare",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "NFYQFVXJRYJ",
+   "unit": "Mwana",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "NHDQUGOEBQU",
+   "unit": "Katuba",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "NI4XTMPZMVX",
+   "unit": "Kisanji",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "NMRFBOFK41A",
+   "unit": "Bikoro",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "NNFVLFMKAAZ",
+   "unit": "Lukafu",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "NQ4LAYXUM8A",
+   "unit": "Maluku 2",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "NR5CDY2JHIJ",
+   "unit": "Kambove",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "NTMZJDAAGBB",
+   "unit": "Kwamouth",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "NWNYAITXVSR",
+   "unit": "Kingabwa",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "NX75O17I2SY",
+   "unit": "Tandala",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "NXFUYZZY7BN",
+   "unit": "Yasa Bonga",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "NXXPNAQ8M3V",
+   "unit": "Makanza",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "NXYW6KLQC0Y",
+   "unit": "Rutshuru",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "NYVJF4ZD0SJ",
+   "unit": "Pendjwa",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "O3KMMLK10RU",
+   "unit": "Koshibanda",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "OCTQZK4K1RV",
+   "unit": "Kashobwe",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "OEP2SQLMCUY",
+   "unit": "Kintambo",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "OIV2YYIJRRM",
+   "unit": "Mompono",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "ONYBYVJU5ZT",
+   "unit": "Minova",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "OTC087GDTKQ",
+   "unit": "Popokabaka",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "OU2G5JTXXFX",
+   "unit": "Manono",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "OWRTSTWKELY",
+   "unit": "Kalehe",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "OXPPCQLWEOV",
+   "unit": "Yangala",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "OYZUIT0IAEY",
+   "unit": "Baka",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "OZYTWRFKC5Z",
+   "unit": "Mweso",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "P40O8G3KDQL",
+   "unit": "Irebu",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "PBZECJFOPEA",
+   "unit": "Mampoko",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "PCAWLGK8JAD",
+   "unit": "Kiambi",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "PDFWSEOWLCY",
+   "unit": "Mbanza Ngungu",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "PDPN74NTJZS",
+   "unit": "Niangara",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "PFHUQRAXTSO",
+   "unit": "Matadi",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "PHRBB1S5LJX",
+   "unit": "Ndjoko Mpunda",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "PIT5UIYWHIA",
+   "unit": "Inongo",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "POOQTLUDT0A",
+   "unit": "Sia",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "PPY62UBIBEF",
+   "unit": "Busanga",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "PUF5BL8NPNA",
+   "unit": "Tshishimbi",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "PVMIEDIFEUJ",
+   "unit": "Yalifafu",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "PWBU6QPNVDV",
+   "unit": "Nundu",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "PZMW9DUQ6AN",
+   "unit": "Bibanga",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "PZOBW0WXW6E",
+   "unit": "Kisantu",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "PZRQWW6M5WZ",
+   "unit": "Wasolo",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "Q22QLKHPQDO",
+   "unit": "Kikula",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "Q3HTYTYIRYL",
+   "unit": "Mwenga",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "QA0ZXM6TGPJ",
+   "unit": "Wema",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "QA1TBNJJILP",
+   "unit": "Binza",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "QA2FRWLQQWE",
+   "unit": "Kisanga",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "QAJDPUD5ECO",
+   "unit": "Adi",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "QBE5M6FVFMT",
+   "unit": "Lingwala",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "QDHFI48INZJ",
+   "unit": "Kapanga",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "QDHH0JFWIW2",
+   "unit": "Mushenge",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "QLTSFPVFG7J",
+   "unit": "Iboko",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "QMAANKDWQSM",
+   "unit": "Kabalo",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "QNFYEQRW7DY",
+   "unit": "Zongo",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "QNXDX1XJKXT",
+   "unit": "Pinga",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "QTEKQ66IXQO",
+   "unit": "Mumbunda",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "QTLQWOLZ843",
+   "unit": "Mutoto",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "QUF7VEDARHS",
+   "unit": "Yahuma",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "QVJGTE0NOEN",
+   "unit": "Kingandu",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "QX104OFTRS6",
+   "unit": "Kenge",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "QX49XK4WHC5",
+   "unit": "Bena Dibele",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "QZDOTKOMDDO",
+   "unit": "Kinkondja",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "QZPHCAKE31E",
+   "unit": "Biyela",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "QZQDKNY6PZ4",
+   "unit": "Mufunga Sampwe",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "QZR08CVGMWI",
+   "unit": "Lwamba",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "R1E0VJRQ4SN",
+   "unit": "Nyantende",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "R9J0N0C1U0S",
+   "unit": "Businga",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "R9JRMNPYALX",
+   "unit": "Kalomba",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "RDRHOPD3Q1U",
+   "unit": "Kongolo",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "REOLSI4YUVZ",
+   "unit": "Bambo",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "RG471NPPLBO",
+   "unit": "Kamiji",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "RHVKQ8RX6BV",
+   "unit": "Bokungu",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "RIGGTQ9BEB5",
+   "unit": "Idiofa",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "RJDVDKIFTDZ",
+   "unit": "Sona Bata",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "RK2ODHILBAP",
+   "unit": "Ndjili",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "RMOJZMAEUZQ",
+   "unit": "Lusangi",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "RONTERT1OF5",
+   "unit": "Kayamba",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "RORACGWMUQ0",
+   "unit": "Fizi",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "RSAI3ZNCNG9",
+   "unit": "Tshikapa",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "RV3KA7DRJCO",
+   "unit": "Kamituga",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "RW3GSGKRHJ5",
+   "unit": "Ototo",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "RWBNWJFFOMY",
+   "unit": "Boso Mondanda",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "RXK1YVYKI7J",
+   "unit": "Basankusu",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "RYWMYHHL1LP",
+   "unit": "Mitwaba",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "S0NE5RWQHXW",
+   "unit": "Mutshatsha",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "S3K6SHNHJIY",
+   "unit": "Ikela",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "S6NNHXGAPR3",
+   "unit": "Minga",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "S7R6J8VVJBA",
+   "unit": "Kabinda",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "S8VD8DUVIQT",
+   "unit": "Yaleko",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "SAI4XBQW0CL",
+   "unit": "Nyangezi",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "SASXOXKBDRE",
+   "unit": "Kowe",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "SAT8YOESMJD",
+   "unit": "Lukonga",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "SHCGSNMPF7Z",
+   "unit": "Binza Meteo",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "SJNFC3S1DJP",
+   "unit": "Mondombe",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "SMW3DTURC1N",
+   "unit": "Pay Kongila",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "SPDMHRCCVAL",
+   "unit": "Nyemba",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "SQWL31RNYKX",
+   "unit": "Makala",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "SWIUDBYUNVH",
+   "unit": "Samba",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "SXO8WZGFBXK",
+   "unit": "Tshilenge",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "SXRRGUFFKTT",
+   "unit": "Basoko",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "SZ2GOXLKMQX",
+   "unit": "Bumbu",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "T0YXKTZKPCF",
+   "unit": "Kamina",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "TCLXGZBBLQ0",
+   "unit": "Lemba",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "TH9EFA4VSQ6",
+   "unit": "Bunyakiri",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "THKZT6KOPKJ",
+   "unit": "Ubundu",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "TJMFPEP4TCB",
+   "unit": "Mulungu",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "TJPOHLF2CXO",
+   "unit": "Dikungu",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "TKBMHP2KIT2",
+   "unit": "Maluku 1",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "TPB2SUWSDBN",
+   "unit": "Katana",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "TPNKR9Z2PHW",
+   "unit": "Mokala",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "TQ5NMMVD9UY",
+   "unit": "Kizu",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "TQFAAJAIBVD",
+   "unit": "Ngandajika",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "TQMYBH0YNWZ",
+   "unit": "Nselo",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "TT1RJDUQTRH",
+   "unit": "Mukedi",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "TT7ZTAGLNOP",
+   "unit": "Ntondo",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "TTRG4CT07K7",
+   "unit": "Bulape",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "TUHIQ4MVPVI",
+   "unit": "Boko",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "TUZDRPZ9ZZL",
+   "unit": "Kasa Vubu",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "U6RNBBLEJC5",
+   "unit": "Tshikaji",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "UBL3NORPHSC",
+   "unit": "Mont Ngafula 1",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "UCEXRVC3LAU",
+   "unit": "Lukelenge",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "UFV6BUPJI7E",
+   "unit": "Lualaba",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "UIUYPIQM6M8",
+   "unit": "Vangu",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "UKT2MUS83YY",
+   "unit": "Lulingu",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "UOCPZPZHIEO",
+   "unit": "Kamalondo",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "URJLHRGZGGJ",
+   "unit": "Matete",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "UW3SOXNTDP4",
+   "unit": "Barumbu",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "UX1WH67FWJJ",
+   "unit": "Kalamba",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "UXXD0FWI2YS",
+   "unit": "Vanga Kete",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "UYZ1XXXNBKB",
+   "unit": "Boende",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "UZ41FKMD6GB",
+   "unit": "Nyunzu",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "V4BWDHZBFKS",
+   "unit": "Mpokolo",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "V92JK9YBTSC",
+   "unit": "Ludimbi Lukula",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "VF0HZCF5UX3",
+   "unit": "Banzow Moke",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "VFJCNSDGQS0",
+   "unit": "Kamango",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "VGFWIR5RX1D",
+   "unit": "Boko Kivulu",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "VNNDIJCF3RF",
+   "unit": "Monkoto",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "VNT8FPRZWXI",
+   "unit": "Kalenda",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "VOWZTRAT0AK",
+   "unit": "Yumbi",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "VQUECO03TD0",
+   "unit": "Boma Bungu",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "VUE5TCMPAGH",
+   "unit": "Kasenga",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "VV9L3W7VMRX",
+   "unit": "Kisenso",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "VVRHCZWZC0J",
+   "unit": "Ngaba",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "VY2YQOS0J70",
+   "unit": "Mikope",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "VYLGP4YYY7F",
+   "unit": "Masi Manimba",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "VYNZCFIED9O",
+   "unit": "Feshi",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "VYZWR6KNN2M",
+   "unit": "Miabi",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "W1BNPOCMLUI",
+   "unit": "Alunguli",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "W70GPRGNJ01",
+   "unit": "Boso Manzi",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "W7IDWPJNPRA",
+   "unit": "Mbulula",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "W9GBWODOJNY",
+   "unit": "Kasansa",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "WLVE6XT7XUM",
+   "unit": "Nyiragongo",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "WQ3TWIKJKNR",
+   "unit": "Ndesha",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "WQWNVS3UXPV",
+   "unit": "Likati",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "WQYPELLVFNN",
+   "unit": "Yamongili",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "WTAQHPCIJDM",
+   "unit": "Kikimi",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "WXBLTUJEYFB",
+   "unit": "Banalia",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "WZIDY5WD1FX",
+   "unit": "Lusanga",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "X0EMG1LRYJY",
+   "unit": "Makota",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "X4XQFJCLCTO",
+   "unit": "Walungu",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "X6QA2FLNW1E",
+   "unit": "Lusambo",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "XDR0DQDFNT4",
+   "unit": "Mukanga",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "XFUHGAJCQJY",
+   "unit": "Lemera",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "XIS8YXFJB9Y",
+   "unit": "Walikale",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "XMDQJEKGZLW",
+   "unit": "Manika",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "XOL9QIRF1GI",
+   "unit": "Lisala",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "XS36JLY2X2T",
+   "unit": "Kirotshe",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "XUFV1FCNAMB",
+   "unit": "Wamba Lwadi",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "XX5XIY5VVBA",
+   "unit": "Bipemba",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "XXKTLP8Q7WJ",
+   "unit": "Kimpese",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "XZY8T34PVS6",
+   "unit": "Kinshasa",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "Y08G1DJHBXU",
+   "unit": "Kampene",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "Y1BSL3YWTJM",
+   "unit": "Kakenge",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "Y8HLJ8DPZHC",
+   "unit": "Kikwit Sud",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "YADGORGUTCE",
+   "unit": "Kanzenze",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "YB4Q3XO1EUO",
+   "unit": "Massa",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "YFSLTWHFLOK",
+   "unit": "Ruashi",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "YFT32K4WOYZ",
+   "unit": "Mweneditu",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "YIYFKWCGYVZ",
+   "unit": "Sandoa",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "YKLG7ZZ2XLH",
+   "unit": "Angumu",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "YNXB6VSDYPW",
+   "unit": "Makoro",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "YO6U0UIHRFC",
+   "unit": "Yamaluka",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "YRNJ0GTVP4L",
+   "unit": "Pimu",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "YS0PMMTANUT",
+   "unit": "Biringi",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "YS5RRHCJUBI",
+   "unit": "Basali",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "YUGK2DXTVKJ",
+   "unit": "Ferekeni",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "YYPTKSV7BB3",
+   "unit": "Kanzala",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "YZGZ77CQLEC",
+   "unit": "Pania Mutombo",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "Z3DMBDRM8DF",
+   "unit": "Kalamu 2",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "Z3LR3MOHNLH",
+   "unit": "Dekese",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "Z5I1TVCKVCG",
+   "unit": "Dibindi",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "ZBG4FIY6F3T",
+   "unit": "Muanda",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "ZEGVJVJXJJW",
+   "unit": "Doruma",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "ZEKPSH5FUQ0",
+   "unit": "Kuimba",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "ZHRREBCOGWG",
+   "unit": "Kailo",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "ZIEDN6PPTV7",
+   "unit": "Lubondaie",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "ZMFBT8XVQEH",
+   "unit": "Kampemba",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "ZMH0KKBQFS9",
+   "unit": "Kipushi",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "ZOLJKW5FVIP",
+   "unit": "Oshwe",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "ZQUE1DUDMXH",
+   "unit": "Kabare",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "ZRDAZVZ4HMV",
+   "unit": "Vaku",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "ZSBSXL7ZSF8",
+   "unit": "Kimvula",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "ZTT8HBFGRY4",
+   "unit": "Kingasani",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "ZUUFYMJJK7I",
+   "unit": "Kibunzi",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "ZWPYTSXIYB3",
+   "unit": "Itombwe",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "ebolardc",
+   "code": "ZXYZ7L3YNSO",
+   "unit": "Bonzola",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "europa",
+   "code": "ALA",
+   "unit": "Åland Islands",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "europa",
+   "code": "ATF",
+   "unit": "French Southern Territories",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "europa",
+   "code": "BVT",
+   "unit": "Bouvet Island",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "europa",
+   "code": "CCK",
+   "unit": "Cocos (Keeling) Islands",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "europa",
+   "code": "CXR",
+   "unit": "Christmas Island",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "europa",
+   "code": "CZE",
+   "unit": "Czechia",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "europa",
+   "code": "FSM",
+   "unit": "Micronesia, Federated States of",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "europa",
+   "code": "GGY",
+   "unit": "Guernsey",
+   "cause": "folded by the descriptor (merge)"
+  },
+  {
+   "resource": "europa",
+   "code": "GLP",
+   "unit": "Guadeloupe",
+   "cause": "folded by the descriptor (merge)"
+  },
+  {
+   "resource": "europa",
+   "code": "GUF",
+   "unit": "French Guiana",
+   "cause": "folded by the descriptor (merge)"
+  },
+  {
+   "resource": "europa",
+   "code": "HKG",
+   "unit": "Hong Kong",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "europa",
+   "code": "HMD",
+   "unit": "Heard Island and McDonald Islands",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "europa",
+   "code": "IOT",
+   "unit": "British Indian Ocean Territory",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "europa",
+   "code": "JEY",
+   "unit": "Jersey",
+   "cause": "folded by the descriptor (merge)"
+  },
+  {
+   "resource": "europa",
+   "code": "MAC",
+   "unit": "Macao",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "europa",
+   "code": "MAF",
+   "unit": "Saint Martin (French part)",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "europa",
+   "code": "MDA",
+   "unit": "Moldova, Republic of",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "europa",
+   "code": "MTQ",
+   "unit": "Martinique",
+   "cause": "folded by the descriptor (merge)"
+  },
+  {
+   "resource": "europa",
+   "code": "MYT",
+   "unit": "Mayotte",
+   "cause": "folded by the descriptor (merge)"
+  },
+  {
+   "resource": "europa",
+   "code": "NFK",
+   "unit": "Norfolk Island",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "europa",
+   "code": "NIU",
+   "unit": "Niue",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "europa",
+   "code": "PCN",
+   "unit": "Pitcairn",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "europa",
+   "code": "PRK",
+   "unit": "Korea, Democratic People's Republic of",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "europa",
+   "code": "PYF",
+   "unit": "French Polynesia",
+   "cause": "folded by the descriptor (merge)"
+  },
+  {
+   "resource": "europa",
+   "code": "REU",
+   "unit": "Réunion",
+   "cause": "folded by the descriptor (merge)"
+  },
+  {
+   "resource": "europa",
+   "code": "SGS",
+   "unit": "South Georgia and the South Sandwich Islands",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "europa",
+   "code": "SHN",
+   "unit": "Saint Helena, Ascension and Tristan da Cunha",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "europa",
+   "code": "SJM",
+   "unit": "Svalbard and Jan Mayen",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "europa",
+   "code": "SWZ",
+   "unit": "Eswatini",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "europa",
+   "code": "TKL",
+   "unit": "Tokelau",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "europa",
+   "code": "TKM",
+   "unit": "Turkmenistan",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "europa",
+   "code": "TUV",
+   "unit": "Tuvalu",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "europa",
+   "code": "UMI",
+   "unit": "United States Minor Outlying Islands",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "europa",
+   "code": "WLF",
+   "unit": "Wallis and Futuna",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "jhu",
+   "code": "ABW",
+   "unit": "Aruba",
+   "cause": "folded into another country, which names it"
+  },
+  {
+   "resource": "jhu",
+   "code": "AIA",
+   "unit": "Anguilla",
+   "cause": "folded into another country, which names it"
+  },
+  {
+   "resource": "jhu",
+   "code": "ALA",
+   "unit": "Åland Islands",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "jhu",
+   "code": "ASM",
+   "unit": "American Samoa",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "jhu",
+   "code": "ATF",
+   "unit": "French Southern Territories",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "jhu",
+   "code": "BES",
+   "unit": "Bonaire, Sint Eustatius and Saba",
+   "cause": "folded into another country, which names it"
+  },
+  {
+   "resource": "jhu",
+   "code": "BLM",
+   "unit": "Saint Barthélemy",
+   "cause": "folded into another country, which names it"
+  },
+  {
+   "resource": "jhu",
+   "code": "BMU",
+   "unit": "Bermuda",
+   "cause": "folded into another country, which names it"
+  },
+  {
+   "resource": "jhu",
+   "code": "BVT",
+   "unit": "Bouvet Island",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "jhu",
+   "code": "CCK",
+   "unit": "Cocos (Keeling) Islands",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "jhu",
+   "code": "COK",
+   "unit": "Cook Islands",
+   "cause": "folded into another country, which names it"
+  },
+  {
+   "resource": "jhu",
+   "code": "CUW",
+   "unit": "Curaçao",
+   "cause": "folded into another country, which names it"
+  },
+  {
+   "resource": "jhu",
+   "code": "CXR",
+   "unit": "Christmas Island",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "jhu",
+   "code": "CYM",
+   "unit": "Cayman Islands",
+   "cause": "folded into another country, which names it"
+  },
+  {
+   "resource": "jhu",
+   "code": "ESH",
+   "unit": "Western Sahara",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "jhu",
+   "code": "FLK",
+   "unit": "Falkland Islands (Malvinas)",
+   "cause": "folded into another country, which names it"
+  },
+  {
+   "resource": "jhu",
+   "code": "FRO",
+   "unit": "Faroe Islands",
+   "cause": "folded into another country, which names it"
+  },
+  {
+   "resource": "jhu",
+   "code": "GGY",
+   "unit": "Guernsey",
+   "cause": "folded into another country, which names it"
+  },
+  {
+   "resource": "jhu",
+   "code": "GIB",
+   "unit": "Gibraltar",
+   "cause": "folded into another country, which names it"
+  },
+  {
+   "resource": "jhu",
+   "code": "GLP",
+   "unit": "Guadeloupe",
+   "cause": "folded into another country, which names it"
+  },
+  {
+   "resource": "jhu",
+   "code": "GRL",
+   "unit": "Greenland",
+   "cause": "folded into another country, which names it"
+  },
+  {
+   "resource": "jhu",
+   "code": "GUF",
+   "unit": "French Guiana",
+   "cause": "folded into another country, which names it"
+  },
+  {
+   "resource": "jhu",
+   "code": "GUM",
+   "unit": "Guam",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "jhu",
+   "code": "HKG",
+   "unit": "Hong Kong",
+   "cause": "folded into another country, which names it"
+  },
+  {
+   "resource": "jhu",
+   "code": "HMD",
+   "unit": "Heard Island and McDonald Islands",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "jhu",
+   "code": "IMN",
+   "unit": "Isle of Man",
+   "cause": "folded into another country, which names it"
+  },
+  {
+   "resource": "jhu",
+   "code": "IOT",
+   "unit": "British Indian Ocean Territory",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "jhu",
+   "code": "JEY",
+   "unit": "Jersey",
+   "cause": "folded into another country, which names it"
+  },
+  {
+   "resource": "jhu",
+   "code": "MAC",
+   "unit": "Macao",
+   "cause": "folded into another country, which names it"
+  },
+  {
+   "resource": "jhu",
+   "code": "MAF",
+   "unit": "Saint Martin (French part)",
+   "cause": "folded into another country, which names it"
+  },
+  {
+   "resource": "jhu",
+   "code": "MNP",
+   "unit": "Northern Mariana Islands",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "jhu",
+   "code": "MSR",
+   "unit": "Montserrat",
+   "cause": "folded into another country, which names it"
+  },
+  {
+   "resource": "jhu",
+   "code": "MTQ",
+   "unit": "Martinique",
+   "cause": "folded into another country, which names it"
+  },
+  {
+   "resource": "jhu",
+   "code": "MYT",
+   "unit": "Mayotte",
+   "cause": "folded into another country, which names it"
+  },
+  {
+   "resource": "jhu",
+   "code": "NCL",
+   "unit": "New Caledonia",
+   "cause": "folded into another country, which names it"
+  },
+  {
+   "resource": "jhu",
+   "code": "NFK",
+   "unit": "Norfolk Island",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "jhu",
+   "code": "NIU",
+   "unit": "Niue",
+   "cause": "folded into another country, which names it"
+  },
+  {
+   "resource": "jhu",
+   "code": "PCN",
+   "unit": "Pitcairn",
+   "cause": "folded into another country, which names it"
+  },
+  {
+   "resource": "jhu",
+   "code": "PRI",
+   "unit": "Puerto Rico",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "jhu",
+   "code": "PYF",
+   "unit": "French Polynesia",
+   "cause": "folded into another country, which names it"
+  },
+  {
+   "resource": "jhu",
+   "code": "REU",
+   "unit": "Réunion",
+   "cause": "folded into another country, which names it"
+  },
+  {
+   "resource": "jhu",
+   "code": "SGS",
+   "unit": "South Georgia and the South Sandwich Islands",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "jhu",
+   "code": "SHN",
+   "unit": "Saint Helena, Ascension and Tristan da Cunha",
+   "cause": "folded into another country, which names it"
+  },
+  {
+   "resource": "jhu",
+   "code": "SJM",
+   "unit": "Svalbard and Jan Mayen",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "jhu",
+   "code": "SPM",
+   "unit": "Saint Pierre and Miquelon",
+   "cause": "folded into another country, which names it"
+  },
+  {
+   "resource": "jhu",
+   "code": "SXM",
+   "unit": "Sint Maarten (Dutch part)",
+   "cause": "folded into another country, which names it"
+  },
+  {
+   "resource": "jhu",
+   "code": "TCA",
+   "unit": "Turks and Caicos Islands",
+   "cause": "folded into another country, which names it"
+  },
+  {
+   "resource": "jhu",
+   "code": "TKL",
+   "unit": "Tokelau",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "jhu",
+   "code": "TKM",
+   "unit": "Turkmenistan",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "jhu",
+   "code": "UMI",
+   "unit": "United States Minor Outlying Islands",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "jhu",
+   "code": "VGB",
+   "unit": "Virgin Islands, British",
+   "cause": "folded into another country, which names it"
+  },
+  {
+   "resource": "jhu",
+   "code": "VIR",
+   "unit": "Virgin Islands, U.S.",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "jhu",
+   "code": "WLF",
+   "unit": "Wallis and Futuna",
+   "cause": "folded into another country, which names it"
+  },
+  {
+   "resource": "measles-usa",
+   "code": "AS",
+   "unit": "American Samoa",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "measles-usa",
+   "code": "GU",
+   "unit": "Guam",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "measles-usa",
+   "code": "MP",
+   "unit": "Northern Mariana Islands",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "measles-usa",
+   "code": "MS",
+   "unit": "Mississippi",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "measles-usa",
+   "code": "NH",
+   "unit": "New Hampshire",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "measles-usa",
+   "code": "PR",
+   "unit": "Puerto Rico",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "measles-usa",
+   "code": "VI",
+   "unit": "Virgin Islands",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "minciencia",
+   "code": "00000",
+   "unit": "Zona sin demarcar",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "mpoxgh",
+   "code": "AFG",
+   "unit": "Afghanistan",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "mpoxgh",
+   "code": "AIA",
+   "unit": "Anguilla",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "mpoxgh",
+   "code": "ALA",
+   "unit": "Åland Islands",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "mpoxgh",
+   "code": "ARM",
+   "unit": "Armenia",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "mpoxgh",
+   "code": "ASM",
+   "unit": "American Samoa",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "mpoxgh",
+   "code": "ATF",
+   "unit": "French Southern Territories",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "mpoxgh",
+   "code": "ATG",
+   "unit": "Antigua and Barbuda",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "mpoxgh",
+   "code": "BES",
+   "unit": "Bonaire, Sint Eustatius and Saba",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "mpoxgh",
+   "code": "BFA",
+   "unit": "Burkina Faso",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "mpoxgh",
+   "code": "BGD",
+   "unit": "Bangladesh",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "mpoxgh",
+   "code": "BLM",
+   "unit": "Saint Barthélemy",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "mpoxgh",
+   "code": "BLR",
+   "unit": "Belarus",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "mpoxgh",
+   "code": "BLZ",
+   "unit": "Belize",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "mpoxgh",
+   "code": "BRN",
+   "unit": "Brunei Darussalam",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "mpoxgh",
+   "code": "BTN",
+   "unit": "Bhutan",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "mpoxgh",
+   "code": "BVT",
+   "unit": "Bouvet Island",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "mpoxgh",
+   "code": "BWA",
+   "unit": "Botswana",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "mpoxgh",
+   "code": "CCK",
+   "unit": "Cocos (Keeling) Islands",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "mpoxgh",
+   "code": "COK",
+   "unit": "Cook Islands",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "mpoxgh",
+   "code": "CPV",
+   "unit": "Cabo Verde",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "mpoxgh",
+   "code": "CXR",
+   "unit": "Christmas Island",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "mpoxgh",
+   "code": "CYM",
+   "unit": "Cayman Islands",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "mpoxgh",
+   "code": "DJI",
+   "unit": "Djibouti",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "mpoxgh",
+   "code": "DMA",
+   "unit": "Dominica",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "mpoxgh",
+   "code": "DZA",
+   "unit": "Algeria",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "mpoxgh",
+   "code": "ERI",
+   "unit": "Eritrea",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "mpoxgh",
+   "code": "ESH",
+   "unit": "Western Sahara",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "mpoxgh",
+   "code": "FJI",
+   "unit": "Fiji",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "mpoxgh",
+   "code": "FLK",
+   "unit": "Falkland Islands (Malvinas)",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "mpoxgh",
+   "code": "FRO",
+   "unit": "Faroe Islands",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "mpoxgh",
+   "code": "FSM",
+   "unit": "Micronesia, Federated States of",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "mpoxgh",
+   "code": "GGY",
+   "unit": "Guernsey",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "mpoxgh",
+   "code": "GLP",
+   "unit": "Guadeloupe",
+   "cause": "folded by the descriptor (merge)"
+  },
+  {
+   "resource": "mpoxgh",
+   "code": "GNB",
+   "unit": "Guinea-Bissau",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "mpoxgh",
+   "code": "GNQ",
+   "unit": "Equatorial Guinea",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "mpoxgh",
+   "code": "GRD",
+   "unit": "Grenada",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "mpoxgh",
+   "code": "GUF",
+   "unit": "French Guiana",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "mpoxgh",
+   "code": "HKG",
+   "unit": "Hong Kong",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "mpoxgh",
+   "code": "HMD",
+   "unit": "Heard Island and McDonald Islands",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "mpoxgh",
+   "code": "HTI",
+   "unit": "Haiti",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "mpoxgh",
+   "code": "IMN",
+   "unit": "Isle of Man",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "mpoxgh",
+   "code": "IOT",
+   "unit": "British Indian Ocean Territory",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "mpoxgh",
+   "code": "IRQ",
+   "unit": "Iraq",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "mpoxgh",
+   "code": "JEY",
+   "unit": "Jersey",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "mpoxgh",
+   "code": "KAZ",
+   "unit": "Kazakhstan",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "mpoxgh",
+   "code": "KGZ",
+   "unit": "Kyrgyzstan",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "mpoxgh",
+   "code": "KIR",
+   "unit": "Kiribati",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "mpoxgh",
+   "code": "KNA",
+   "unit": "Saint Kitts and Nevis",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "mpoxgh",
+   "code": "LBY",
+   "unit": "Libya",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "mpoxgh",
+   "code": "LCA",
+   "unit": "Saint Lucia",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "mpoxgh",
+   "code": "LIE",
+   "unit": "Liechtenstein",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "mpoxgh",
+   "code": "LSO",
+   "unit": "Lesotho",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "mpoxgh",
+   "code": "MAC",
+   "unit": "Macao",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "mpoxgh",
+   "code": "MDV",
+   "unit": "Maldives",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "mpoxgh",
+   "code": "MHL",
+   "unit": "Marshall Islands",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "mpoxgh",
+   "code": "MMR",
+   "unit": "Myanmar",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "mpoxgh",
+   "code": "MNG",
+   "unit": "Mongolia",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "mpoxgh",
+   "code": "MNP",
+   "unit": "Northern Mariana Islands",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "mpoxgh",
+   "code": "MRT",
+   "unit": "Mauritania",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "mpoxgh",
+   "code": "MSR",
+   "unit": "Montserrat",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "mpoxgh",
+   "code": "MTQ",
+   "unit": "Martinique",
+   "cause": "folded by the descriptor (merge)"
+  },
+  {
+   "resource": "mpoxgh",
+   "code": "MYT",
+   "unit": "Mayotte",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "mpoxgh",
+   "code": "NER",
+   "unit": "Niger",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "mpoxgh",
+   "code": "NFK",
+   "unit": "Norfolk Island",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "mpoxgh",
+   "code": "NIC",
+   "unit": "Nicaragua",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "mpoxgh",
+   "code": "NIU",
+   "unit": "Niue",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "mpoxgh",
+   "code": "NRU",
+   "unit": "Nauru",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "mpoxgh",
+   "code": "PCN",
+   "unit": "Pitcairn",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "mpoxgh",
+   "code": "PLW",
+   "unit": "Palau",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "mpoxgh",
+   "code": "PNG",
+   "unit": "Papua New Guinea",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "mpoxgh",
+   "code": "PRI",
+   "unit": "Puerto Rico",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "mpoxgh",
+   "code": "PRK",
+   "unit": "Korea, Democratic People's Republic of",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "mpoxgh",
+   "code": "PSE",
+   "unit": "Palestine, State of",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "mpoxgh",
+   "code": "PYF",
+   "unit": "French Polynesia",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "mpoxgh",
+   "code": "REU",
+   "unit": "Réunion",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "mpoxgh",
+   "code": "SGS",
+   "unit": "South Georgia and the South Sandwich Islands",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "mpoxgh",
+   "code": "SHN",
+   "unit": "Saint Helena, Ascension and Tristan da Cunha",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "mpoxgh",
+   "code": "SJM",
+   "unit": "Svalbard and Jan Mayen",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "mpoxgh",
+   "code": "SLB",
+   "unit": "Solomon Islands",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "mpoxgh",
+   "code": "SOM",
+   "unit": "Somalia",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "mpoxgh",
+   "code": "SPM",
+   "unit": "Saint Pierre and Miquelon",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "mpoxgh",
+   "code": "STP",
+   "unit": "Sao Tome and Principe",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "mpoxgh",
+   "code": "SUR",
+   "unit": "Suriname",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "mpoxgh",
+   "code": "SWZ",
+   "unit": "Eswatini",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "mpoxgh",
+   "code": "SXM",
+   "unit": "Sint Maarten (Dutch part)",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "mpoxgh",
+   "code": "SYC",
+   "unit": "Seychelles",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "mpoxgh",
+   "code": "SYR",
+   "unit": "Syrian Arab Republic",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "mpoxgh",
+   "code": "TCA",
+   "unit": "Turks and Caicos Islands",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "mpoxgh",
+   "code": "TCD",
+   "unit": "Chad",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "mpoxgh",
+   "code": "TJK",
+   "unit": "Tajikistan",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "mpoxgh",
+   "code": "TKL",
+   "unit": "Tokelau",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "mpoxgh",
+   "code": "TKM",
+   "unit": "Turkmenistan",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "mpoxgh",
+   "code": "TLS",
+   "unit": "Timor-Leste",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "mpoxgh",
+   "code": "TON",
+   "unit": "Tonga",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "mpoxgh",
+   "code": "TUN",
+   "unit": "Tunisia",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "mpoxgh",
+   "code": "TUV",
+   "unit": "Tuvalu",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "mpoxgh",
+   "code": "TWN",
+   "unit": "Taiwan, Province of China",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "mpoxgh",
+   "code": "UMI",
+   "unit": "United States Minor Outlying Islands",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "mpoxgh",
+   "code": "UZB",
+   "unit": "Uzbekistan",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "mpoxgh",
+   "code": "VAT",
+   "unit": "Holy See (Vatican City State)",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "mpoxgh",
+   "code": "VCT",
+   "unit": "Saint Vincent and the Grenadines",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "mpoxgh",
+   "code": "VGB",
+   "unit": "Virgin Islands, British",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "mpoxgh",
+   "code": "VIR",
+   "unit": "Virgin Islands, U.S.",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "mpoxgh",
+   "code": "VUT",
+   "unit": "Vanuatu",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "mpoxgh",
+   "code": "WLF",
+   "unit": "Wallis and Futuna",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "mpoxgh",
+   "code": "WSM",
+   "unit": "Samoa",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "mpoxgh",
+   "code": "YEM",
+   "unit": "Yemen",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "owid",
+   "code": "ALA",
+   "unit": "Åland Islands",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "owid",
+   "code": "ATF",
+   "unit": "French Southern Territories",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "owid",
+   "code": "BVT",
+   "unit": "Bouvet Island",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "owid",
+   "code": "CCK",
+   "unit": "Cocos (Keeling) Islands",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "owid",
+   "code": "CXR",
+   "unit": "Christmas Island",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "owid",
+   "code": "GGY",
+   "unit": "Guernsey",
+   "cause": "folded by the descriptor (merge)"
+  },
+  {
+   "resource": "owid",
+   "code": "GLP",
+   "unit": "Guadeloupe",
+   "cause": "folded by the descriptor (merge)"
+  },
+  {
+   "resource": "owid",
+   "code": "GUF",
+   "unit": "French Guiana",
+   "cause": "folded by the descriptor (merge)"
+  },
+  {
+   "resource": "owid",
+   "code": "HMD",
+   "unit": "Heard Island and McDonald Islands",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "owid",
+   "code": "IOT",
+   "unit": "British Indian Ocean Territory",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "owid",
+   "code": "JEY",
+   "unit": "Jersey",
+   "cause": "folded by the descriptor (merge)"
+  },
+  {
+   "resource": "owid",
+   "code": "MTQ",
+   "unit": "Martinique",
+   "cause": "folded by the descriptor (merge)"
+  },
+  {
+   "resource": "owid",
+   "code": "MYT",
+   "unit": "Mayotte",
+   "cause": "folded by the descriptor (merge)"
+  },
+  {
+   "resource": "owid",
+   "code": "NFK",
+   "unit": "Norfolk Island",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "owid",
+   "code": "PYF",
+   "unit": "French Polynesia",
+   "cause": "folded by the descriptor (merge)"
+  },
+  {
+   "resource": "owid",
+   "code": "REU",
+   "unit": "Réunion",
+   "cause": "folded by the descriptor (merge)"
+  },
+  {
+   "resource": "owid",
+   "code": "SGS",
+   "unit": "South Georgia and the South Sandwich Islands",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "owid",
+   "code": "SJM",
+   "unit": "Svalbard and Jan Mayen",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "owid",
+   "code": "UMI",
+   "unit": "United States Minor Outlying Islands",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "phe",
+   "code": "E06000053",
+   "unit": "Isles of Scilly",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "phe",
+   "code": "E09000001",
+   "unit": "City of London",
+   "cause": "absent from the source"
+  }
+ ],
+ "groupings": {
+  "European Union": [
+   "AUT",
+   "BEL",
+   "BGR",
+   "CYP",
+   "CZE",
+   "DEU",
+   "DNK",
+   "ESP",
+   "EST",
+   "FIN",
+   "FRA",
+   "GRC",
+   "HRV",
+   "HUN",
+   "IRL",
+   "ITA",
+   "LTU",
+   "LUX",
+   "LVA",
+   "MLT",
+   "NLD",
+   "POL",
+   "PRT",
+   "ROU",
+   "SVK",
+   "SVN",
+   "SWE"
+  ],
+  "G7": [
+   "CAN",
+   "DEU",
+   "FRA",
+   "GBR",
+   "ITA",
+   "JPN",
+   "USA"
+  ],
+  "G8": [
+   "CAN",
+   "DEU",
+   "FRA",
+   "GBR",
+   "ITA",
+   "JPN",
+   "RUS",
+   "USA"
+  ],
+  "G20": [
+   "ARG",
+   "AUS",
+   "BRA",
+   "CAN",
+   "CHN",
+   "DEU",
+   "FRA",
+   "GBR",
+   "IDN",
+   "IND",
+   "ITA",
+   "JPN",
+   "KOR",
+   "MEX",
+   "RUS",
+   "SAU",
+   "TUR",
+   "USA",
+   "ZAF"
+  ],
+  "OECD": [
+   "AUS",
+   "AUT",
+   "BEL",
+   "CAN",
+   "CHE",
+   "CHL",
+   "COL",
+   "CZE",
+   "DEU",
+   "DNK",
+   "ESP",
+   "EST",
+   "FIN",
+   "FRA",
+   "GBR",
+   "GRC",
+   "HUN",
+   "IRL",
+   "ISL",
+   "ISR",
+   "ITA",
+   "JPN",
+   "KOR",
+   "LTU",
+   "LUX",
+   "LVA",
+   "MEX",
+   "NLD",
+   "NOR",
+   "NZL",
+   "POL",
+   "PRT",
+   "SVK",
+   "SVN",
+   "SWE",
+   "TUR",
+   "USA"
+  ],
+  "G77": [
+   "AFG",
+   "AGO",
+   "ARE",
+   "ARG",
+   "ATG",
+   "AZE",
+   "BDI",
+   "BEN",
+   "BFA",
+   "BGD",
+   "BHR",
+   "BHS",
+   "BLZ",
+   "BOL",
+   "BRA",
+   "BRB",
+   "BRN",
+   "BTN",
+   "BWA",
+   "CAF",
+   "CHL",
+   "CHN",
+   "CIV",
+   "CMR",
+   "COD",
+   "COG",
+   "COL",
+   "COM",
+   "CPV",
+   "CRI",
+   "CUB",
+   "DJI",
+   "DMA",
+   "DOM",
+   "DZA",
+   "ECU",
+   "EGY",
+   "ERI",
+   "ETH",
+   "FJI",
+   "FSM",
+   "GAB",
+   "GHA",
+   "GIN",
+   "GMB",
+   "GNB",
+   "GNQ",
+   "GRD",
+   "GTM",
+   "GUY",
+   "HND",
+   "HTI",
+   "IDN",
+   "IND",
+   "IRN",
+   "IRQ",
+   "JAM",
+   "JOR",
+   "KEN",
+   "KHM",
+   "KIR",
+   "KNA",
+   "KWT",
+   "LAO",
+   "LBN",
+   "LBR",
+   "LBY",
+   "LCA",
+   "LKA",
+   "LSO",
+   "MAR",
+   "MDG",
+   "MDV",
+   "MHL",
+   "MLI",
+   "MMR",
+   "MNG",
+   "MOZ",
+   "MRT",
+   "MUS",
+   "MWI",
+   "MYS",
+   "NAM",
+   "NER",
+   "NGA",
+   "NIC",
+   "NPL",
+   "NRU",
+   "OMN",
+   "PAK",
+   "PAN",
+   "PER",
+   "PHL",
+   "PNG",
+   "PRK",
+   "PRY",
+   "PSE",
+   "QAT",
+   "RWA",
+   "SAU",
+   "SDN",
+   "SEN",
+   "SGP",
+   "SLB",
+   "SLE",
+   "SLV",
+   "SOM",
+   "SSD",
+   "STP",
+   "SUR",
+   "SWZ",
+   "SYC",
+   "SYR",
+   "TCD",
+   "TGO",
+   "THA",
+   "TJK",
+   "TKM",
+   "TLS",
+   "TON",
+   "TTO",
+   "TUN",
+   "TZA",
+   "UGA",
+   "URY",
+   "VCT",
+   "VEN",
+   "VNM",
+   "VUT",
+   "WSM",
+   "YEM",
+   "ZAF",
+   "ZMB",
+   "ZWE"
+  ],
+  "BRICS": [
+   "BRA",
+   "CHN",
+   "IND",
+   "RUS",
+   "ZAF"
+  ],
+  "Commonwealth": [
+   "ATG",
+   "AUS",
+   "BGD",
+   "BHS",
+   "BLZ",
+   "BRB",
+   "BRN",
+   "BWA",
+   "CAN",
+   "CMR",
+   "CYP",
+   "DMA",
+   "FJI",
+   "GBR",
+   "GHA",
+   "GMB",
+   "GRD",
+   "GUY",
+   "IND",
+   "JAM",
+   "KEN",
+   "KIR",
+   "KNA",
+   "LCA",
+   "LKA",
+   "LSO",
+   "MDV",
+   "MLT",
+   "MOZ",
+   "MUS",
+   "MWI",
+   "MYS",
+   "NAM",
+   "NGA",
+   "NRU",
+   "NZL",
+   "PAK",
+   "PNG",
+   "RWA",
+   "SGP",
+   "SLB",
+   "SLE",
+   "SWZ",
+   "SYC",
+   "TON",
+   "TTO",
+   "TUV",
+   "TZA",
+   "UGA",
+   "VCT",
+   "VUT",
+   "WSM",
+   "ZAF",
+   "ZMB"
+  ],
+  "CELAC": [
+   "ARG",
+   "ATG",
+   "BHS",
+   "BLZ",
+   "BOL",
+   "BRA",
+   "BRB",
+   "CHL",
+   "COL",
+   "CRI",
+   "CUB",
+   "DMA",
+   "DOM",
+   "ECU",
+   "GRD",
+   "GTM",
+   "GUY",
+   "HND",
+   "HTI",
+   "JAM",
+   "KNA",
+   "LCA",
+   "MEX",
+   "NIC",
+   "PAN",
+   "PER",
+   "PRY",
+   "SLV",
+   "SUR",
+   "TTO",
+   "URY",
+   "VCT",
+   "VEN"
+  ],
+  "CEDEAO": [
+   "BEN",
+   "BFA",
+   "CIV",
+   "CPV",
+   "GHA",
+   "GIN",
+   "GMB",
+   "GNB",
+   "LBR",
+   "MLI",
+   "NER",
+   "NGA",
+   "SEN",
+   "SLE",
+   "TGO"
+  ],
+  "SADC": [
+   "AGO",
+   "BWA",
+   "COD",
+   "COM",
+   "LSO",
+   "MDG",
+   "MOZ",
+   "MUS",
+   "MWI",
+   "NAM",
+   "SWZ",
+   "SYC",
+   "TZA",
+   "ZAF",
+   "ZMB",
+   "ZWE"
+  ],
+  "AMU": [
+   "DZA",
+   "LBY",
+   "MAR",
+   "MRT",
+   "TUN"
+  ],
+  "CEEAC": [
+   "AGO",
+   "BDI",
+   "CAF",
+   "CMR",
+   "COD",
+   "COG",
+   "GAB",
+   "GNQ",
+   "RWA",
+   "STP",
+   "TCD"
+  ],
+  "EAC": [
+   "BDI",
+   "KEN",
+   "RWA",
+   "SSD",
+   "TZA",
+   "UGA"
+  ],
+  "CENSAD": [
+   "BEN",
+   "BFA",
+   "CAF",
+   "CIV",
+   "COM",
+   "CPV",
+   "DJI",
+   "EGY",
+   "ERI",
+   "GHA",
+   "GIN",
+   "GMB",
+   "GNB",
+   "KEN",
+   "LBR",
+   "LBY",
+   "MAR",
+   "MLI",
+   "MRT",
+   "NER",
+   "NGA",
+   "SDN",
+   "SEN",
+   "SLE",
+   "SOM",
+   "STP",
+   "TCD",
+   "TGO",
+   "TUN"
+  ],
+  "COMESA": [
+   "BDI",
+   "COD",
+   "COM",
+   "DJI",
+   "EGY",
+   "ERI",
+   "ETH",
+   "KEN",
+   "LBY",
+   "MDG",
+   "MUS",
+   "MWI",
+   "RWA",
+   "SDN",
+   "SOM",
+   "SWZ",
+   "SYC",
+   "TUN",
+   "UGA",
+   "ZMB",
+   "ZWE"
+  ]
+ }
+}

@@ -2,11 +2,106 @@
 
 ## Unreleased
 
-The library is unchanged since 1.0.0.
+## 1.1.0 — 2026-12-08
+Since 1.0.0 (2026-11-05), in short:
 
-- examples: the frame printed after Fig. 4, in `paper_examples.py` and
-  `PaperExamples.ipynb`, is read with the keywords of the histogram, without
-  `what='daily'`: its column is `cur_hosp normalize:pop1M`, as in the paper.
+- series: running totals interpolated over missing days, no values borrowed
+  at the edges, `when` set on a date with a value.
+- data: counts summed twice fixed (`spf`, `europa`, `minciencia`, `owid`);
+  subdivision codes and common country names in `where`; groupings as of
+  1 January 2021.
+- archive: archived files checked against their checksums, safer downloads,
+  `setwhom(reload=False)` on a fresh installation.
+- catalogue: the disease, provider and licence of every database; the
+  definition of every variable.
+- behaviour changes: place names as their geography writes them, labels cut
+  at 25 characters.
+
+The details follow.
+
+Series:
+
+- running totals (`tot_…`, `total_…`) are interpolated over gaps of up to
+  31 days, so that `daily` no longer shows a zero then a jump; other
+  variables keep their last value.
+- a series has no `daily`, `weekly` or `smooth7` value at its start, instead
+  of values taken from later days; `when` is cut after the computations.
+- `when` is set on dates where a location asked for has a value: a date
+  outside the data moves to the first or last one, and a chart with nothing
+  to draw says so.
+
+Data and places:
+
+- fix: counts summed twice: `spf`'s vaccinations (all ages added to the age
+  classes), and records a source gives twice (`europa`'s Austria in
+  2020–2021, `minciencia`, `owid`), now gathered by a new descriptor key,
+  `keeplast`.
+- fix: `dgs` read a 14-day mean, published weekly, as a daily count and
+  summed it, which gave about a seventh of the cases; its variable is now
+  `cur_cases_14d`, the cases of the 14 days before each release.
+- fix: `rki` counted Eisenach twice, a frozen column the Wartburgkreis
+  includes since their merger in 2021 (78 deaths, 1,975 cases).
+- fix: with `sumall` and `normalize`, a group's rate leaves out the
+  locations whose population is unknown.
+- rows without a location are dropped with a warning giving their share
+  (1.4 % of `sciensano`'s cases).
+- `where` takes subdivision codes ('91', '2A', 'PT.LI') and common country
+  names ('Turkey', 'Ivory Coast', 'DR Congo'…); 'Kosovo', absent from
+  ISO 3166, is refused.
+- groupings are their members on 1 January 2021; nine, read from web pages,
+  were wrong (ECOWAS, EAC, CEN-SAD).
+
+Archive and downloads:
+
+- every file read from the Zenodo archive is checked against the MD5 listed
+  in `pyvoa/archive.json`: a download that differs is refused, a cached copy
+  that differs is downloaded again. Pickles are not checked: after
+  upgrading, use `reload=True` once.
+- the provider is read only when the archive lacks a file; a Zenodo error is
+  tried twice more, then raised, naming the archive's address and the cause
+  (an HTTP status, a timeout) rather than the provider's address alone.
+- downloads time out (30 s to connect, 300 s without data) and never leave a
+  truncated copy; a source that changed its format gives an error naming it.
+- fix: `setwhom(db, reload=False)` failed on a database never parsed on the
+  machine ("Pickle file not found"); it parses it then.
+- a database parsed in live mode keeps pickles of its own.
+
+Catalogue:
+
+- every descriptor gives the `disease`, `provider` and `licence` of its data,
+  returned by `listwhom(detailed=True)` and recalled by `setwhom()`; the
+  README table adds the disease and the archived period.
+- `CONTRIBUTING.md` §6 documents every key of the JSON descriptors.
+- `getwhichinfo()` defines every variable from its provider's documentation:
+  cumulative or not, the date a value is attached to, the scope (deaths in
+  hospital only, lateral flow tests only…). It no longer raises a `KeyError`
+  on `jhu`, `jhu-usa`, `rki`, `imed` and `jpnmhlw`, whose files have one
+  column per date: a new descriptor key, `descriptiondata`, defines them.
+
+Charts:
+
+- matplotlib text sizes follow `rcParams['font.size']`.
+- pie charts: one colour per slice, percentages on slices of 5 % or more,
+  every slice in the legend.
+
+Behaviour changes:
+
+- places are named as their geography writes them ("Bouches-du-Rhône", not
+  "Bouches-Du-Rhône"): some 270 names change, and code comparing them with
+  title-cased strings needs updating.
+- chart labels cut names at 25 characters instead of 20.
+- variables renamed: `sciensano`'s `tot_hosp`, `tot_icu`, `tot_res` and
+  `tot_ecmo` become `cur_…`, since they count the patients present, not a
+  running total; `dgs`'s `tot_cases` becomes `cur_cases_14d` (above).
+- an unknown variable raises a `PyvoaError` naming the closest one, instead
+  of a `KeyError`.
+
+Packaging and tests:
+
+- `pillow` is declared; scipy, never declared, is no longer imported.
+- weekly CI jobs compare every database with its provider's files, and audit
+  the dependencies for vulnerabilities. They wait for Zenodo to answer (or
+  say it is down) before testing, and run a test again when Zenodo failed it.
 
 ## 1.0.0 — 2026-11-05
 Three months and 489 commits since 0.5.0 (2026-08-06 to 2026-11-05), in short:

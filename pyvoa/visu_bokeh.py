@@ -1639,8 +1639,12 @@ class visu_bokeh:
         )
 
         cases_custom = visu_bokeh().rollerJS()
+        # the share of each slice, which the chart itself does not write: its
+        # 'percentage' column is a fraction, in the slider's data as well
         hover_tool = HoverTool(
-            tooltips=[('where', '@where'), ('cases', '@right{0,0}')],
+            # tooltips=[('where', '@where'), ('cases', '@right{0,0}')],
+            tooltips=[('where', '@where'), ('cases', '@right{0,0}'),
+                      ('share', '@percentage{0.0%}')],
             formatters={'where': 'printf', '@{cases}': cases_custom},
             mode=mode, point_policy="snap_to_data"
         )

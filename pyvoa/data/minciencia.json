@@ -1,4 +1,7 @@
 {
+  "disease": "COVID-19",
+  "licence": "CC0 1.0",
+  "provider": "Ministerio de Ciencia, Tecnología, Conocimiento e Innovación",
   "header": "Chile Ministerio de Ciencia, Tecnología, Conocimiento, e Innovación database",
     "geoinfo": {
     "granularity": "subregion",
@@ -11,6 +14,7 @@
 	 "archiveonly":"the file was withdrawn upstream",
 	 "urldata": "https://zenodo.org/records/18773580/files/Covid-19_std.csv?content",
 	 "separator":",",
+	 "keeplast":[],
   	 "columns": [
     	{"name":"where","alias":"Codigo comuna"},
 	{"alias":"Fecha","name":"date"},

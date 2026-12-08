@@ -29,11 +29,13 @@ import pyvoa
 import pyvoa.geo as coge
 from pyvoa.tools import (
   PyvoaError,
+  PyvoaInfo,
   PyvoaWarning,
   fill_missing_dates,
   get_live_mode,
   get_local_from_url,
   prioritize_keyword,
+  shown_name,
   week_to_date,
 )
 
@@ -303,6 +305,8 @@ class MetaInfo:
                  msg = 'Missing in your json file : '+i
           return [sig,msg]
 
+      # each level stops at its first failure: a later dataset or column that
+      # passes no longer hides a key missing from an earlier one
       jsonkeys0 = ['geoinfo','datasets']
       sig, msg = test(metastructure,jsonkeys0)
       if sig == 1:
@@ -310,13 +314,15 @@ class MetaInfo:
           sig, msg = test(metastructure['geoinfo'],geoinfokeys)
           if sig == 1:
               datasetskeys = ['urldata','columns']
-              for i in metastructure['datasets']:
+              for n, i in enumerate(metastructure['datasets']):
                   sig, msg = test(i,datasetskeys)
-                  if sig == 1:
-                      columnskeys = ['name']
-                      for i in metastructure['datasets']:
-                          for j in i['columns']:
-                              sig,msg = test(j,columnskeys)
+                  if sig == 0:
+                      return [sig, msg+' (dataset '+str(n)+')']
+                  columnskeys = ['name']
+                  for j in i['columns']:
+                      sig,msg = test(j,columnskeys)
+                      if sig == 0:
+                          return [sig, msg+' (a column of dataset '+str(n)+')']
       return [sig,msg]
 
 
@@ -364,6 +370,10 @@ class DataParser:
         try:
             # specific reading of data according to the db
             self.mainpandas = self.get_parsing()
+        except PyvoaError:
+            # it names the file and the cause already (a download that failed,
+            # a column the source no longer has)
+            raise
         except Exception as e:
             raise PyvoaError("An error occured while parsing data of "+self.db+". This may be due to a data format modification. "
                 "You may contact contact@pyvoa.org . Thanks.") from e
@@ -397,13 +407,30 @@ class DataParser:
       date, with missing values where the source says nothing; 'from_db', a
       bool column, tells the locations the source reports from those it does
       not. A location the
-      geometry file lacks carries an empty geometry rather than none.
+      geometry file lacks carries an empty geometry rather than none. A name
+      is the geography's own, as it writes it -- ISO 3166's for a country,
+      the geometry file's for a subdivision -- and title-cased only when the
+      geography gives it in capitals; a name typed in ``where`` is matched
+      regardless of case.
+
+      Two kinds of rows are left out, and said so. Rows that give no location
+      at all -- a case whose province the source does not know -- are left out
+      with a warning (verbosity 1, the default) giving their number and the
+      share of each variable's values they hold: sciensano's, minciencia's
+      and ebolardc's, up to a few per cent, so that a sum over the locations
+      falls short of the national figure by as much. An identifier that
+      matches no location of the geography -- a national total listed among
+      the regions, a cruise ship -- is left out and listed at verbosity 2
+      (``PyvoaInfo``); ``tests/test_sources.py`` checks every week that no
+      location is lost beyond those its ``LEFT_OUT`` declares.
       """
       if 'header' in list(self.metadata.keys()):
           self.dbdescription = self.metadata['header']
       else:
           self.dbdescription = 'No description for DB = ' + self.db
       pandas_db = pd.DataFrame()
+      # rows the sources give without any location, left out below
+      nowhere_rows, nowhere_share = 0, {}
       locationmode = self.metadata['geoinfo']['locationmode']
       granularity = self.metadata['geoinfo']['granularity']
       place = self.metadata['geoinfo']['iso3']
@@ -473,6 +500,16 @@ class DataParser:
           if 'selections' in list(datasets.keys()):
               selections = datasets['selections']
               usecols += list(selections.keys())
+          keeplast = None
+          if 'keeplast' in list(datasets.keys()):
+              # a source that gives one record several times -- europa's
+              # regions, twice over for Austria in 2020-2021; minciencia's
+              # communes, all of them twice on 8 January 2021; owid's Faroe
+              # Islands and East Timor, in two rows that complete each other
+              # -- would have it summed below: per place, date and value of
+              # these columns, each column keeps the last value given
+              keeplast = list(datasets['keeplast'])
+              usecols += [c for c in keeplast if c not in usecols]
           dropcolumns = None
           if 'dropcolumns' in list(datasets.keys()):
               dropcolumns = datasets['dropcolumns']
@@ -534,8 +571,15 @@ class DataParser:
                  pdata = pdatatemp.copy()
               else:
                  pdata=pd.concat([pdata,pdatatemp])
+          except PyvoaError:
+              # a download that failed has said so already
+              raise
           except Exception as e:
-              raise PyvoaError('Something went wrong during the parsing') from e
+              # raise PyvoaError('Something went wrong during the parsing') from e
+              # the file and pandas' own words, e.g. "Usecols do not match
+              # columns, columns expected but not found: ['deaths']"
+              raise PyvoaError(self.db+': cannot read '+url+' : '+type(e).__name__+': '+str(e)+
+                  ' . The source may have changed its format: you may tell contact@pyvoa.org .') from e
 
           if drop and not debug:
               for key,val in drop.items():
@@ -553,6 +597,22 @@ class DataParser:
                       pandas_temp = pandas_temp.drop(columns=key)
                   else:
                       raise PyvoaError("This is weird " + key + " selection went wrong ! ")
+          if keeplast is not None:
+              # on the rows as the source gives them, before any rule renames
+              # or folds a place into another; a row without a place or a
+              # date is no record of one
+              keys = [a for a, n in rename_columns.items()
+                      if n in ('where', 'date') and a in pandas_temp.columns]
+              record = keys + keeplast
+              again = pandas_temp.duplicated(subset=record, keep=False) \
+                  & pandas_temp[keys].notna().all(axis=1)
+              if again.any():
+                  # a row that leaves a column empty gives it no value
+                  last = pandas_temp.loc[again].groupby(record, sort=False, dropna=False) \
+                      .last().reset_index()
+                  pandas_temp = pd.concat([pandas_temp.loc[~again], last], ignore_index=True)
+              pandas_temp = pandas_temp.drop(
+                  columns=[c for c in keeplast if c not in rename_columns])
           if replace_field:
              for k,v in replace_field.items():
                  if v =='np.nan':
@@ -586,6 +646,11 @@ class DataParser:
                   pandas_temp = pandas_temp.melt(id_vars='where',var_name='date',value_name=value_name)
               if "renamedata" in list(datasets.keys()):
                   pandas_temp = pandas_temp.rename(columns={value_name:datasets['renamedata']})
+              # a wide file has no column to describe its values: the
+              # dataset gives their definition, 'descriptiondata'
+              melted = datasets.get('renamedata', value_name)
+              self.keyword_definition[melted] = datasets.get('descriptiondata', 'No description')
+              self.keyword_url[melted] = url
 
           if usecols and ('semaine' in usecols or 'week' in usecols):
                  pandas_temp['date'] = [ week_to_date(i) for i in pandas_temp['date']]
@@ -603,6 +668,16 @@ class DataParser:
           self.available_keywords = notwhereanddate
           pandas_temp[notwhereanddate] = pandas_temp[notwhereanddate].apply(lambda col: pd.to_numeric(col.astype(str).str.replace(",", ".", regex=False), errors="coerce"))
           pandas_temp = pandas_temp[whereanddate+notwhereanddate]
+          # a row without a location belongs to none, and the geography join
+          # below drops it with whatever it holds: counted here, to be said
+          nowhere = pandas_temp['where'].isna() \
+              & pandas_temp[notwhereanddate].notna().any(axis=1)
+          if nowhere.any():
+              nowhere_rows += int(nowhere.sum())
+              for c in notwhereanddate:
+                  total = pandas_temp[c].abs().sum()
+                  if total:
+                      nowhere_share[c] = pandas_temp.loc[nowhere, c].abs().sum() / total
           weight, merged = None, None
           if part is not None:
               running = [c for c in notwhereanddate
@@ -618,6 +693,16 @@ class DataParser:
               pandas_db = pandas_db.merge(pandas_temp, how = 'outer', on=['where','date'])
           self.url += [url]
 
+      if nowhere_rows:
+          # the shares worth saying, the largest first, at least one
+          shares = sorted(nowhere_share.items(), key=lambda x: -x[1])
+          shares = [x for x in shares if x[1] >= 0.001][:3] or shares[:1]
+          rows = f'{nowhere_rows} rows of {self.db} give' if nowhere_rows > 1 \
+              else f'1 row of {self.db} gives'
+          PyvoaWarning(f'{rows} no location and {"are" if nowhere_rows > 1 else "is"} left out, '
+                       'with ' + ', '.join(f'{v:.1%} of the values of {k}' for k, v in shares)
+                       + ': a sum over the locations falls short of the national figure '
+                       'by as much.')
       if gone:
           PyvoaWarning('The live source of '+self.db+' is gone for '+str(len(gone))+' of its '
                        +str(len(self.metadata['datasets']))+' datasets: '+'; '.join(sorted(set(gone)))
@@ -684,23 +769,41 @@ class DataParser:
           raise PyvoaError('Not a region nor subregion ... sorry but what is it ?')
 
       geopd['code'] = geopd['code'].str.upper()
+      # the name shown is the geography's own (ISO 3166 for a country, the
+      # geometry file's for a subdivision); the matching below compares
+      # upper-cased names and codes, whatever the case
+      shownname={str(k).upper():v for k,v in codenamedico.items()}
       codenamedico={k.upper():v.upper() for k,v in codenamedico.items()}
       namecodedico={v:k for k,v in codenamedico.items()}
 
       if locationmode == "code":
           pandas_db = pandas_db.rename(columns={"where": "code"})
           pandas_db['code'] = pandas_db['code'].str.upper()
+          unmatched = set(pandas_db['code'].dropna()) - set(geopd['code'])
           pandas_db['where'] = pandas_db['code'].map(codenamedico)
           pandas_db['from_db'] = True
       elif locationmode == "name":
           if granularity == 'country':
               namedb_namegeo = g.to_standard(locationdb,output='dict',db = self.db)
+              unmatched = {k for k, v in namedb_namegeo.items()
+                           if not v or str(v).upper().strip() not in namecodedico}
               pandas_db['where'] = pandas_db['where'].map(namedb_namegeo)
           pandas_db['where'] = pandas_db['where'].str.upper().str.strip()
+          if granularity != 'country':
+              unmatched = set(pandas_db['where'].dropna()) - set(namecodedico)
           pandas_db['code'] = pandas_db['where'].map(namecodedico)
           pandas_db['from_db'] = True
       else:
           raise PyvoaError("what locationmode in your json file is supposed to be ?")
+      # left out by the join below: the tests' LEFT_OUT ones (national totals,
+      # cruise ships...) and, should a source change, any new one
+      unmatched = sorted(str(u) for u in unmatched if str(u).strip())
+      if unmatched:
+          several = len(unmatched) > 1
+          PyvoaInfo(f'{len(unmatched)} location{"s" if several else ""} of {self.db} '
+                    f'match{"" if several else "es"} none of its geography and '
+                    f'{"are" if several else "is"} left out: ' + ', '.join(unmatched[:20])
+                    + (' ...' if len(unmatched) > 20 else ''))
 
       numeric_cols = pandas_db.select_dtypes(include='number').columns.tolist()
       non_numeric_cols = [i for i in pandas_db.columns if i not in numeric_cols]
@@ -726,7 +829,11 @@ class DataParser:
       pandas_db['where']=pandas_db['code'].map(codenamedico)
 
       pandas_db = pandas_db[pandas_db['where'] != 'ANTARCTICA']
-      pandas_db['where']=pandas_db['where'].str.title()
+      # str.title() made "Bouches-Du-Rhône", "Bosnia And Herzegovina" and
+      # "Meissen" of the geography's names: they are shown as it gives them,
+      # unless it gives them in capitals, as Greece's prefectures
+      # pandas_db['where']=pandas_db['where'].str.title()
+      pandas_db['where']=pandas_db['code'].map(shownname).map(shown_name)
       # True where the source has the row, NaN where the left merge added it:
       # eq(True) makes that a bool column, where fillna(False) left an object one
       pandas_db['from_db']=pandas_db['from_db'].eq(True)
@@ -781,9 +888,25 @@ class DataParser:
       return self.url
 
   def get_keyword_definition(self,which):
-      """Return available keywords (originally named original keywords) definition."""
+      """Return the definition of a variable, as its descriptor gives it.
+
+      Parameters
+      ----------
+      which : str
+          the variable name.
+
+      Returns
+      -------
+      The definition, or 'No description' when the descriptor gives none.
+
+      Raises
+      ------
+      PyvoaError
+          if which is missing or is not a variable of this
+          database.
+      """
       if which and which in self.get_available_keywords():
-          return self.keyword_definition[which]
+          return self.keyword_definition.get(which, 'No description')
       else:
           raise PyvoaError("Missing which or which not in ",self.get_available_keywords())
 
@@ -806,7 +929,7 @@ class DataParser:
           database.
       """
       if which and which in self.get_available_keywords():
-          return self.keyword_url[which]
+          return self.keyword_url.get(which)
       else:
           raise PyvoaError("Missing which or which not in ",self.get_available_keywords())
 

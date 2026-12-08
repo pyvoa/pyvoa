@@ -59,6 +59,9 @@ dependencies = [
     # separate distribution for them any more.
     "matplotlib>=3.8.4",
     "bokeh>=3.1",
+    # imported by visu_matplotlib (the logo), so declared, though matplotlib
+    # brings it anyway; 8.3.2 is the oldest release with wheels for Python 3.10
+    "pillow>=8.3.2",
 ]
 
 [project.optional-dependencies]
@@ -91,7 +94,7 @@ include = ["pyvoa*"]
 # of the wheel: 0.5.0 shipped without js/, and bokeh charts failed on an
 # installed copy. tests/test_packaging.py checks the list against git.
 [tool.setuptools.package-data]
-pyvoa = ["data/*.json", "data/*.png", "js/*.js"]
+pyvoa = ["archive.json", "data/*.json", "data/*.png", "js/*.js"]
 
 [tool.ruff]
 target-version = "py310"

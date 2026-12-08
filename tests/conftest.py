@@ -83,4 +83,6 @@ def cache_dir(tmp_path, monkeypatch):
     cache.mkdir()
     monkeypatch.setattr(tools, "tmpdir", str(cache))
     monkeypatch.setattr(tools, "pklpath", str(cache))
+    # the copies checked in this session: none in a fresh cache
+    monkeypatch.setattr(tools, "_checked_copies", {})
     return cache

@@ -1,4 +1,7 @@
 {
+  "disease": "COVID-19",
+  "licence": "CC BY-NC 4.0",
+  "provider": "iMEdD Lab",
   "header": "Greece, imed database selected",
     "geoinfo": {
     "granularity": "subregion",
@@ -10,6 +13,7 @@
 	 "urldata":"https://zenodo.org/records/11222016/files/imed_greece_deaths_v2.csv?content",
 	 "urlparent":"https://raw.githubusercontent.com/iMEdD-Lab/open-data/master/COVID-19/greece_deaths_v2.csv",
 	 "namedata":"tot_deaths",
+	 "descriptiondata": "Cumulative number of COVID-19 deaths, per Greek prefecture/regional unit, compiled by iMEdD Lab from fact-checked Greek press reports, each death dated by the calendar date it occurred; deaths of unknown location are not included.",
 	 "separator":",",
 	 "dropcolumns":["Γεωγραφικό Διαμέρισμα","Περιφέρεια","county","pop_11"],
 	 "columns": [
@@ -23,6 +27,7 @@
 	 "urldata":"https://zenodo.org/records/11222016/files/imed_greece_cases_v2.csv?content",
 	 "urlparent":"https://raw.githubusercontent.com/iMEdD-Lab/open-data/master/COVID-19/greece_cases_v2.csv",
 	 "namedata":"tot_cases",
+	 "descriptiondata": "Cumulative number of confirmed COVID-19 cases, per Greek prefecture/regional unit, compiled by iMEdD Lab from EODY and Ministry of Health announcements, dated by the day of announcement; cases of unknown location are not included.",
 	 "separator":",",
 	 "dropcolumns":["Γεωγραφικό Διαμέρισμα","Περιφέρεια","county","pop_11"],
 	 "columns": [

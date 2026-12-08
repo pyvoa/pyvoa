@@ -6,9 +6,15 @@ creation fail.
 """
 
 import datetime
+import hashlib
+import inspect
 import io
+import json
+import os
+import re
 import subprocess
 import sys
+import zlib
 
 import geopandas as gpd
 import numpy as np
@@ -588,13 +594,20 @@ def test_readpkl_reports_a_corrupted_file(cache_dir):
 
 
 class _FakeResponse:
-    def __init__(self, content, ok=True):
+    def __init__(self, content, ok=True, status_code=None):
         self.content = content
         self.ok = ok
+        self.status_code = status_code or (200 if ok else 503)
 
     def raise_for_status(self):
         if not self.ok:
             raise tools.requests.exceptions.HTTPError("503 Service Unavailable")
+
+
+@pytest.fixture(autouse=True)
+def _no_pause_between_tries(monkeypatch):
+    # a server answering 429 or 5xx is tried again after a pause: none here
+    monkeypatch.setattr(tools, "DOWNLOAD_RETRY_PAUSES", (0, 0))
 
 
 def test_get_local_from_url_downloads_and_caches(cache_dir, monkeypatch):
@@ -664,6 +677,336 @@ def test_get_local_from_url_does_not_cache_an_error_page(cache_dir, monkeypatch)
     monkeypatch.setattr(
         tools.requests, "get", lambda url, **kwargs: _FakeResponse(b"x" * 2000)
     )
+    path = tools.get_local_from_url("https://zenodo.org/records/1/files/data.csv")
+    with open(path, "rb") as handle:
+        assert handle.read() == b"x" * 2000
+
+
+def test_a_download_gives_up_after_a_timeout(cache_dir, monkeypatch):
+    # without one, a server that stops answering hangs the session
+    seen = []
+    monkeypatch.setattr(
+        tools.requests, "get",
+        lambda url, **kwargs: seen.append(kwargs.get("timeout")) or _FakeResponse(b"x" * 2000),
+    )
+    tools.get_local_from_url("https://example.org/data.csv")
+    assert seen and all(t == tools.DOWNLOAD_TIMEOUT for t in seen)
+
+
+def test_a_download_cut_short_leaves_no_file_in_the_cache(cache_dir, monkeypatch):
+    # a truncated file of more than 1000 characters would be taken for the
+    # data for good in archive mode: the file is written aside then renamed
+    class _Broken(_FakeResponse):
+        @property
+        def content(self):
+            raise OSError("connection reset while reading")
+
+        @content.setter
+        def content(self, value):
+            pass
+
+    monkeypatch.setattr(tools.requests, "get", lambda url, **kwargs: _Broken(b""))
+    with pytest.raises(PyvoaError):
+        tools.get_local_from_url("https://zenodo.org/records/1/files/data.csv")
+    assert list(cache_dir.iterdir()) == []
+
+    monkeypatch.setattr(
+        tools.requests, "get", lambda url, **kwargs: _FakeResponse(b"x" * 2000)
+    )
+    path = tools.get_local_from_url("https://zenodo.org/records/1/files/data.csv")
+    assert [p.name for p in cache_dir.iterdir() if p.name.endswith(".part")] == []
+    with open(path, "rb") as handle:
+        assert handle.read() == b"x" * 2000
+
+
+def test_two_downloads_of_one_file_at_once_do_not_write_into_each_other(cache_dir, monkeypatch):
+    # a second process downloads the file while the first renames its copy:
+    # with one name aside for both, the second wrote into the first's copy
+    url = "https://zenodo.org/records/1/files/data.csv"
+    answers = iter([b"a" * 2000, b"b" * 3000])
+    monkeypatch.setattr(tools.requests, "get", lambda url, **kwargs: _FakeResponse(next(answers)))
+    real, renamed = os.replace, []
+
+    def replace(src, dst):
+        renamed.append(src)
+        if len(renamed) == 1:
+            tools.get_local_from_url(url)
+        real(src, dst)
+
+    monkeypatch.setattr(tools.os, "replace", replace)
+    path = tools.get_local_from_url(url)
+    assert len(set(renamed)) == 2
+    assert [p.name for p in cache_dir.iterdir()] == [os.path.basename(path)]
+    with open(path, "rb") as handle:
+        assert handle.read() == b"a" * 2000
+
+
+def test_a_write_that_fails_leaves_nothing_aside(cache_dir, monkeypatch):
+    monkeypatch.setattr(tools.requests, "get", lambda url, **kwargs: _FakeResponse(b"x" * 2000))
+
+    def replace(src, dst):
+        raise OSError("disk full")
+
+    monkeypatch.setattr(tools.os, "replace", replace)
+    with pytest.raises(PyvoaError):
+        tools.get_local_from_url("https://zenodo.org/records/1/files/data.csv")
+    assert list(cache_dir.iterdir()) == []
+
+
+def test_a_file_from_the_archive_with_another_checksum_is_refused(cache_dir, monkeypatch):
+    # the release names the files it reads by their checksum: a file Zenodo
+    # gives with another content is never used, nor stored
+    good, bad = b"x" * 2000, b"y" * 2000
+    monkeypatch.setattr(tools, "archive_checksums",
+                        lambda: {"1/data.csv": hashlib.md5(good).hexdigest()})
+    url = "https://zenodo.org/records/1/files/data.csv?download=1"
+    monkeypatch.setattr(tools.requests, "get", lambda url, **kwargs: _FakeResponse(bad))
+    with pytest.raises(PyvoaError, match="not the one this release of pyvoa reads"):
+        tools.get_local_from_url(url)
+    assert list(cache_dir.iterdir()) == []
+
+    monkeypatch.setattr(tools.requests, "get", lambda url, **kwargs: _FakeResponse(good))
+    with open(tools.get_local_from_url(url), "rb") as handle:
+        assert handle.read() == good
+
+
+def test_a_geographic_file_is_checked_under_its_name_in_the_bulk(cache_dir, monkeypatch):
+    url = "https://example.org/geometry.json"
+    bulk = re.search(r"api/records/(\d+)/files", inspect.getsource(tools.get_local_from_url)).group(1)
+    name = "example.org_" + str(zlib.crc32(url.encode()))
+    monkeypatch.setattr(tools, "archive_checksums", lambda: {f"{bulk}/{name}": "0" * 32})
+    asked = []
+    monkeypatch.setattr(tools.requests, "get",
+                        lambda url, **kwargs: asked.append(url) or _FakeResponse(b"x" * 2000))
+    with pytest.raises(PyvoaError, match=f"{name} of Zenodo record {bulk}"):
+        tools.get_local_from_url(url)
+    assert asked == [f"https://zenodo.org/api/records/{bulk}/files/{name}/content"]
+
+
+def test_a_file_the_release_does_not_name_is_not_checked(cache_dir, monkeypatch):
+    # a provider's file, read live, or a record deposited after the release
+    monkeypatch.setattr(tools, "archive_checksums", lambda: {"1/data.csv": "0" * 32})
+    monkeypatch.setattr(tools.requests, "get", lambda url, **kwargs: _FakeResponse(b"x" * 2000))
+    tools.get_local_from_url("https://example.org/data.csv", live=True)
+    tools.get_local_from_url("https://zenodo.org/records/2/files/data.csv")
+    # nor are their stored copies read
+    read = []
+    monkeypatch.setattr(tools, "file_md5", lambda path: read.append(path))
+    tools.get_local_from_url("https://example.org/data.csv", live=True)
+    tools.get_local_from_url("https://zenodo.org/records/2/files/data.csv")
+    assert read == []
+
+
+def _bulk_address(name):
+    bulk = re.search(r"api/records/(\d+)/files", inspect.getsource(tools.get_local_from_url)).group(1)
+    return f"{bulk}/{name}", f"https://zenodo.org/api/records/{bulk}/files/{name}/content"
+
+
+@pytest.mark.parametrize("url", ["https://zenodo.org/records/1/files/data.csv?download=1",
+                                 "https://example.org/geometry.json"])
+def test_a_stored_copy_that_is_not_the_archived_file_is_downloaded_again(
+    cache_dir, monkeypatch, capsys, url,
+):
+    # an older release stored a provider's page under the archive's name (a
+    # geography read live before 23 October 2026, a page read when Zenodo
+    # failed): no download ever replaced it, reload=True included
+    good, bad = b"x" * 2000, b"y" * 2000
+    name = re.sub(r"https://([^/]+)/.*", r"\1", url) + "_" + str(zlib.crc32(url.encode()))
+    key, address = ("1/data.csv", url) if "zenodo" in url else _bulk_address(name)
+    monkeypatch.setattr(tools, "archive_checksums", lambda: {key: hashlib.md5(good).hexdigest()})
+    (cache_dir / name).write_bytes(bad)
+    asked = []
+    monkeypatch.setattr(tools.requests, "get",
+                        lambda url, **kwargs: asked.append(url) or _FakeResponse(good))
+    tools.set_verbose_mode(1)
+    capsys.readouterr()
+    path = tools.get_local_from_url(url)
+    assert "Downloading it again" in capsys.readouterr().out
+    assert asked == [address]
+    with open(path, "rb") as handle:
+        assert handle.read() == good
+    tools.get_local_from_url(url)
+    assert asked == [address]
+
+
+@pytest.mark.parametrize("failure", ["unreachable", "failing"])
+def test_a_stored_copy_that_differs_is_not_used_even_when_the_archive_fails(
+    cache_dir, monkeypatch, failure,
+):
+    url = "https://zenodo.org/records/1/files/data.csv"
+    monkeypatch.setattr(tools, "archive_checksums", lambda: {"1/data.csv": "0" * 32})
+    (cache_dir / ("zenodo.org_" + str(zlib.crc32(url.encode())))).write_bytes(b"y" * 2000)
+
+    def get(url, **kwargs):
+        if failure == "unreachable":
+            raise tools.requests.exceptions.ConnectionError("unreachable")
+        return _FakeResponse(b"<html>", ok=False, status_code=500)
+
+    monkeypatch.setattr(tools.requests, "get", get)
+    with pytest.raises(PyvoaError):
+        tools.get_local_from_url(url)
+
+
+def test_a_stored_copy_is_read_in_full_once_in_a_session(cache_dir, monkeypatch):
+    url = "https://zenodo.org/records/1/files/data.csv"
+    good = b"x" * 2000
+    monkeypatch.setattr(tools, "archive_checksums", lambda: {"1/data.csv": hashlib.md5(good).hexdigest()})
+    path = cache_dir / ("zenodo.org_" + str(zlib.crc32(url.encode())))
+    path.write_bytes(good)
+
+    def get(url, **kwargs):
+        raise AssertionError("a good copy is not downloaded again")
+
+    monkeypatch.setattr(tools.requests, "get", get)
+    real, read = tools.file_md5, []
+    monkeypatch.setattr(tools, "file_md5", lambda p: read.append(p) or real(p))
+    for _ in range(3):
+        assert tools.get_local_from_url(url) == str(path)
+    assert len(read) == 1
+    # written anew, by another process: read again
+    os.utime(path, (1_700_000_000, 1_700_000_000))
+    tools.get_local_from_url(url)
+    assert len(read) == 2
+
+
+def test_every_archived_file_a_descriptor_reads_has_its_checksum():
+    # archive.json is written by scripts/archive_manifest.py
+    data = os.path.join(os.path.dirname(tools.__file__), "data")
+    missing = []
+    for name in sorted(os.listdir(data)):
+        if name.endswith(".json"):
+            with open(os.path.join(data, name), encoding="utf-8") as handle:
+                for dataset in json.load(handle)["datasets"]:
+                    record, file = tools.zenodo_file(dataset["urldata"])
+                    if record and f"{record}/{file}" not in tools.archive_checksums():
+                        missing.append((name, dataset["urldata"]))
+    assert missing == [], "run python -I scripts/archive_manifest.py"
+
+
+def test_an_unreachable_source_falls_back_on_the_stored_copy_with_its_date(
+    cache_dir, monkeypatch, capsys,
+):
+    monkeypatch.setattr(
+        tools.requests, "get", lambda url, **kwargs: _FakeResponse(b"x" * 2000)
+    )
+    first = tools.get_local_from_url("https://example.org/live.csv", 10, live=True)
+    # an expired copy, and a source that no longer answers
+    os.utime(first, (1_700_000_000, 1_700_000_000))
+
+    def unreachable(url, **kwargs):
+        raise tools.requests.exceptions.ConnectionError("unreachable")
+
+    monkeypatch.setattr(tools.requests, "get", unreachable)
+    tools.set_verbose_mode(1)
+    capsys.readouterr()
+    again = tools.get_local_from_url("https://example.org/live.csv", 10, live=True)
+    out = capsys.readouterr().out
+    assert again == first
+    assert "Cannot reach" in out and "2023-11-1" in out
+
+
+def _zenodo_answers(status, calls):
+    def fake_get(url, **kwargs):
+        calls.append(url)
+        if "zenodo.org" in url:
+            return _FakeResponse(b"<html>" + b" " * 2000, ok=status < 400, status_code=status)
+        return _FakeResponse(b"live" * 600)
+    return fake_get
+
+
+def test_a_failing_archive_is_never_replaced_by_the_provider(cache_dir, monkeypatch):
+    # Zenodo answered 500 on CI: pyvoa read the provider's live page instead,
+    # and cached it under the archive's name, for good
+    calls = []
+    monkeypatch.setattr(tools.requests, "get", _zenodo_answers(500, calls))
+    with pytest.raises(PyvoaError):
+        tools.get_local_from_url("https://example.org/data.csv")
+    assert calls and all("zenodo.org" in u for u in calls)
+    assert len(calls) == 1 + len(tools.DOWNLOAD_RETRY_PAUSES)
+    assert list(cache_dir.iterdir()) == []
+
+
+def test_a_file_the_archive_lacks_is_read_from_its_provider(cache_dir, monkeypatch):
+    calls = []
+    monkeypatch.setattr(tools.requests, "get", _zenodo_answers(404, calls))
+    path = tools.get_local_from_url("https://example.org/data.csv")
+    assert calls[-1] == "https://example.org/data.csv"
+    with open(path, "rb") as handle:
+        assert handle.read().startswith(b"live")
+
+
+def _http_answer(url, status, content=b""):
+    """Return a real requests answer, whose raise_for_status says what requests says."""
+    answer = tools.requests.models.Response()
+    answer.status_code = status
+    answer.reason = {404: "NOT FOUND", 429: "TOO MANY REQUESTS",
+                     500: "INTERNAL SERVER ERROR"}.get(status, "OK")
+    answer.url = url
+    answer._content = content
+    return answer
+
+
+def test_a_failing_archive_is_named_with_its_status(cache_dir, monkeypatch):
+    # the error named the provider's address and blamed the internet
+    # connection, while Zenodo had answered 500
+    monkeypatch.setattr(tools.requests, "get", lambda url, **kwargs: _http_answer(url, 500))
+    with pytest.raises(PyvoaError) as excinfo:
+        tools.get_local_from_url("https://example.org/data.csv")
+    message = str(excinfo.value)
+    assert "https://example.org/data.csv, through its archive https://zenodo.org/api/records/" in message
+    assert "500 Server Error: INTERNAL SERVER ERROR for url: https://zenodo.org/" in message
+
+
+def _ci_rerun_pattern():
+    """Return the pattern of the errors the network jobs of the CI run again."""
+    workflow = os.path.join(os.path.dirname(__file__), "..", ".github", "workflows", "ci.yml")
+    with open(workflow, encoding="utf-8") as handle:
+        found = re.search(r"^\s*ZENODO_FAILING: '(.+)'$", handle.read(), re.MULTILINE)
+    assert found, "ci.yml no longer sets ZENODO_FAILING"
+    return found.group(1).replace("''", "'")
+
+
+def _error_of(monkeypatch, fake_get, url, live=False):
+    monkeypatch.setattr(tools.requests, "get", fake_get)
+    with pytest.raises(PyvoaError) as excinfo:
+        tools.get_local_from_url(url, live=live)
+    return f"{type(excinfo.value).__name__}: {excinfo.value}"
+
+
+def test_the_ci_runs_a_test_again_only_when_zenodo_fails(cache_dir, monkeypatch):
+    # pytest-rerunfailures matches --only-rerun against "<type>: <message>"
+    # of the error the test raised, the PyvoaError of get_local_from_url
+    pattern = _ci_rerun_pattern()
+
+    def timeout(url, **kwargs):
+        raise tools.requests.exceptions.ConnectTimeout(
+            "HTTPSConnectionPool(host='zenodo.org', port=443): Max retries exceeded")
+
+    zenodo_failing = [
+        _error_of(monkeypatch, lambda url, **kwargs: _http_answer(url, 500),
+                  "https://example.org/a.csv"),
+        _error_of(monkeypatch, lambda url, **kwargs: _http_answer(url, 429),
+                  "https://zenodo.org/records/1/files/b.csv?content"),
+        _error_of(monkeypatch, timeout, "https://example.org/c.csv"),
+    ]
+    for error in zenodo_failing:
+        assert re.search(pattern, error), error
+
+    # a provider failing, or a file missing from the archive and gone
+    # upstream, is a finding: never run again
+    not_zenodo = [
+        _error_of(monkeypatch, lambda url, **kwargs: _http_answer(url, 500),
+                  "https://example.org/d.csv", live=True),
+        _error_of(monkeypatch, lambda url, **kwargs: _http_answer(url, 404),
+                  "https://example.org/e.csv"),
+    ]
+    for error in not_zenodo:
+        assert not re.search(pattern, error), error
+
+
+def test_an_overloaded_server_is_tried_again(cache_dir, monkeypatch):
+    answers = [_FakeResponse(b"", ok=False, status_code=503), _FakeResponse(b"x" * 2000)]
+    monkeypatch.setattr(tools.requests, "get", lambda url, **kwargs: answers.pop(0))
     path = tools.get_local_from_url("https://zenodo.org/records/1/files/data.csv")
     with open(path, "rb") as handle:
         assert handle.read() == b"x" * 2000
@@ -772,7 +1115,7 @@ def test_get_local_from_url_falls_back_when_nothing_is_archived(cache_dir, monke
     def fake_get(url, **kwargs):
         calls.append(url)
         if "zenodo.org" in url:
-            return _FakeResponse(b"404: Not Found", ok=False)
+            return _FakeResponse(b"404: Not Found", ok=False, status_code=404)
         return _FakeResponse(b"live payload" + b"x" * 2000)
 
     monkeypatch.setattr(tools.requests, "get", fake_get)
@@ -1088,6 +1431,28 @@ def test_gather_others_leaves_no_empty_slice_on_a_pie():
 def test_gather_others_ignores_minshare_without_a_positive_total():
     frame = pd.DataFrame({"where": ["A", "B"], "v": [1.0, -3.0]})
     assert list(tools.gather_others(frame, "v", 12, 0.02)["where"]) == ["A", "B"]
+
+
+@pytest.mark.parametrize("given, shown", [
+    ("ΑΙΤΩΛΟΑΚΑΡΝΑΝΙΑΣ", "Αιτωλοακαρνανιας"),
+    ("Bouches-du-Rhône", "Bouches-du-Rhône"),
+    ("Meißen", "Meißen"),
+    (None, None),
+])
+def test_a_name_is_shown_as_the_geography_writes_it_unless_in_capitals(given, shown):
+    assert tools.shown_name(given) == shown
+
+
+def test_the_default_cut_leaves_every_french_department_whole():
+    # 20 cut "Alpes-de-Haute-Provence" and "Territoire de Belfort" in the
+    # paper's Fig. 4 (reviewer 2, point 11)
+    from pyvoa.kwargs_options import InputOption
+
+    default = InputOption().d_graphicsinput_args["maxlettersdisplayed"]
+    assert default == 25
+    names = pd.Series(["Alpes-de-Haute-Provence", "Territoire de Belfort",
+                       "Collectivités d'outre-mer"])
+    assert list(tools.shorten_locations(names, default)) == list(names)
 
 
 def test_shorten_locations_never_cuts_below_five_letters():

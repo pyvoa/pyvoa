@@ -11,13 +11,17 @@ not offer), or fails with any other exception (``error``: most likely a bug).
 
 The sections are those of the notebook:
 
-    databases  every database: plot, hist and map with bokeh, map with matplotlib
+    databases  every database: plot, hist and map with bokeh, map with matplotlib;
+               the plot of four places drawn among those with a value
     regions    a time series of every region of the world (jhu)
     charts     every typeofplot, typeofhist and typeofmap (on every tile) on owid,
                each drawn under matplotlib then bokeh
     options    which x what x option x chart on one database (mpoxgh)
     sumall     the daily sum of every variable of every database
     get        every output, what and option of get()
+    edges      every what and chart on dates without a value (measles-usa):
+               before the data, on their first date, after them, a range
+               outside them
     sources    every database read from the Zenodo archive and live: the first
                and last date with data of each, and how much more recent the
                live source is (sources.csv); a gap of more than a month is
@@ -81,11 +85,13 @@ import pyvoa.front as pf
 from pyvoa.jsondb_parser import MetaInfo
 from pyvoa.tools import PyvoaError
 
-SECTIONS = ['databases', 'regions', 'charts', 'options', 'sumall', 'get', 'sources']
+SECTIONS = ['databases', 'regions', 'charts', 'options', 'sumall', 'get', 'edges', 'sources']
 # the backends the charts section draws each chart with, in this order
 VIS = ('matplotlib', 'bokeh')
 # the date the options section ends on: see options()
 OPTIONS_WHEN = '12/04/2026'
+# the dates of the edges section, around the data of measles-usa: see edges()
+EDGES_WHEN = ['01/01/2020', '16/01/2025', '01/11/2026', '01/01/2020:01/06/2020']
 # a live source more recent than its archive by more than this is flagged
 NEWER_DAYS = 30
 SOURCE_FIELDS = ['db', 'archive_first', 'archive_last', 'live_first', 'live_last',
@@ -337,14 +343,30 @@ def describe(result):
 # the sections, after the cells of the notebook
 # --------------------------------------------------------------------------
 
+def with_data():
+    """Return the places with a value of the default variable, sorted.
+
+    Most of a geography can be without data -- 453 of the 519 health zones
+    of ebolardc, 200 of the 248 countries of mpoxgh -- and four places drawn
+    among all of them would mostly be refused for want of a value.
+    """
+    try:
+        data = pf.get()
+    except Exception:   # the cases that follow will say what went wrong
+        return []
+    which = next(c for c in data.columns if c not in ('date', 'where', 'code', 'geometry'))
+    has = data.groupby('where')[which].apply(lambda s: s.fillna(0).ne(0).any())
+    return sorted(has[has].index)
+
+
 def databases(t, dbs, reload, rng):
     """Draw every database: plot, hist and map with bokeh, map with matplotlib."""
     for db in dbs:
         if not t.setwhom('databases', db, reload=reload):
             continue
         pf.setvis('bokeh')
-        where = pf.listwhere()
-        if isinstance(where, list) and len(where) > 4:
+        where = with_data()
+        if len(where) > 4:
             t.case('databases', 'plot', where=rng.sample(where, k=4))
         t.case('databases', 'plot')
         t.case('databases', 'hist')
@@ -461,6 +483,29 @@ def get(t, reload, rng):
         for option in pf.listoption():
             t.case('get', 'get', when='01/01/2023', what=what, option=option)
         t.case('get', 'get', when='01/01/2023', what=what, option=pf.listoption()[0:4])
+
+
+def edges(t, reload, rng):
+    """Ask measles-usa for every what and chart on dates without a value.
+
+    Its data run from 16 January 2025 to 2 October 2026: the first date has
+    no 'daily' value, the first seven no 'weekly' one. A date before them,
+    on them or after the data is moved to the nearest date with a value, with
+    a warning, and a range without any is refused. 'daily' is zero in every
+    state on most days, the source being updated a few times a week: a chart
+    of it is then refused, rightly. None of these cases may end in an error.
+    """
+    if not t.setwhom('edges', 'measles-usa', reload=reload):
+        return
+    for when in EDGES_WHEN:
+        for what in pf.listwhat():
+            common = {'which': 'tot_cases', 'what': what, 'when': when}
+            t.case('edges', 'get', **common)
+            for vis in VIS:
+                pf.setvis(vis)
+                for h in pf.listhist():
+                    t.case('edges', 'hist', **common, typeofhist=h)
+                t.case('edges', 'map', **common)
 
 
 def sources(t, dbs, reload, rng):

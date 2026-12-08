@@ -51,6 +51,21 @@ def test_checkmetadatastructure_reports_the_missing_key(fixture, missing):
     assert missing in msg
 
 
+@pytest.mark.parametrize("broken, missing", [("urldata", "urldata"), ("name", "name")])
+def test_a_later_dataset_does_not_hide_a_key_missing_from_an_earlier_one(broken, missing):
+    # the last dataset checked used to decide alone
+    meta = _load("good_db.json")
+    first = json.loads(json.dumps(meta["datasets"][0]))
+    if broken == "urldata":
+        del first["urldata"]
+    else:
+        del first["columns"][0]["name"]
+    meta["datasets"] = [first, meta["datasets"][0]]
+    sig, msg = MetaInfo.checkmetadatastructure(meta)
+    assert sig == 0
+    assert missing in msg and "dataset 0" in msg
+
+
 def test_checkmetadatastructure_requires_datasets():
     sig, msg = MetaInfo.checkmetadatastructure({"geoinfo": {}})
     assert sig == 0
@@ -320,6 +335,26 @@ def offline_parser(monkeypatch):
     return jsondb_parser.DataParser("good_db")
 
 
+def test_a_column_the_source_no_longer_has_is_named_in_the_error(
+    monkeypatch, tmp_path,
+):
+    """A source that changed its format gives an error naming the file and the column."""
+    with open(DATA / "good_db.json", encoding="utf-8") as handle:
+        metadata = json.load(handle)
+    sep = metadata["datasets"][0].get("separator", ";")
+    source = pd.read_csv(DATA / "tiny.csv", sep=sep).drop(columns="deaths")
+    changed = tmp_path / "changed.csv"
+    source.to_csv(changed, sep=sep, index=False)
+    monkeypatch.setattr(MetaInfo, "getcurrentmetadata", lambda self, namedb: metadata)
+    monkeypatch.setattr(jsondb_parser, "get_local_from_url",
+                        lambda url, *args, **kwargs: str(changed))
+    monkeypatch.setattr(jsondb_parser.coge, "GeoManager", _FakeGeoManager)
+    monkeypatch.setattr(jsondb_parser.coge, "GeoInfo", _FakeGeoInfo)
+    with pytest.raises(PyvoaError, match="deaths") as raised:
+        jsondb_parser.DataParser("good_db")
+    assert metadata["datasets"][0]["urldata"] in str(raised.value)
+
+
 def test_dataparser_builds_the_expected_columns(offline_parser):
     columns = set(offline_parser.get_maingeopandas().columns)
     assert {"date", "where", "code", "tot_cases", "tot_deaths"} <= columns
@@ -395,6 +430,57 @@ def test_dataparser_rejects_an_unknown_keyword(offline_parser):
 
 def test_dataparser_exposes_the_keyword_urls(offline_parser):
     assert offline_parser.get_keyword_url("tot_cases").startswith("https://")
+
+
+def test_dataparser_says_when_a_variable_has_no_definition(offline_parser):
+    """A column without 'description' reads as such, never as a KeyError."""
+    assert offline_parser.get_keyword_definition("tot_deaths") == "No description"
+
+
+def _wide_parser(monkeypatch, tmp_path, **dataset):
+    """Build a DataParser from a wide file, one column per date, as jhu ships."""
+    wide = tmp_path / "wide.csv"
+    wide.write_text("location,Lat,5/1/20,5/2/20,5/3/20\nFRA,46.2,10,12,15\n", encoding="utf-8")
+    metadata = {
+        "geoinfo": {"granularity": "country", "iso3": "FRA", "locationmode": "code"},
+        "datasets": [{
+            "urldata": "https://example.org/frozen/wide.csv",
+            "separator": ",",
+            "namedata": "tot_deaths",
+            # as in every wide file shipped: it is what makes the parser read
+            # the date columns, which the descriptor cannot name
+            "dropcolumns": ["Lat"],
+            "columns": [{"name": "where", "alias": "location"}],
+            **dataset,
+        }],
+    }
+    monkeypatch.setattr(MetaInfo, "getcurrentmetadata", lambda self, namedb: metadata)
+    monkeypatch.setattr(jsondb_parser, "get_local_from_url",
+                        lambda url, *args, **kwargs: str(wide))
+    monkeypatch.setattr(jsondb_parser.coge, "GeoManager", _FakeGeoManager)
+    monkeypatch.setattr(jsondb_parser.coge, "GeoInfo", _FakeGeoInfo)
+    return jsondb_parser.DataParser("wide_db")
+
+
+def test_a_wide_file_takes_its_definition_from_descriptiondata(monkeypatch, tmp_path):
+    """The values of a wide file have no column: the dataset defines them."""
+    parser = _wide_parser(monkeypatch, tmp_path,
+                          descriptiondata="Cumulative number of deaths")
+    assert parser.get_keyword_definition("tot_deaths") == "Cumulative number of deaths"
+    assert parser.get_keyword_url("tot_deaths") == "https://example.org/frozen/wide.csv"
+
+
+def test_a_wide_file_without_descriptiondata_is_undefined_not_an_error(monkeypatch, tmp_path):
+    # getwhichinfo() raised a bare KeyError on jhu, rki, imed, jpnmhlw, jhu-usa
+    parser = _wide_parser(monkeypatch, tmp_path)
+    assert parser.get_keyword_definition("tot_deaths") == "No description"
+    assert parser.get_keyword_url("tot_deaths") == "https://example.org/frozen/wide.csv"
+
+
+def test_a_renamed_wide_file_is_defined_under_its_pyvoa_name(monkeypatch, tmp_path):
+    parser = _wide_parser(monkeypatch, tmp_path, namedata="deaths",
+                          renamedata="tot_deaths", descriptiondata="Deaths")
+    assert parser.get_keyword_definition("tot_deaths") == "Deaths"
 
 
 class _FakeWorldGeoManager(_FakeGeoManager):
@@ -607,6 +693,81 @@ def test_dataparser_fills_the_missing_dates(monkeypatch, tmp_path):
     frame = jsondb_parser.DataParser("good_db").get_maingeopandas()
     assert len(frame) == 4
     assert frame["tot_cases"].isna().sum() == 2
+
+
+def test_dataparser_keeps_the_last_value_of_a_record_given_twice(monkeypatch, tmp_path):
+    """'keeplast' gathers the rows of one record, each column its last value.
+
+    Without the key the parser sums them: europa's Austria, given twice
+    region by region in 2020-2021, came out doubled. Two regions of one place
+    are still summed, and a row that leaves a value empty gives none.
+    """
+    twice = tmp_path / "twice.csv"
+    twice.write_text(
+        "date,location,region,cases,deaths\n"
+        "2020-05-01,FRA,North,100,10\n"
+        "2020-05-01,FRA,South,50,5\n"
+        "2020-05-01,FRA,North,120,\n"
+    )
+    with open(DATA / "good_db.json", encoding="utf-8") as handle:
+        metadata = json.load(handle)
+    metadata["datasets"][0]["keeplast"] = ["region"]
+
+    monkeypatch.setattr(
+        MetaInfo, "getcurrentmetadata", lambda self, namedb: metadata
+    )
+    monkeypatch.setattr(
+        jsondb_parser, "get_local_from_url",
+        lambda url, *args, **kwargs: str(twice),
+    )
+    monkeypatch.setattr(jsondb_parser.coge, "GeoManager", _FakeGeoManager)
+    monkeypatch.setattr(jsondb_parser.coge, "GeoInfo", _FakeGeoInfo)
+
+    frame = jsondb_parser.DataParser("good_db").get_maingeopandas()
+    assert len(frame) == 1
+    # North's cases corrected to 120, its deaths kept from the first row
+    assert frame["tot_cases"].iloc[0] == 120 + 50
+    assert frame["tot_deaths"].iloc[0] == 10 + 5
+    assert "region" not in frame.columns
+
+
+def test_dataparser_says_what_it_leaves_out(monkeypatch, tmp_path):
+    """Rows without a location: a warning with their share; unmatched ones: a note.
+
+    Both used to vanish silently in the join with the geography (sciensano's
+    cases of no known province, 1.4 % of Belgium's; jhu's cruise ships).
+    """
+    partly = tmp_path / "partly.csv"
+    partly.write_text(
+        "date,location,cases,deaths\n"
+        "2020-05-01,FRA,100,10\n"
+        "2020-05-01,,7,\n"
+        "2020-05-01,ATL,3,1\n"
+    )
+    with open(DATA / "good_db.json", encoding="utf-8") as handle:
+        metadata = json.load(handle)
+    monkeypatch.setattr(
+        MetaInfo, "getcurrentmetadata", lambda self, namedb: metadata
+    )
+    monkeypatch.setattr(
+        jsondb_parser, "get_local_from_url",
+        lambda url, *args, **kwargs: str(partly),
+    )
+    monkeypatch.setattr(jsondb_parser.coge, "GeoManager", _FakeGeoManager)
+    monkeypatch.setattr(jsondb_parser.coge, "GeoInfo", _FakeGeoInfo)
+    warnings, notes = [], []
+    monkeypatch.setattr(jsondb_parser, "PyvoaWarning", warnings.append)
+    monkeypatch.setattr(jsondb_parser, "PyvoaInfo", notes.append)
+
+    frame = jsondb_parser.DataParser("good_db").get_maingeopandas()
+    assert frame["tot_cases"].tolist() == [100]
+    assert len(warnings) == 1
+    assert "1 row of good_db gives no location and is left out" in warnings[0]
+    # 7 of the 110 cases; deaths, none of which is without a location, unsaid
+    assert "6.4% of the values of tot_cases" in warnings[0]
+    assert "tot_deaths" not in warnings[0]
+    assert notes == [("1 location of good_db matches none of its geography and is "
+                      "left out: ATL")]
 
 
 def test_dataparser_reads_the_dates_with_the_declared_format(monkeypatch, tmp_path):

@@ -1,4 +1,7 @@
 {
+  "disease": "COVID-19",
+  "licence": "CC0 1.0",
+  "provider": "Sciensano",
   "header": "Sciensano",
   "geoinfo": {
     "granularity": "region",
@@ -24,6 +27,7 @@
 		},
 		{
                 	"name":"tot_cases",
+                	"description": "Cumulative number of laboratory-confirmed COVID-19 cases, all ages and sexes, per Belgian province of residence, dated by the earliest of symptom onset, sampling, diagnosis or report; summed by pyvoa from Sciensano's daily counts.",
 			"alias":"CASES",
 			"cumulative":true
 		}
@@ -51,18 +55,22 @@
 			"alias":"PROVINCE"
 		},
 		{
-                	"name":"tot_hosp",
+                	"name":"cur_hosp",
+                	"description": "Number of laboratory-confirmed COVID-19 patients in hospital at the moment of reporting, ICU included (prevalence), per province of the reporting hospital, by date of report; not cumulative.",
 			"alias":"TOTAL_IN"
 		},
 {
-					"name":"tot_icu",
+					"name":"cur_icu",
+					"description": "Number of laboratory-confirmed hospitalised COVID-19 patients in intensive care at the moment of reporting (prevalence), per province of the reporting hospital, by date of report; not cumulative.",
 					"alias":"TOTAL_IN_ICU"
 },
 {
-					"name":"tot_res",
+					"name":"cur_res",
+					"description": "Number of laboratory-confirmed hospitalised COVID-19 patients under respiratory support at the moment of reporting (prevalence), per province of the reporting hospital, by date of report; not cumulative.",
 					"alias":"TOTAL_IN_RESP"
 },
-{					"name":"tot_ecmo",
+{					"name":"cur_ecmo",
+"description": "Number of laboratory-confirmed hospitalised COVID-19 patients on ECMO at the moment of reporting (prevalence), per province of the reporting hospital, by date of report; not cumulative.",
 					"alias":"TOTAL_IN_ECMO"
 }
   		]

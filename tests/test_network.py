@@ -347,6 +347,215 @@ def test_get_daily_on_a_single_date_matches_the_same_day_of_a_range():
             == _by_where(last.dropna(subset=["cur_hosp daily"]), "cur_hosp daily"))
 
 
+def test_get_names_the_closest_variable_to_an_unknown_one():
+    """A variable the database lacks gives a PyvoaError, not pandas' KeyError."""
+    import pyvoa.front as pf
+
+    pf.setwhom("spf")
+    with pytest.raises(pf.PyvoaError, match="did you mean 'cur_hosp'"):
+        pf.get(which="cur_hops", when="31/12/2021")
+
+
+def test_world_and_grouping_names_resolve_without_a_guess(monkeypatch):
+    """The names pycountry used to guess now resolve by the common aliases.
+
+    Thirteen names went through its fuzzy search: four of jhu's, seven of the
+    list of the world's countries, two of the groupings' pages. The fuzzy
+    search is forbidden here, so a new name that needs it fails.
+    """
+    import pycountry
+
+    def forbidden(query):
+        raise AssertionError(f"{query!r} left to pycountry's fuzzy search")
+
+    monkeypatch.setattr(pycountry.countries, "search_fuzzy", forbidden)
+    expected = {
+        "Brunei": "BRN", "Cote d'Ivoire": "CIV", "Falkland Islands": "FLK",
+        "Holy See": "VAT", "Micronesia": "FSM", "Russia": "RUS",
+        "Saint Barthelemy": "BLM", "Saint Helena": "SHN", "Saint Martin": "MAF",
+        "São Tomé and Príncipe": "STP", "State of Palestine": "PSE",
+        "The Gambia": "GMB", "Turks and Caicos": "TCA",
+    }
+    iso3 = geo.GeoManager("iso3")
+    assert iso3.to_standard(list(expected), output="dict") == expected
+    names = geo.GeoManager("name")
+    for region in names.get_GeoRegion().get_region_list():
+        names.to_standard(region, output="list", interpret_region=True)
+    for db in ("owid", "europa", "mpoxgh"):
+        world = names.get_GeoRegion().get_countries_from_region("World")
+        names.to_standard(world, output="dict", db=db)
+
+
+def test_common_country_names_typed_in_where_resolve_by_a_rule(monkeypatch):
+    """Common English names resolve by the aliases; Kosovo is refused.
+
+    pycountry refused 'Turkey', 'Ivory Coast' or 'Burma', guessed 'Holland'
+    or 'Vatican', and guessed Kosovo as Serbia (audit of November 2026).
+    """
+    import pycountry
+
+    def forbidden(query):
+        raise AssertionError(f"{query!r} left to pycountry's fuzzy search")
+
+    monkeypatch.setattr(pycountry.countries, "search_fuzzy", forbidden)
+    expected = {
+        "Burma": "MMR", "Cape Verde": "CPV", "Congo": "COG", "DR Congo": "COD",
+        "Democratic Republic of the Congo": "COD", "East Timor": "TLS",
+        "Holland": "NLD", "Ivory Coast": "CIV", "Korea, South": "KOR",
+        "Macedonia": "MKD", "Palestine": "PSE", "Swaziland": "SWZ",
+        "The Bahamas": "BHS", "Turkey": "TUR", "UK": "GBR", "Vatican": "VAT",
+    }
+    iso3 = geo.GeoManager("iso3")
+    assert iso3.to_standard(list(expected), output="dict") == expected
+    with pytest.raises(geo.PyvoaError, match="Kosovo has no ISO 3166 code"):
+        iso3.to_standard("Kosovo")
+
+
+def test_groupings_are_their_membership_on_1_january_2021():
+    """Every grouping stands for its members on 1 January 2021.
+
+    Nine were read from web pages and gave their state when archived (ECOWAS
+    without Mali and Niger, the EAC with the DR Congo and Somalia), ECOWAS's
+    page misread into duplicates and a Burkina Faso taken from the table of
+    the Commission's presidents (audit of November 2026).
+    """
+    iso3 = geo.GeoManager("iso3")
+
+    def members(grouping):
+        return iso3.to_standard(grouping, output="list", interpret_region=True)
+
+    for grouping in iso3.get_GeoRegion().get_region_list():
+        found = members(grouping)
+        assert len(found) == len(set(found)), f"{grouping} lists a country twice"
+    cedeao = members("Cedeao")
+    assert len(cedeao) == 15 and {"BFA", "MLI", "NER"} <= set(cedeao)
+    assert sorted(members("Eac")) == ["BDI", "KEN", "RWA", "SSD", "TZA", "UGA"]
+    assert len(members("Censad")) == 29
+    assert len(members("Oecd")) == 37 and "CRI" not in members("Oecd")
+    assert len(members("European Union")) == 27 and "GBR" not in members("European Union")
+    assert sorted(members("Brics")) == ["BRA", "CHN", "IND", "RUS", "ZAF"]
+
+
+def test_micronesia_is_the_country_or_the_m49_subregion_as_asked():
+    """An ambiguous name: the country, or the subregion when groupings are read.
+
+    The common aliases map 'Micronesia' to the Federated States; for
+    ``where``, which interprets groupings, it stays the UN M49 subregion.
+    """
+    iso3 = geo.GeoManager("iso3")
+    assert iso3.to_standard("Micronesia") == ["FSM"]
+    region = iso3.to_standard("Micronesia", output="list", interpret_region=True)
+    assert {"FSM", "GUM", "KIR", "MHL", "NRU", "PLW"} <= set(region)
+
+
+def test_a_sum_normalised_by_population_leaves_out_places_without_one():
+    """A sum normalised by population divides the count of the places that have one by it.
+
+    jhu-usa's territories have no population in the US geography: their cases
+    went into the sum alone, raising the national rate by 0.56% (reviewer 4
+    asked for "the sum of counts divided by the sum of eligible populations").
+    """
+    import pyvoa.front as pf
+
+    pf.setwhom("jhu-usa")
+    whole = pf.get(which="tot_cases", option=["sumall", "normalize:pop1M"],
+                   when="31/12/2021", output="pandas")
+    raw = pf.get(which="tot_cases", when="31/12/2021", output="pandas")
+    population = (geo.GeoCountry("USA").get_data()
+                  .assign(key=lambda d: d["name_subregion"].str.upper())
+                  .set_index("key")["population_subregion"].dropna())
+    counts = raw.assign(key=raw["where"].astype(str).str.upper()).set_index("key")["tot_cases"]
+    known = counts.index.intersection(population.index)
+    assert len(known) < len(counts)          # Puerto Rico, Guam... have none
+    rate = whole[next(c for c in whole.columns if "normalize" in c)].iloc[0]
+    assert rate == pytest.approx(counts[known].sum() / population[known].sum() * 1e6)
+
+
+def test_overlapping_groupings_and_mixed_levels_count_each_place_once():
+    """A country in two groupings, a department in its region: counted once."""
+    import pyvoa.front as pf
+
+    pf.setwhom("owid")
+    both = pf.get(which="total_cases", where=["European Union", "G7"], option="sumall",
+                  when="01/06/2022", output="pandas")
+    each = pf.get(which="total_cases", where=["European Union", "G7"],
+                  when="01/06/2022", output="pandas")
+    assert each["where"].is_unique and len(each) == 31
+    assert both["total_cases sumall"].iloc[0] == each["total_cases"].sum()
+    pf.setwhom("spf")
+    mixed = pf.get(which="cur_hosp", where=["Ile-de-France", "Paris"], option="sumall",
+                   when="31/12/2021", output="pandas")
+    region = pf.get(which="cur_hosp", where="Ile-de-France", option="sumall",
+                    when="31/12/2021", output="pandas")
+    assert mixed["cur_hosp sumall"].iloc[0] == region["cur_hosp sumall"].iloc[0]
+
+
+@pytest.mark.parametrize("db, typed, shown", [
+    ("spf", "TERRITOIRE DE BELFORT", "Territoire de Belfort"),
+    ("rki", "Meissen", "Meißen"),
+    ("owid", "bosnia AND herzegovina", "Bosnia and Herzegovina"),
+    ("imed", "αιτωλοακαρνανιας", "Αιτωλοακαρνανιας"),
+])
+def test_places_are_named_as_their_geography_writes_them(db, typed, shown):
+    """A name is shown as the geography gives it, and found whatever its case.
+
+    str.title() made "Territoire De Belfort", "Meissen" (losing the ß) and
+    "Bosnia And Herzegovina"; Greece's prefectures, which the geography gives
+    in capitals, stay title-cased (reviewer 2, point 11).
+    """
+    import pyvoa.front as pf
+
+    pf.setwhom(db)
+    z = pf.get(where=typed, output="pandas")
+    assert set(z["where"].astype(str)) == {shown}
+
+
+@pytest.mark.parametrize("db, typed, shown", [
+    ("spf", "91", {"Essonne"}),
+    ("spf", "2a", {"Corse-du-Sud"}),
+    ("spf", "11", {"Aude"}),
+    ("rki", "14627", {"Meißen"}),
+    ("dgs", "pt.li", {"Lisboa"}),
+    ("dgs", "lisboa", {"Lisboa"}),
+])
+def test_a_place_is_found_by_its_code_or_its_name_in_any_case(db, typed, shown):
+    """A code selects its unit: a subregion's in a database of subregions.
+
+    '91' came back empty, the code passing as a subregion but the selection
+    comparing names; '11' is the Aude there, not Ile-de-France. 'lisboa', in
+    lower case, brought an empty "Portugal continental" along.
+    """
+    import pyvoa.front as pf
+
+    pf.setwhom(db)
+    z = pf.get(where=typed, output="pandas")
+    assert set(z["where"].astype(str)) == shown
+
+
+def test_listwhere_writes_the_names_as_get_does():
+    """Greece's prefectures: listwhere() gave them in capitals, get() title-cased."""
+    import pyvoa.front as pf
+
+    pf.setwhom("imed")
+    got = set(pf.get(output="pandas")["where"].astype(str))
+    listed = set(pf.listwhere())
+    assert got <= listed
+    assert "Αιτωλοακαρνανιας" in listed and "ΑΙΤΩΛΟΑΚΑΡΝΑΝΙΑΣ" not in listed
+
+
+def test_spf_vaccination_counts_the_all_ages_class_once():
+    """The vaccination file of spf gives each age class and, as class 0, all ages.
+
+    Summed together, every vaccination count came out twice: 3 557 218 people
+    with a first dose in Paris on 1 June 2022 (audit of November 2026).
+    """
+    import pyvoa.front as pf
+
+    pf.setwhom("spf")
+    z = pf.get(which="tot_vacc1", where="Paris", when="01/06/2022", output="pandas")
+    assert z["tot_vacc1"].tolist() == [1778609.0]
+
+
 def test_get_normalize_hands_out_the_normalised_values():
     """'normalize:pop1M' divides by the population, it does not just rename.
 

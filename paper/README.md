@@ -20,6 +20,49 @@ of the examples live, and the manuscript refers to them:
 the names the .tex includes. Re-run it after any release, and after any change
 to a listing.
 
+## Supplementary material
+
+`supplementary/` holds what the manuscript gives as supplementary material,
+written from the repository, never by hand (but for two tables of S3, below):
+
+    make descriptor   S1-json-descriptor.md and .pdf: the JSON descriptor of a
+                      data resource, section 6 of CONTRIBUTING.md, with the
+                      descriptor of measles-usa as shipped (descriptor.py;
+                      the PDF needs pandoc and lualatex, and is not tracked)
+    make manifest     S2-archive-manifest.csv and .md: every file a release
+                      reads from the Zenodo archive, with its record, DOI and
+                      MD5 checksum, from the Zenodo API, and
+                      pyvoa/archive.json from the same answers, through
+                      scripts/archive_manifest.py, which writes it alone
+                      (manifest.py; network; with --md, the Markdown alone,
+                      again, from the CSV)
+    make agreement    S3-agreement.json, .md and .csv: the agreement of every
+                      data resource with its source files, the report of
+                      tests/test_sources.py (agreement.py; REPORT=<file> takes
+                      a new report, written by the test or by the weekly CI job)
+    make geography    S3-geography.json, S3-geography.csv and
+                      S3-empty-units.csv: the location identifiers of every
+                      resource matched with its geography, the units left
+                      without data and the members of the groupings
+                      (geography.py; parses every resource), then S3 again
+    make performance  S4-performance.json and .md: the time and the memory
+                      pyvoa takes, resource by resource, from an empty cache
+                      to a map (performance.py; network, about twenty
+                      minutes; never touches the user's cache; --md writes
+                      the Markdown again from the JSON)
+
+Two tables of S3 are kept by hand, each row with its evidence:
+`S3-vintages.csv`, the source and vintage of every geographic reference, and
+`S3-groupings.csv`, the Wikipedia revision each grouping's membership on
+1 January 2021 comes from.
+
+`tests/test_paper.py` fails when S1 no longer follows the guide or the
+descriptor, when S2 misses a file a descriptor reads or differs from
+`pyvoa/archive.json`, when S3 no longer follows its report or the
+manuscript gives other figures than it, when its vintages miss a
+geographic file of S2 or its groupings one that `where` takes, and when S4
+no longer follows its JSON.
+
 ## Why the manuscript is in this repository
 
 Every factual claim the paper makes about pyvoa is derived from the code next to
@@ -43,7 +86,30 @@ What `tests/test_paper.py` cannot check is the archives: that the Zenodo
 record of the version and its Software Heritage identifier exist and hold
 that version. Check them by hand before every submission of a new version of
 the code or of the paper, as listed in step 9 of the release checklist,
-`CONTRIBUTING.md` §9.
+`CONTRIBUTING.md` §9, and below.
+
+## At every release of pyvoa
+
+The release checklist of `CONTRIBUTING.md` §9 leaves the manuscript out. Along
+with its steps:
+
+1. with the version number (step 1), update rows C1, S1 and S2 of
+   `main.tex`, which `tests/test_paper.py` checks against
+   `pyvoa/__version__.py`;
+2. with the version DOI (step 3), update the archived release in row C2 of
+   `main.tex`, and the version in the title and the version DOI — not the
+   concept DOI, which follows the latest release — of the `pyvoa_github`
+   entry of `references.bib`;
+3. with the `swh:1:rel:` identifier (step 8), put it in row C2 of `main.tex`
+   and in the `pyvoa_github` entry of `references.bib`;
+4. when checking the archives (step 9), check that rows C1, C2, S1 and S2 of
+   `main.tex` and the `pyvoa_github` entry of `references.bib` carry the same
+   identifiers as `CITATION.cff`.
+
+When a database is added, `make catalogue` writes the catalogue table of
+`main.tex` again from `pf.listwhom(detailed=True)`; when its files are
+mirrored on Zenodo, `make manifest` rather than `scripts/archive_manifest.py`
+alone, so that S2 follows `pyvoa/archive.json`.
 
 ## Building
 
