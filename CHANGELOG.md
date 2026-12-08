@@ -1,6 +1,8 @@
 # Changelog
 
 ## Unreleased
+
+## 1.1.0 — 2026-12-08
 Since 1.0.0 (2026-11-05), in short:
 
 - series: running totals interpolated over missing days, no values borrowed

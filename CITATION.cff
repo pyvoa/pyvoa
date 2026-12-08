@@ -17,8 +17,8 @@ abstract: >-
   researchers unfamiliar with data extraction - while remaining scriptable for
   advanced Python users.
 type: software
-version: "1.0.0"
-date-released: "2026-11-05"
+version: "1.1.0"
+date-released: "2026-12-08"
 license: MIT
 repository-code: "https://github.com/pyvoa/pyvoa"
 url: "https://pyvoa.org"
@@ -62,8 +62,8 @@ identifiers:
     value: "10.5281/zenodo.21829901"
     description: "Concept DOI - all versions of pyvoa"
   - type: doi
-    value: "10.5281/zenodo.23976534"
-    description: "Version DOI - pyvoa 1.0.0"
+    value: "10.5281/zenodo.24976422"
+    description: "Version DOI - pyvoa 1.1.0"
   - type: swh
     value: "swh:1:rel:42f9b1f51e9c5da2eef3f5d048a3e3995cfe854f"
     description: "Software Heritage identifier - pyvoa 1.0.0 (tag v1.0.0)"
