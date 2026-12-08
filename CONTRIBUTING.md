@@ -91,9 +91,7 @@ opening one whether it will pass:
   ruff release widens its default rule set and would start failing the check
   without any change to the code.
 - **tomli** is installed on Python 3.10 only, whose standard library lacks
-  `tomllib`. `tests/test_packaging.py` needs it to read `pyproject.toml` and
-  check that the wheel ships every data file of `pyvoa/`; without it those
-  tests would be skipped silently.
+  `tomllib`. `tests/test_packaging.py` needs it to read `pyproject.toml`.
 - **nodejs-wheel-binaries** ships a node executable. `tests/test_js.py` uses it
   to run the bokeh callbacks of `pyvoa/js/` and check that they compute the
   same thing as their Python counterparts, without depending on a node
@@ -209,13 +207,13 @@ standardised interface. A new data provider should:
    appears in `pf.listwhom()` as soon as its JSON description is in
    `pyvoa/data/`, and `pf.listwhom(detailed=True)` gives its disease,
    provider, licence and availability;
-6. once its files are mirrored on Zenodo, have their checksums recorded:
-   `python -I scripts/archive_manifest.py` writes again `pyvoa/archive.json`,
-   the MD5 checksums pyvoa checks every file it reads from the archive
-   against, downloaded or in the cache, from the Zenodo API. Run it too
-   whenever a `urldata` or the Bulk record of `pyvoa/tools.py` changes:
-   `tests/test_tools.py` fails on an archived file a descriptor reads
-   without its checksum.
+6. once its files are mirrored on Zenodo, have their checksums recorded in
+   `pyvoa/archive.json`, the MD5 checksums pyvoa checks every file it reads
+   from the archive against, downloaded or in the cache:
+   `python -I scripts/archive_manifest.py` writes it from the Zenodo API.
+   Run it again whenever a `urldata` or the Bulk record of `pyvoa/tools.py`
+   changes: `tests/test_tools.py` fails on an archived file a descriptor
+   reads without its checksum.
 
 ### The JSON descriptor
 
@@ -365,9 +363,10 @@ committing, unless the output is the point of the example.
    Zenodo (concept DOI `10.5281/zenodo.21829901`) and reserve its DOI, without
    publishing. No GitHub-Zenodo hook is installed: the deposit is made by hand.
 3. Update `version`, `date-released` and the version DOI in `CITATION.cff`,
-   `version` and `datePublished` in `codemeta.json` and `schemaorg.jsonld`;
-   check `CITATION.cff` with `pipx run cffconvert --validate`. Run it through
-   `pipx` (or `uvx`): cffconvert requires `jsonschema<4` and will downgrade it
+   and `version` and `datePublished` in `codemeta.json` and
+   `schemaorg.jsonld`; check `CITATION.cff` with
+   `pipx run cffconvert --validate`. Run it through `pipx` (or `uvx`):
+   cffconvert requires `jsonschema<4` and will downgrade it
    in a shared environment. Commit, push, and wait for CI to pass.
 4. Build the sdist and the wheel from that commit (`python -m build`), check
    them with `twine check`, and make sure the wheel holds `pyvoa/js/`,
@@ -383,8 +382,8 @@ committing, unless the output is the point of the example.
 8. Ask Software Heritage to "Save code now" `https://github.com/pyvoa/pyvoa`,
    read the `swh:1:rel:` of the new tag from the latest visit's snapshot, and
    put it in `CITATION.cff`.
-9. Once the release is published, check the archives themselves, not only
-   the files that cite them:
+9. Whenever a new version is released, check the archives themselves, not
+   only the files that cite them:
    - the version DOI resolves to a *published* Zenodo record of this version,
      and the concept DOI `10.5281/zenodo.21829901` now resolves to it;
    - the two files of that record are byte for byte those of PyPI (same size,
