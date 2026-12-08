@@ -1,6 +1,6 @@
 # Supplementary Material S2: the archived files pyvoa reads
 
-Every file a release of pyvoa reads from the Zenodo archive: the data of each resource (one row per dataset of its descriptor) and the reference files of the geographic layer. *Source*: the original address of the file; *record*: the Zenodo record it is read from, its DOI a link to it; *MD5*: its checksum, as Zenodo gives it. Written by `paper/manifest.py`.
+Every file a release of pyvoa reads from the Zenodo archive: the data of each resource (one row per dataset of its descriptor) and the reference files of the geographic layer. *Source*: the original address of the file; *record*: the Zenodo record it is read from, its DOI a link to it; *MD5*: its checksum, as Zenodo gives it. Written by `paper/manifest.py`, with `pyvoa/archive.json`.
 
 | Kind | Resource | Part | Record | DOI | File | Size | MD5 | Source |
 |---|---|---|---|---|---|---:|---|---|

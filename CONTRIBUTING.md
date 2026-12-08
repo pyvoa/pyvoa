@@ -91,9 +91,9 @@ opening one whether it will pass:
   ruff release widens its default rule set and would start failing the check
   without any change to the code.
 - **tomli** is installed on Python 3.10 only, whose standard library lacks
-  `tomllib`. `tests/test_paper.py` needs it to read `pyproject.toml` and check
-  the manuscript against the declared dependencies; without it those tests
-  would be skipped silently.
+  `tomllib`. `tests/test_packaging.py` needs it to read `pyproject.toml` and
+  check that the wheel ships every data file of `pyvoa/`; without it those
+  tests would be skipped silently.
 - **nodejs-wheel-binaries** ships a node executable. `tests/test_js.py` uses it
   to run the bokeh callbacks of `pyvoa/js/` and check that they compute the
   same thing as their Python counterparts, without depending on a node
@@ -129,7 +129,7 @@ using the examples in `examples/`.
 
 5. **Write a clear commit message.** The subject line names the part of the
    project the commit touches — a module, a database, `docs`, `tests`,
-   `examples`, `paper` — then says what the commit does, in the present tense:
+   `examples` — then says what the commit does, in the present tense:
    `sumeau: read from Odissé, the archive refreshed to October 2026`, or
    `get: carry values forward only`. A bug fix may say `fix:` instead
    (`fix: sumall with normalize hands out the normalised sum`). The body
@@ -208,17 +208,14 @@ standardised interface. A new data provider should:
    keys, which every shipped descriptor declares. The database itself
    appears in `pf.listwhom()` as soon as its JSON description is in
    `pyvoa/data/`, and `pf.listwhom(detailed=True)` gives its disease,
-   provider, licence and availability. The catalogue table of the SoftwareX
-   manuscript (`paper/main.tex`) is that output: `make -C paper catalogue`
-   writes it again;
+   provider, licence and availability;
 6. once its files are mirrored on Zenodo, have their checksums recorded:
-   `make -C paper manifest` writes again `pyvoa/archive.json`, the MD5
-   checksums pyvoa checks every file it reads from the archive against,
-   downloaded or in the cache, and Supplementary Material S2 of the
-   manuscript, from the Zenodo API. Run it too whenever a `urldata` or the
-   Bulk record of `pyvoa/tools.py` changes: `tests/test_tools.py` fails on an archived file a descriptor
-   reads without its checksum, and `tests/test_paper.py` when
-   `archive.json` and S2 differ.
+   `python -I scripts/archive_manifest.py` writes again `pyvoa/archive.json`,
+   the MD5 checksums pyvoa checks every file it reads from the archive
+   against, downloaded or in the cache, from the Zenodo API. Run it too
+   whenever a `urldata` or the Bulk record of `pyvoa/tools.py` changes:
+   `tests/test_tools.py` fails on an archived file a descriptor reads
+   without its checksum.
 
 ### The JSON descriptor
 
@@ -351,8 +348,7 @@ committing, unless the output is the point of the example.
   made a substantial and sustained intellectual contribution to its design,
   implementation or scientific direction. We follow the
   [JOSS authorship policy](https://joss.readthedocs.io/en/latest/submitting.html#authorship)
-  as our reference standard for this, whatever the venue a given paper is
-  submitted to:
+  as our reference standard for this:
   purely financial or purely supervisory contributions do not qualify, whereas
   active project direction and non-code contributions do. Contributions are
   described with the [CRediT taxonomy](https://credit.niso.org/). Additions to
@@ -364,17 +360,13 @@ committing, unless the output is the point of the example.
 1. In `CHANGELOG.md`, turn the `## Unreleased` heading into
    `## X.Y.Z — YYYY-MM-DD` and open a new, empty `## Unreleased` above it;
    update the version number in `pyvoa/__version__.py` — the single source
-   of truth, from which `pyproject.toml` reads it dynamically — and rows C1,
-   S1 and S2 of `paper/main.tex`, which `tests/test_paper.py` checks against it.
+   of truth, from which `pyproject.toml` reads it dynamically.
 2. Reserve the version DOI: open a new version of the latest pyvoa record on
    Zenodo (concept DOI `10.5281/zenodo.21829901`) and reserve its DOI, without
    publishing. No GitHub-Zenodo hook is installed: the deposit is made by hand.
 3. Update `version`, `date-released` and the version DOI in `CITATION.cff`,
-   `version` and `datePublished` in `codemeta.json` and `schemaorg.jsonld`,
-   the archived release in row C2 of `paper/main.tex`, and the version in the
-   title and the version DOI — not the concept DOI, which follows the latest
-   release — of the `pyvoa_github` entry of `paper/references.bib`; check
-   `CITATION.cff` with `pipx run cffconvert --validate`. Run it through
+   `version` and `datePublished` in `codemeta.json` and `schemaorg.jsonld`;
+   check `CITATION.cff` with `pipx run cffconvert --validate`. Run it through
    `pipx` (or `uvx`): cffconvert requires `jsonschema<4` and will downgrade it
    in a shared environment. Commit, push, and wait for CI to pass.
 4. Build the sdist and the wheel from that commit (`python -m build`), check
@@ -390,10 +382,9 @@ committing, unless the output is the point of the example.
    `isSupplementTo` link pointing at the tag), and publish it.
 8. Ask Software Heritage to "Save code now" `https://github.com/pyvoa/pyvoa`,
    read the `swh:1:rel:` of the new tag from the latest visit's snapshot, and
-   put it in `CITATION.cff`, in row C2 of `paper/main.tex` and in the
-   `pyvoa_github` entry of `paper/references.bib`.
-9. Whenever a new version of the code or of the paper is submitted, check
-   the archives themselves, not only the files that cite them:
+   put it in `CITATION.cff`.
+9. Once the release is published, check the archives themselves, not only
+   the files that cite them:
    - the version DOI resolves to a *published* Zenodo record of this version,
      and the concept DOI `10.5281/zenodo.21829901` now resolves to it;
    - the two files of that record are byte for byte those of PyPI (same size,
@@ -403,6 +394,5 @@ committing, unless the output is the point of the example.
      (`https://archive.softwareheritage.org/api/1/release/<hash>/`), is named
      `vX.Y.Z`, and is the annotated tag itself — `git rev-parse vX.Y.Z` prints
      the same hash, its target being `git rev-parse vX.Y.Z^{}`;
-   - every file carries the same identifiers: rows C1, C2, S1 and S2 of
-     `paper/main.tex`, the `pyvoa_github` entry of `paper/references.bib`,
-     `CITATION.cff`, `codemeta.json`, `schemaorg.jsonld`, `README.md`.
+   - every file carries the same identifiers: `CITATION.cff`,
+     `codemeta.json`, `schemaorg.jsonld`, `README.md`.

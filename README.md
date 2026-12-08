@@ -91,7 +91,7 @@ pf.setlive(False)           # return to archive mode
 
 The live online URL for each dataset is stored in the `urlparent` field of its JSON descriptor, alongside the `urldata` field used in archive mode. Switching modes clears the selected database, so call `setwhom()` again afterwards to load data from the newly selected source. Live and archived copies are cached separately and never overwrite each other. In live mode, cached files are downloaded again once they are more than a few hours old; archived files are downloaded once and retained.
 
-Each archived file a release reads is named, with its Zenodo record and its MD5 checksum, in `pyvoa/archive.json`, shipped with the package. pyvoa checks every file it downloads from the archive against it, and refuses with an error a file whose checksum differs: a release reads the files it names, or none. It also checks the copy already in the cache, the first time it reads it in a session, since an older release may have stored another file under the same name; a copy that differs is downloaded again, with a warning. What `reload=False` reads back is not checked, being the result of a previous parse rather than a file of the archive: after upgrading pyvoa, or after such a warning, call `setwhom()` with `reload=True` once, so that the database is parsed again from the files this release names. The same list, with the DOI and the original source of each file, is Supplementary Material S2 of the SoftwareX paper ([`paper/supplementary/S2-archive-manifest.md`](paper/supplementary/S2-archive-manifest.md)). Files read from live online sources have no checksum to be checked against.
+Each archived file a release reads is named, with its Zenodo record and its MD5 checksum, in `pyvoa/archive.json`, shipped with the package. pyvoa checks every file it downloads from the archive against it, and refuses with an error a file whose checksum differs: a release reads the files it names, or none. It also checks the copy already in the cache, the first time it reads it in a session, since an older release may have stored another file under the same name; a copy that differs is downloaded again, with a warning. What `reload=False` reads back is not checked, being the result of a previous parse rather than a file of the archive: after upgrading pyvoa, or after such a warning, call `setwhom()` with `reload=True` once, so that the database is parsed again from the files this release names. Files read from live online sources have no checksum to be checked against.
 
 Live online sources provide the latest available data, but their availability and format are less predictable: a provider’s file may have moved, changed format or disappeared since your pyvoa release, and results may vary from day to day.
 
@@ -162,16 +162,12 @@ The records are daily, except those of `dgs`, `mpoxgh` and `sumeau`, the test co
   `PyvoaForBeginners.ipynb` introduces the main features;
   `GeoByExamples.ipynb` explores the geolocation layer independently;
   `PyvoaFront-withINSEE.ipynb` shows how to use pyvoa’s visualisation
-  tools with an external dataset;
-  and `PaperExamples.ipynb` runs the examples of the software paper.
+  tools with an external dataset.
 - [`examples/pyfiles/`](examples/pyfiles/) — Python scripts:
   `pyvoa_for_beginners.py` and `geo_by_examples.py`, the script
   equivalents of the first two notebooks, write their charts to files;
   `insee_deaths.py`, the script equivalent of `PyvoaFront-withINSEE.ipynb`,
-  passes pyvoa a DataFrame built from INSEE death records;
-  `paper_examples.py`, the script equivalent of `PaperExamples.ipynb`,
-  reproduces the examples of a forthcoming software paper and writes its
-  figures.
+  passes pyvoa a DataFrame built from INSEE death records.
 - [pyvoa.org](https://pyvoa.org) — the project website.
 - `pf.whattodo()` — a quick reference within a Python session. It returns
   a DataFrame listing all keywords accepted by `get`, `plot`, `hist`

@@ -32,8 +32,10 @@ written from the repository, never by hand (but for two tables of S3, below):
     make manifest     S2-archive-manifest.csv and .md: every file a release
                       reads from the Zenodo archive, with its record, DOI and
                       MD5 checksum, from the Zenodo API, and
-                      pyvoa/archive.json (manifest.py; network; with
-                      --md, the Markdown alone, again, from the CSV)
+                      pyvoa/archive.json from the same answers, through
+                      scripts/archive_manifest.py, which writes it alone
+                      (manifest.py; network; with --md, the Markdown alone,
+                      again, from the CSV)
     make agreement    S3-agreement.json, .md and .csv: the agreement of every
                       data resource with its source files, the report of
                       tests/test_sources.py (agreement.py; REPORT=<file> takes
@@ -84,7 +86,30 @@ What `tests/test_paper.py` cannot check is the archives: that the Zenodo
 record of the version and its Software Heritage identifier exist and hold
 that version. Check them by hand before every submission of a new version of
 the code or of the paper, as listed in step 9 of the release checklist,
-`CONTRIBUTING.md` §9.
+`CONTRIBUTING.md` §9, and below.
+
+## At every release of pyvoa
+
+The release checklist of `CONTRIBUTING.md` §9 leaves the manuscript out. Along
+with its steps:
+
+1. with the version number (step 1), update rows C1, S1 and S2 of
+   `main.tex`, which `tests/test_paper.py` checks against
+   `pyvoa/__version__.py`;
+2. with the version DOI (step 3), update the archived release in row C2 of
+   `main.tex`, and the version in the title and the version DOI — not the
+   concept DOI, which follows the latest release — of the `pyvoa_github`
+   entry of `references.bib`;
+3. with the `swh:1:rel:` identifier (step 8), put it in row C2 of `main.tex`
+   and in the `pyvoa_github` entry of `references.bib`;
+4. when checking the archives (step 9), check that rows C1, C2, S1 and S2 of
+   `main.tex` and the `pyvoa_github` entry of `references.bib` carry the same
+   identifiers as `CITATION.cff`.
+
+When a database is added, `make catalogue` writes the catalogue table of
+`main.tex` again from `pf.listwhom(detailed=True)`; when its files are
+mirrored on Zenodo, `make manifest` rather than `scripts/archive_manifest.py`
+alone, so that S2 follows `pyvoa/archive.json`.
 
 ## Building
 

@@ -1,5 +1,5 @@
 {
- "about": "The MD5 checksum of every archived file this release of pyvoa reads, by Zenodo record and file name, as Zenodo gives it; pyvoa checks each file it downloads from the archive against it. Written by paper/manifest.py (make -C paper manifest), with Supplementary Material S2 of the paper.",
+ "about": "The MD5 checksum of every archived file this release of pyvoa reads, by Zenodo record and file name, as Zenodo gives it; pyvoa checks each file it downloads from the archive against it. Written by scripts/archive_manifest.py.",
  "files": {
   "10082179/jhu_time_series_covid19_confirmed_global.csv": {
    "md5": "2c1fd68f3bc3f496d9189de0673211e8",

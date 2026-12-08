@@ -870,7 +870,7 @@ def test_a_stored_copy_is_read_in_full_once_in_a_session(cache_dir, monkeypatch)
 
 
 def test_every_archived_file_a_descriptor_reads_has_its_checksum():
-    # archive.json is written by make -C paper manifest, with S2
+    # archive.json is written by scripts/archive_manifest.py
     data = os.path.join(os.path.dirname(tools.__file__), "data")
     missing = []
     for name in sorted(os.listdir(data)):
@@ -880,7 +880,7 @@ def test_every_archived_file_a_descriptor_reads_has_its_checksum():
                     record, file = tools.zenodo_file(dataset["urldata"])
                     if record and f"{record}/{file}" not in tools.archive_checksums():
                         missing.append((name, dataset["urldata"]))
-    assert missing == [], "run make -C paper manifest"
+    assert missing == [], "run python -I scripts/archive_manifest.py"
 
 
 def test_an_unreachable_source_falls_back_on_the_stored_copy_with_its_date(

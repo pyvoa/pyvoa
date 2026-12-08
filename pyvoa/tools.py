@@ -72,8 +72,7 @@ DOWNLOAD_TIMEOUT=(30,300)
 DOWNLOAD_RETRY_PAUSES=(5,20)
 OVERLOADED=(429,500,502,503,504)
 # the MD5 checksum of every archived file this release reads, by
-# '<record>/<file>', as Zenodo gives it; written by paper/manifest.py with
-# Supplementary Material S2 of the paper
+# '<record>/<file>', as Zenodo gives it; written by scripts/archive_manifest.py
 ARCHIVE_CHECKSUMS=os.path.join(os.path.dirname(os.path.abspath(__file__)),'archive.json')
 
 
