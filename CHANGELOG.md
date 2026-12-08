@@ -56,7 +56,8 @@ Archive and downloads:
   that differs is downloaded again. Pickles are not checked: after
   upgrading, use `reload=True` once.
 - the provider is read only when the archive lacks a file; a Zenodo error is
-  tried twice more, then raised.
+  tried twice more, then raised, naming the archive's address and the cause
+  (an HTTP status, a timeout) rather than the provider's address alone.
 - downloads time out (30 s to connect, 300 s without data) and never leave a
   truncated copy; a source that changed its format gives an error naming it.
 - fix: `setwhom(db, reload=False)` failed on a database never parsed on the
@@ -97,7 +98,8 @@ Packaging and tests:
 
 - `pillow` is declared; scipy, never declared, is no longer imported.
 - weekly CI jobs compare every database with its provider's files, and audit
-  the dependencies for vulnerabilities.
+  the dependencies for vulnerabilities. They wait for Zenodo to answer (or
+  say it is down) before testing, and run a test again when Zenodo failed it.
 
 ## 1.0.0 — 2026-11-05
 Three months and 489 commits since 0.5.0 (2026-08-06 to 2026-11-05), in short:

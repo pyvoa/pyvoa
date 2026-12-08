@@ -851,7 +851,8 @@ def get_local_from_url(url,expiration_time=0,suffix='',live=False):
     that differs is downloaded again, with a warning, and never used, even
     when the archive cannot be reached. When the server cannot be reached
     and a copy is stored, that copy is used, with a warning giving its date;
-    without one, a PyvoaError is raised.
+    without one, a PyvoaError is raised, naming the address that failed, the
+    archive's when it was read, and the cause (an HTTP status, a timeout).
     """
     # Archived files never change, so they are downloaded once and for all.
     # In live mode the caller's expiration time is honoured, so that upstream
@@ -914,8 +915,9 @@ def get_local_from_url(url,expiration_time=0,suffix='',live=False):
             verb('Instead of using original URL '+url)
             verb('using zenodo archived file '+archived)
             # urlfile = requests.get(archived, allow_redirects=True,headers=headers,timeout=DOWNLOAD_TIMEOUT)
-            urlfile = _download(archived, headers)
+            # set first, so that an error says the archive failed, not the provider
             fetched = archived
+            urlfile = _download(archived, headers)
             # if not urlfile.ok or len(urlfile.content) < 1000:
             if urlfile.status_code == 404 or (urlfile.ok and len(urlfile.content) < 1000):
                 # nothing archived under that name, as for a database added
@@ -955,7 +957,7 @@ def get_local_from_url(url,expiration_time=0,suffix='',live=False):
                 os.remove(part)
             raise
         verb('Download content of '+url+' . Locally stored as cached data in '+local_filename)
-    except requests.exceptions.RequestException :
+    except requests.exceptions.RequestException as failure:
         if local_file_exists and expiration_time >=0 :
             # info('Cannot access to '+url+' . Will use locally stored cached version.')
             # said at the default verbosity, with the date of the copy, since
@@ -964,8 +966,11 @@ def get_local_from_url(url,expiration_time=0,suffix='',live=False):
                 time.strftime('%Y-%m-%d %H:%M',time.localtime(os.path.getmtime(cached)))+'.')
             return cached
         else:
-            raise PyvoaError('Cannot access to the url '+\
-                url+' . Please check your internet connection or url path.')
+            # the address that failed and why (a status, a timeout): the
+            # archive failing is no internet connection lost
+            through='' if fetched==url else ', through its archive '+fetched
+            raise PyvoaError('Cannot access to the url '+url+through+' ('+str(failure)+
+                '). Please check your internet connection or url path.')
     except PyvoaError:
         raise
     except Exception as e2:

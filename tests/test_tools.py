@@ -935,6 +935,75 @@ def test_a_file_the_archive_lacks_is_read_from_its_provider(cache_dir, monkeypat
         assert handle.read().startswith(b"live")
 
 
+def _http_answer(url, status, content=b""):
+    """Return a real requests answer, whose raise_for_status says what requests says."""
+    answer = tools.requests.models.Response()
+    answer.status_code = status
+    answer.reason = {404: "NOT FOUND", 429: "TOO MANY REQUESTS",
+                     500: "INTERNAL SERVER ERROR"}.get(status, "OK")
+    answer.url = url
+    answer._content = content
+    return answer
+
+
+def test_a_failing_archive_is_named_with_its_status(cache_dir, monkeypatch):
+    # the error named the provider's address and blamed the internet
+    # connection, while Zenodo had answered 500
+    monkeypatch.setattr(tools.requests, "get", lambda url, **kwargs: _http_answer(url, 500))
+    with pytest.raises(PyvoaError) as excinfo:
+        tools.get_local_from_url("https://example.org/data.csv")
+    message = str(excinfo.value)
+    assert "https://example.org/data.csv, through its archive https://zenodo.org/api/records/" in message
+    assert "500 Server Error: INTERNAL SERVER ERROR for url: https://zenodo.org/" in message
+
+
+def _ci_rerun_pattern():
+    """Return the pattern of the errors the network jobs of the CI run again."""
+    workflow = os.path.join(os.path.dirname(__file__), "..", ".github", "workflows", "ci.yml")
+    with open(workflow, encoding="utf-8") as handle:
+        found = re.search(r"^\s*ZENODO_FAILING: '(.+)'$", handle.read(), re.MULTILINE)
+    assert found, "ci.yml no longer sets ZENODO_FAILING"
+    return found.group(1).replace("''", "'")
+
+
+def _error_of(monkeypatch, fake_get, url, live=False):
+    monkeypatch.setattr(tools.requests, "get", fake_get)
+    with pytest.raises(PyvoaError) as excinfo:
+        tools.get_local_from_url(url, live=live)
+    return f"{type(excinfo.value).__name__}: {excinfo.value}"
+
+
+def test_the_ci_runs_a_test_again_only_when_zenodo_fails(cache_dir, monkeypatch):
+    # pytest-rerunfailures matches --only-rerun against "<type>: <message>"
+    # of the error the test raised, the PyvoaError of get_local_from_url
+    pattern = _ci_rerun_pattern()
+
+    def timeout(url, **kwargs):
+        raise tools.requests.exceptions.ConnectTimeout(
+            "HTTPSConnectionPool(host='zenodo.org', port=443): Max retries exceeded")
+
+    zenodo_failing = [
+        _error_of(monkeypatch, lambda url, **kwargs: _http_answer(url, 500),
+                  "https://example.org/a.csv"),
+        _error_of(monkeypatch, lambda url, **kwargs: _http_answer(url, 429),
+                  "https://zenodo.org/records/1/files/b.csv?content"),
+        _error_of(monkeypatch, timeout, "https://example.org/c.csv"),
+    ]
+    for error in zenodo_failing:
+        assert re.search(pattern, error), error
+
+    # a provider failing, or a file missing from the archive and gone
+    # upstream, is a finding: never run again
+    not_zenodo = [
+        _error_of(monkeypatch, lambda url, **kwargs: _http_answer(url, 500),
+                  "https://example.org/d.csv", live=True),
+        _error_of(monkeypatch, lambda url, **kwargs: _http_answer(url, 404),
+                  "https://example.org/e.csv"),
+    ]
+    for error in not_zenodo:
+        assert not re.search(pattern, error), error
+
+
 def test_an_overloaded_server_is_tried_again(cache_dir, monkeypatch):
     answers = [_FakeResponse(b"", ok=False, status_code=503), _FakeResponse(b"x" * 2000)]
     monkeypatch.setattr(tools.requests, "get", lambda url, **kwargs: answers.pop(0))
