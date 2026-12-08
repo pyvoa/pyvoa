@@ -100,7 +100,12 @@ pf.setlive(False)           # return to archive mode
 
 The live online URL for each dataset is stored in the `urlparent` field of its JSON descriptor, alongside the `urldata` field used in archive mode. Switching modes clears the selected database, so call `setwhom()` again afterwards to load data from the newly selected source. Live and archived copies are cached separately and never overwrite each other. In live mode, cached files are downloaded again once they are more than a few hours old; archived files are downloaded once and retained.
 
-Each archived file a release reads is named, with its Zenodo record and its MD5 checksum, in `pyvoa/archive.json`, shipped with the package. pyvoa checks every file it downloads from the archive against it, and refuses with an error a file whose checksum differs: a release reads the files it names, or none. It also checks the copy already in the cache, the first time it reads it in a session, since an older release may have stored another file under the same name; a copy that differs is downloaded again, with a warning. What `reload=False` reads back is not checked, being the result of a previous parse rather than a file of the archive: after upgrading pyvoa, or after such a warning, call `setwhom()` with `reload=True` once, so that the database is parsed again from the files this release names. Files read from live online sources have no checksum to be checked against.
+**Checksums.** pyvoa checks that every file it reads from the Zenodo archive is the one its release expects:
+
+- a downloaded file that does not match is refused, with an error;
+- a cached copy that does not match is downloaded again, with a warning.
+
+After upgrading pyvoa, call `setwhom()` once with `reload=True`, since the saved result used by `reload=False` is not checked.
 
 Live online sources provide the latest available data, but their availability and format are less predictable: a provider’s file may have moved, changed format or disappeared since your pyvoa release, and results may vary from day to day.
 
