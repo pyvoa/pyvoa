@@ -166,9 +166,20 @@ The *Licence* column refers to the data licence specified by the provider and re
 | `spfnational` | COVID-19 | France | 2020-03-18 – 2023-06-30 | country | Santé publique France | Licence Ouverte / Etalab 2.0 | archive and live |
 | `sumeau` | COVID-19 (SARS-CoV-2 in wastewater) | France | 2022-08-01 – 2026-10-12 | country | Santé publique France (SUM'Eau) | Licence Ouverte / Etalab 2.0 | archive and live |
 
-The *Period* column gives the first and last dates of the archived data, as `tests/test_sources.py` compares them with their source. Several providers have stopped updating their COVID-19 datasets; in live mode, a database its provider still updates extends past this period, and `pf.setwhom()` displays the latest date when a database is selected. The disease, the provider, the licence and the availability of each database also come from its JSON descriptor: `pf.listwhom(detailed=True)` returns them, with no network needed, and `pf.setwhom()` recalls them when it selects a database, unless the verbosity is 0.
+The *Period* column gives the dates covered by the archived copy. In live
+mode, some databases have more recent data, if their provider still updates
+them. `pf.listwhom(detailed=True)` returns the disease, provider, licence and
+availability of each database, without network access.
 
-The records are daily, except those of `dgs`, `mpoxgh` and `sumeau`, the test counts of `spf` (`tot_P`, `tot_T`), and the cases, deaths and excess mortality of `owid`, which are weekly: `owid` gives its cases and deaths every day, with their rates per million, but changes them on Sundays only. `measles-usa` and the reproduction number of `spf` (`cur_idx_R`) are updated at irregular intervals, about once a week (median 7 days), and `minciencia` twice a week, on Mondays and Thursdays. pyvoa gives every location every day; see the notes of `get()` for how the days a source leaves empty are filled.
+**Frequency.** Most records are daily. The exceptions are:
+
+- weekly: `dgs`, `mpoxgh`, `sumeau`, the test counts of `spf`, and the cases,
+  deaths and excess mortality of `owid`;
+- about once a week, at irregular intervals: `measles-usa` and the
+  reproduction number of `spf`;
+- twice a week: `minciencia`.
+
+pyvoa fills in the missing days; see the notes of `get()`.
 
 ## Documentation and examples
 
