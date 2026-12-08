@@ -65,8 +65,8 @@ identifiers:
     value: "10.5281/zenodo.24976422"
     description: "Version DOI - pyvoa 1.1.0"
   - type: swh
-    value: "swh:1:rel:42f9b1f51e9c5da2eef3f5d048a3e3995cfe854f"
-    description: "Software Heritage identifier - pyvoa 1.0.0 (tag v1.0.0)"
+    value: "swh:1:rel:3b3eaf131ec1569e5e7cf71aa13140d349b29f74"
+    description: "Software Heritage identifier - pyvoa 1.1.0 (tag v1.1.0)"
   - type: url
     value: "https://pypi.org/project/pyvoa/"
     description: "Package distributed on PyPI"
