@@ -1030,12 +1030,22 @@ et les groupements y sont versés (5 décembre, \texttt{make -C paper
 geography}) ; \texttt{test\_paper} vérifie aussi les chiffres du
 rattachement donnés en section~2.}
 
-\attnpar{Chiffres à produire sur la version 1.1.0 et rapport à archiver en
-S3 (A1.1, A2.1) ; bilan de la correspondance géographique (A3.1) et mesures
-de performance (A12.1) à placer ici ou en S3.}
 \revnote{Résultats des tests (A1.1, A2.1 ; R1.1, R1.5, R2.1, R2.3, R3.1,
 R3.5, R4.6, R6.8, E.1) : méthode de comparaison aux sources décrite,
 résultats chiffrés de la version publiée.}
+
+\rev{\textbf{Performance.} On a laptop (Intel Core Ultra~7, 32~GB), a
+first \texttt{setwhom()} on an empty cache, downloads included, takes
+2 to 12~s for the five resources measured; parsing the stored files
+again, 0.8 to 9~s; reading back the saved tables, under 0.5~s; a query,
+chart or map, 0.1 to 1.4~s; memory peaks at 1~GB, while parsing
+(Supplementary Material~S4). Timing the tools of Table~\ref{tab:comparison}
+against pyvoa would compare different work: they read other resources, most
+reconcile no geography, and remote services time their own servers.}
+\revnote{Performance (A12.1, 8 décembre ; R1.2, R6.2, R6.8, E.1) : mesurée
+sur la 1.1.0 (\texttt{make -C paper performance}, machine au repos),
+S4 produit (\texttt{paper/supplementary/S4-performance.md} et
+\texttt{.json}) ; \texttt{test\_paper} compare le Markdown au JSON.}
 
 \rev{\textbf{Robustness and security.} A download gives up after 30~s
 without a connection or 300~s without data, a server that answers it is
