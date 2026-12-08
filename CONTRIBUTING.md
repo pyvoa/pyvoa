@@ -307,29 +307,29 @@ listed here.
 | `fillmissing` | `true` with `cumulative` for a sparse source: the days it skips count as zero, so that the sum does not stop at the first gap |
 | `intensive` | `true` for a rate per inhabitant: averaged, weighted by population, where places are merged, instead of summed |
 
-**Order of the rules.** For each dataset the parser reads the file
-(`separator`, `decimal`, `na_values`, `names`, `cast`, the aliased columns
-only), then applies `drop`, `selections`, `keeplast`, `replace`, the
-renaming of the aliases, `splitwhere` and `merge`, melts a wide file, reads
-the dates (`dateformat`), and sums the rows that share date and place. The
-datasets are then joined, the missing days inserted (`fillmissing`) and the
-increments cumulated (`cumulative`). Rules on source columns (`drop`,
-`selections`, `keeplast`) use the source's names, before the renaming.
+**Order of the rules.** For each dataset, the parser:
 
-**Validation.** When pyvoa starts, each descriptor is checked for the
-required keys above. One that fails, or is not valid JSON, is marked
-invalid: `pf.setwhom()` on it raises an error naming the first missing key,
-or the JSON error. A source that no longer matches its descriptor (a column
-renamed or gone) stops the parsing with an error naming the file and the
-column. `tests/test_sources.py` compares every shipped database, as parsed,
-with an independent reading of its files, weekly and twice: on the archived
-files, and on the providers' files as live mode reads them, so that an
-upstream change of format is seen within a week.
+1. reads the file (`separator`, `decimal`, `na_values`, `names`, `cast`);
+2. filters and cleans the rows: `drop`, `selections` and `keeplast`, which
+   use the source's column names, then `replace`;
+3. renames the aliased columns, then applies `splitwhere` and `merge`;
+4. melts a wide file and reads the dates (`dateformat`);
+5. sums the rows that share date and place.
 
-**Limits.** A descriptor covers delimited text files reachable by a plain
-download. A source behind an authentication, a paginated API, nested JSON,
-an HTML page or a spreadsheet, or one that needs a computation between
-columns, needs Python code in `pyvoa/jsondb_parser.py`.
+The datasets are then joined, the missing days inserted (`fillmissing`) and
+the increments summed into running totals (`cumulative`).
+
+**Validation.** At startup, pyvoa checks that each descriptor is valid JSON
+and has the required keys; otherwise `pf.setwhom()` raises an error naming
+the problem. If a source no longer matches its descriptor (a column renamed
+or gone), parsing stops with an error naming the file and the column. Every
+week, `tests/test_sources.py` compares each database with its archived and
+live files, so that a change of format upstream is caught within a week.
+
+**Limits.** A descriptor handles delimited text files that can be downloaded
+directly. Anything else (authentication, paginated API, nested JSON, HTML
+page, spreadsheet, or a computation between columns) needs Python code in
+`pyvoa/jsondb_parser.py`.
 
 ## 7. Documentation and teaching material
 
