@@ -344,11 +344,9 @@ committing, unless the output is the point of the example.
 - All contributors are acknowledged in `CONTRIBUTORS.md`.
 - The `AUTHORS` file lists the **authors of the software**, i.e. people who have
   made a substantial and sustained intellectual contribution to its design,
-  implementation or scientific direction. We follow the
-  [JOSS authorship policy](https://joss.readthedocs.io/en/latest/submitting.html#authorship)
-  as our reference standard for this:
-  purely financial or purely supervisory contributions do not qualify, whereas
-  active project direction and non-code contributions do. Contributions are
+  implementation or scientific direction. Purely financial or purely
+  supervisory contributions do not qualify, whereas active project direction
+  and non-code contributions do. Contributions are
   described with the [CRediT taxonomy](https://credit.niso.org/). Additions to
   `AUTHORS` are made by pull request and require the agreement of the current
   maintainers and of the person being listed.
