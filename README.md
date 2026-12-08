@@ -70,11 +70,20 @@ pf.map(which='total_deaths')
 - `output` selects the return type: `pandas`, `geopandas`, `list`, `dict`
   or `array`.
 
-Downloads are cached in `~/.cache/pyvoa.data_<username>/`, making subsequent
-runs faster: `setwhom()` downloads only what the cache lacks. Calling
-`pf.setwhom('owid', reload=False)` also skips the parsing, reading back the
-result saved by a previous call; the first time, with nothing saved yet, it
-parses the database as `reload=True` does.
+**First call.** The first time `setwhom()` is called on a database, pyvoa:
+
+- downloads its files;
+- parses them;
+- saves both the files and the parsed result in
+  `~/.cache/pyvoa.data_<username>/`.
+
+**Later calls.**
+
+- The files are not downloaded again: `setwhom()` downloads only what is
+  missing from the cache.
+- By default (`reload=True`), the files are parsed again.
+- With `pf.setwhom('owid', reload=False)`, the parsing is skipped and the
+  saved result is loaded instead, which is faster.
 
 ### Archived data, live data
 
