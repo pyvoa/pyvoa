@@ -4,7 +4,7 @@ Three parts: the agreement of the data with the files of their sources; the matc
 
 ## Agreement with the sources
 
-Every data resource of pyvoa 1.0.0, as parsed, compared with an independent reading of the same files: the archived files, from the Zenodo records of Supplementary Material S2 (`ebolardc`, which has none, from its provider). Run on 2026-12-05 with pandas 3.0.2 and Python 3.12.3, at a relative tolerance of 1e-06. Written by `paper/agreement.py` from `S3-agreement.json`, the report of the network test `tests/test_sources.py`; `S3-agreement.csv` holds the same table.
+Every data resource of pyvoa 1.1.0, as parsed, compared with an independent reading of the same files: the archived files, from the Zenodo records of Supplementary Material S2 (`ebolardc`, which has none, from its provider). Run on 2026-12-08 with pandas 3.1.2 and Python 3.12.16, at a relative tolerance of 1e-06. Written by `paper/agreement.py` from `S3-agreement.json`, the report of the network test `tests/test_sources.py`; `S3-agreement.csv` holds the same table.
 
 ### What is compared
 
@@ -20,7 +20,7 @@ The second reading, `read_raw()` in the test, opens the files a resource reads w
 
 ### Results
 
-23 resources, 123 indicators: 112,920 date totals and 11,695 last values compared, the largest relative gap 2.2e-16, floating-point rounding.
+23 resources, 123 indicators: 112,926 date totals and 11,693 last values compared, the largest relative gap 2.1e-16, floating-point rounding.
 
 | Resource | Indicators | Period | Date totals | Largest gap | Last values | Largest gap | Rows | Set aside | Without a place | Gathered |
 |---|---:|---|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -28,7 +28,7 @@ The second reading, `read_raw()` in the test, opens the files a resource reads w
 | `covidtracking` | 10 | 2020-01-14 – 2021-03-07 | 3,703 | 0 | 398 | 0 | 20,780 | 0 | 0 | 0 |
 | `dgs` | 1 | 2020-11-11 – 2022-03-03 | 68 | 0 | 20 | 0 | 20,944 | 0 | 0 | 0 |
 | `dpc` | 2 | 2020-02-24 – 2025-01-08 | 3,562 | 0 | 40 | 0 | 37,401 | 0 | 0 | 0 |
-| `ebolardc` | 9 | 2026-05-14 – 2026-12-02 | 417 | 0 | 281 | 0 | 18,106 | 0 | 85 | 0 |
+| `ebolardc` | 9 | 2026-05-14 – 2026-12-05 | 423 | 0 | 281 | 0 | 18,520 | 0 | 85 | 0 |
 | `escovid19data` | 7 | 2020-02-09 – 2023-07-02 | 7,130 | 0 | 250 | 0 | 52,754 | 0 | 0 | 0 |
 | `europa` | 4 | 2020-01-03 – 2023-05-03 | 4,826 | 0 | 457 | 0 | 281,346 | 0 | 0 | 6,409 |
 | `govcy` | 4 | 2020-03-09 – 2022-04-14 | 3,038 | 0 | 4 | 0 | 767 | 0 | 0 | 0 |
@@ -40,14 +40,14 @@ The second reading, `read_raw()` in the test, opens the files a resource reads w
 | `minciencia` | 1 | 2020-03-30 – 2021-01-08 | 84 | 0 | 346 | 0 | 30,424 | 0 | 1,360 | 346 |
 | `moh` | 4 | 2020-01-25 – 2025-05-31 | 6,141 | 0 | 60 | 0 | 97,605 | 0 | 0 | 0 |
 | `mpoxgh` | 2 | 2022-05-01 – 2026-04-30 | 2,922 | 0 | 282 | 0 | 155,453 | 0 | 0 | 0 |
-| `owid` | 20 | 2020-01-01 – 2024-08-14 | 26,402 | 2.2e-16 | 3,445 | 0 | 380,511 | 0 | 0 | 1,408 |
+| `owid` | 20 | 2020-01-01 – 2024-08-14 | 26,402 | 2.1e-16 | 3,445 | 0 | 380,511 | 0 | 0 | 1,408 |
 | `phe` | 5 | 2020-01-30 – 2023-11-22 | 5,898 | 0 | 1,747 | 0 | 1,988,030 | 0 | 0 | 0 |
-| `rki` | 2 | 2020-03-02 – 2023-01-26 | 2,122 | 0 | 802 | 0 | 850,922 | 0 | 0 | 0 |
+| `rki` | 2 | 2020-03-02 – 2023-01-26 | 2,122 | 0 | 800 | 0 | 848,800 | 0 | 0 | 0 |
 | `sciensano` | 5 | 2020-03-01 – 2025-04-30 | 6,567 | 0 | 55 | 0 | 760,508 | 0 | 62,271 | 0 |
 | `spf` | 24 | 2020-03-18 – 2023-07-10 | 20,084 | 0 | 2,436 | 0 | 386,113 | 0 | 0 | 0 |
 | `spfnational` | 7 | 2020-03-18 – 2023-06-30 | 7,450 | 0 | 7 | 0 | 1,255 | 0 | 0 | 0 |
 | `sumeau` | 2 | 2022-08-01 – 2026-10-12 | 359 | 0 | 2 | 0 | 220 | 0 | 0 | 0 |
-| **23 resources** | 123 | | 112,920 | 2.2e-16 | 11,695 | 0 | 13,922,213 | 27,314 | 63,716 | 8,163 |
+| **23 resources** | 123 | | 112,926 | 2.1e-16 | 11,693 | 0 | 13,920,505 | 27,314 | 63,716 | 8,163 |
 
 ### Locations set aside
 
@@ -70,7 +70,7 @@ National totals listed among the regions (`covid19india`, `imed`), cases of no k
 
 - `covid19india`: `tot_deaths`, `tot_cases`, `tot_recovered`, `tot_test`.
 - `covidtracking`: `tot_deaths`, `tot_hosp`, `cur_hosp`, `tot_icu`, `cur_icu`, `tot_neg_test`, `tot_pos_test`, `tot_onVentilator`, `cur_onVentilator`, `tot_test`.
-- `dgs`: `tot_cases`.
+- `dgs`: `cur_cases_14d`.
 - `dpc`: `tot_cases`, `tot_deaths`.
 - `ebolardc`: `tot_confirmed`, `tot_deaths`, `tot_suspected_cases`, `tot_suspected_deaths`, `tot_contacts_traced`, `cur_confirmed`, `cur_suspected_cases`, `cur_suspected_deaths`, `cur_hospitalised`.
 - `escovid19data`: `tot_deaths`, `tot_cases`, `cur_cases`, `cur_hosp`, `tot_hosp`, `cur_icu`, `tot_recovered`.
@@ -87,14 +87,14 @@ National totals listed among the regions (`covid19india`, `imed`), cases of no k
 - `owid`: `total_deaths`, `total_cases`, `total_tests`, `total_tests_per_thousand`, `total_vaccinations`, `total_boosters`, `total_people_vaccinated`, `total_people_fully_vaccinated`, `total_people_vaccinated_per_hundred`, `total_cases_per_million`, `total_deaths_per_million`, `total_vaccinations_per_hundred`, `cur_reproduction_rate`, `cur_icu_patients`, `cur_hosp_patients`, `cur_weekly_hosp_admissions`, `cur_idx_positive_rate`, `total_gdp_per_capita`, `cur_excess_mortality`, `cur_excess_mortality_cumulative_per_million`.
 - `phe`: `tot_deaths`, `tot_cases`, `tot_tests`, `tot_vacc1`, `tot_vacc2`.
 - `rki`: `tot_deaths`, `tot_cases`.
-- `sciensano`: `tot_cases`, `tot_hosp`, `tot_icu`, `tot_res`, `tot_ecmo`.
+- `sciensano`: `tot_cases`, `cur_hosp`, `cur_icu`, `cur_res`, `cur_ecmo`.
 - `spf`: `tot_P`, `tot_T`, `tot_dchosp`, `cur_hosp`, `tot_rad`, `cur_rea`, `cur_idx_tx_incid`, `incid_hosp`, `incid_rea`, `incid_rad`, `incid_dchosp`, `cur_idx_R`, `cur_idx_tx_occupation_sae`, `cur_tx_pos`, `tot_vacc1`, `tot_vacc_complet`, `tot_vacc_rappel`, `tot_vacc2_rappel`, `cur_nb_A0`, `cur_nb_A1`, `cur_tx_A1`, `cur_nb_C0`, `cur_nb_C1`, `cur_tx_C1`.
 - `spfnational`: `tot_dc_hosp`, `cur_reanimation`, `cur_hospitalises`, `cur_cas`, `tot_dc_esms`, `tot_dc`, `cur_tx_pos`.
 - `sumeau`: `ratio12`, `ratio54`.
 
 ## Matching of the location identifiers
 
-Run on 2026-12-05 with pyvoa 1.0.0 and Python 3.12.3 by `paper/geography.py`, which writes `S3-geography.json` (`make -C paper geography`); `S3-geography.csv` holds the table, `S3-empty-units.csv` the units left without data, each with its cause. For each resource, the locations its files name are read again by `read_raw()`, so after the rules of its descriptor, and each is looked up as the parser looks it up: its code, upper-cased, among the codes of the geography in `code` mode; in `name` mode, its name through the resource's aliases and pyvoa's country names at the country level, its name upper-cased below it.
+Run on 2026-12-08 with pyvoa 1.1.0 and Python 3.12.3 by `paper/geography.py`, which writes `S3-geography.json` (`make -C paper geography`); `S3-geography.csv` holds the table, `S3-empty-units.csv` the units left without data, each with its cause. For each resource, the locations its files name are read again by `read_raw()`, so after the rules of its descriptor, and each is looked up as the parser looks it up: its code, upper-cased, among the codes of the geography in `code` mode; in `name` mode, its name through the resource's aliases and pyvoa's country names at the country level, its name upper-cased below it.
 
 - **In the files**: the distinct identifiers of the source files, the columns of a wide file other than its date included, such as the national sums of `rki`.
 - **After the rules**: the distinct locations once the rules of the descriptor apply: counties summed into their state (`measles-usa`, `jhu-usa`), parts of a composite name kept, spellings replaced, territories merged into their country, columns dropped; the second reading also sets apart the twelve districts of Berlin that `rki` gives beside Berlin as a whole, which they add up to.
@@ -105,7 +105,7 @@ Run on 2026-12-05 with pyvoa 1.0.0 and Python 3.12.3 by `paper/geography.py`, wh
 - **Covered**: the units that hold data.
 - **Folded, absent**: a unit without data is folded into another one, by the `merge` of the descriptor or by a source that lists it as a province of another country, whose rows the parser sums; or absent from the source.
 
-Over the 23 resources, the 2,946 identifiers of the files become 2,507 under the rules: 2,494 match a unit of the geography, 13 are set aside, 0 match none. Of the 3,165 units of their geographies, 2,494 hold data; the 671 others are folded into another unit (52) or absent from the source (619).
+Over the 23 resources, the 2,946 identifiers of the files become 2,506 under the rules: 2,493 match a unit of the geography, 13 are set aside, 0 match none. Of the 3,165 units of their geographies, 2,493 hold data; the 672 others are folded into another unit (52) or absent from the source (620).
 
 | Resource | Level | Mode | In the files | After the rules | Matched | Set aside | Unmatched | Units | Covered | Folded | Absent |
 |---|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -127,12 +127,12 @@ Over the 23 resources, the 2,946 identifiers of the files become 2,507 under the
 | `mpoxgh` | country | code | 143 | 141 | 141 | 0 | 0 | 248 | 141 | 2 | 105 |
 | `owid` | country | code | 237 | 229 | 229 | 0 | 0 | 248 | 229 | 8 | 11 |
 | `phe` | subregion | code | 380 | 380 | 380 | 0 | 0 | 382 | 380 | 0 | 2 |
-| `rki` | subregion | code | 415 | 401 | 401 | 0 | 0 | 401 | 401 | 0 | 0 |
+| `rki` | subregion | code | 415 | 400 | 400 | 0 | 0 | 401 | 400 | 0 | 1 |
 | `sciensano` | region | name | 12 | 11 | 11 | 0 | 0 | 11 | 11 | 0 | 0 |
 | `spf` | subregion | code | 104 | 102 | 102 | 0 | 0 | 102 | 102 | 0 | 0 |
 | `spfnational` | country | code | 1 | 1 | 1 | 0 | 0 | 1 | 1 | 0 | 0 |
 | `sumeau` | country | code | 1 | 1 | 1 | 0 | 0 | 1 | 1 | 0 | 0 |
-| **23 resources** | | | 2,946 | 2,507 | 2,494 | 13 | 0 | 3,165 | 2,494 | 52 | 619 |
+| **23 resources** | | | 2,946 | 2,506 | 2,493 | 13 | 0 | 3,165 | 2,493 | 52 | 620 |
 
 The units folded into another one:
 
@@ -187,7 +187,7 @@ Six geographies give populations below the country, France, the United States, W
 
 ## Groupings: their members on 1 January 2021
 
-A grouping passed in `where` stands for its member states on 1 January 2021, in the middle of the COVID-19 years most resources cover; a list of countries gives any other membership. The membership was established from the revision of each grouping's Wikipedia page in force on that date, member states alone: neither observers nor candidates, and a suspended member counted. The members are those pyvoa 1.0.0 returns (`S3-geography.json`).
+A grouping passed in `where` stands for its member states on 1 January 2021, in the middle of the COVID-19 years most resources cover; a list of countries gives any other membership. The membership was established from the revision of each grouping's Wikipedia page in force on that date, member states alone: neither observers nor candidates, and a suspended member counted. The members are those pyvoa 1.1.0 returns (`S3-geography.json`).
 
 | Grouping | Members | Page | Revision in force on 1 January 2021 | Note |
 |---|---:|---|---|---|

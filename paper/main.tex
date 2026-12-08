@@ -708,10 +708,10 @@ joins the table to the geometries, yielding a single geopandas
 \texttt{GeoDataFrame}~\cite{geopandas} held internally. \rev{Table~\ref{tab:geoexamples}
 shows how names that differ, collide or follow a change of boundaries are
 settled. Across the 23 data resources, the 2\,946 location identifiers of
-the source files become 2\,507 under the rules of the descriptors (counties
+the source files become 2\,506 under the rules of the descriptors (counties
 summed into states, territories into their country, spellings unified), the
 districts of Berlin, given beside Berlin as a whole, set apart:
-2\,494 match a unit of the geography, the others are left out
+2\,493 match a unit of the geography, the others are left out
 on purpose (national totals listed among regions, cruise ships), and none is left unmatched
 (Supplementary Material~S3). Nor is a unit of the geography left without
 data a failed match: each is either absent from its source (mpox was
@@ -1007,18 +1007,21 @@ runs the network tests, which compare every data resource, as parsed by
 pyvoa, with an independent reading of its source files\rev{: summed over
 locations, every indicator must equal the source date by date, to a relative
 tolerance of $10^{-6}$, once the rows deliberately left out (such as a
-national total listed among regions) are set aside. For release 1.1.0, the
-suite counts \attn{N} tests, passed on \attn{K} configurations with a line
-coverage of \attn{X}\%. The 23 resources agree with their sources at each of
-the 112\,920 dates compared over their 123 indicators, and \texttt{get()}
-returns the last parsed value for each of the 11\,695 pairs of a place and
+national total listed among regions) are set aside. For release 1.1.0,
+637 offline tests pass on 12 configurations (Python 3.10 to 3.14 on Linux,
+macOS and Windows, conda, and the lowest declared dependencies), with a line
+coverage of 68\%, and 163 network tests at the newest and the lowest
+declared dependencies. The 23 resources agree with their sources at each of
+the 112\,926 dates compared over their 123 indicators, and \texttt{get()}
+returns the last parsed value for each of the 11\,693 pairs of a place and
 an indicator; the largest relative difference, $2\times10^{-16}$, is
 floating-point rounding (Supplementary Material~S3, which gives per resource
 the period compared and the rows set aside)}.
-\revnote{Accord avec les sources (A2.1, 1er décembre) : chiffres
-provisoires, relevés par \texttt{test\_sources} sur le code de la branche ;
-à refaire sur la 1.1.0, dont le job réseau de la CI archive le rapport.
-S3 est produit (5 décembre, \texttt{paper/supplementary/S3-agreement.md},
+\revnote{Tests et accord avec les sources (A1.1, A2.1, 8 décembre) :
+chiffres de la 1.1.0, relevés par la CI complète sur le commit du tag
+(exécution 48074837010 : les 18 jobs passent ; couverture de la suite hors
+ligne, les tests réseau n'étant pas mesurés) ; S3 vient du rapport
+de son job réseau (dépendances récentes). S3 est produit (5 décembre, \texttt{paper/supplementary/S3-agreement.md},
 \texttt{.csv} et \texttt{.json}, écrit par \texttt{make -C paper agreement}
 depuis ce rapport) : méthode, tableau par ressource, lieux écartés, lignes
 sans lieu, doublons rassemblés ; \texttt{test\_paper} échoue si ces chiffres
@@ -1056,7 +1059,8 @@ at release 1.1.0.}
 délais d'attente, écriture atomique, repli daté sur la copie en cache,
 erreur nommant le fichier et la colonne absente ; audit hebdomadaire des
 dépendances (pip-audit) ajouté à la CI, aucune vulnérabilité connue le
-1er décembre, à revérifier sur la 1.1.0 ; sommes de contrôle des fichiers
+1er décembre, ni le 8 décembre sur la 1.1.0 (job \texttt{audit} de
+l'exécution 48074837010 sur le commit du tag) ; sommes de contrôle des fichiers
 archivés livrées avec pyvoa (\texttt{pyvoa/archive.json}) et vérifiées à
 chaque téléchargement, et sur la copie en cache à sa première lecture dans
 la session (4 décembre). Le cache à deux niveaux
@@ -1537,13 +1541,13 @@ is described in Section~\ref{sec:history}.
   (Google Colaboratory, Binder) \\
   \hline
   S5 & Installation requirements \& dependencies &
-  \texttt{pip install pyvoa} (library and plotting backends)\attn{\texttt{pip install pyvoa==1.1.0}, S1 et S2 à la 1.1.0 après publication (A0.2 ; R2.13)} \\
+  \texttt{pip install pyvoa==1.1.0} (library and plotting backends) \\
   \hline
   S6 & If available, link to user manual - if formally published include a
   reference to the publication in the reference list &
   \url{https://pyvoa.org} \newline
   \url{https://pyvoa.github.io/pyvoa/} \newline
-  example notebooks: \url{https://github.com/pyvoa/pyvoa/tree/main/examples}\attn{lien vers le tag v1.1.0 (R2.13)} \\
+  example notebooks: \url{https://github.com/pyvoa/pyvoa/tree/v1.1.0/examples} \\
   \hline
   S7 & Support email for questions & contact@pyvoa.org \\
   \hline

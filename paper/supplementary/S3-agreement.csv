@@ -1,9 +1,9 @@
 resource,indicators,first,last,date_totals,date_totals_gap,last_values,last_values_gap,rows,set_aside,without_place,given_twice_gathered,indicator_names
 covid19india,4,2020-01-30,2021-06-01,1810,0.0,136,0.0,16060,529,0,0,tot_deaths;tot_cases;tot_recovered;tot_test
 covidtracking,10,2020-01-14,2021-03-07,3703,0.0,398,0.0,20780,0,0,0,tot_deaths;tot_hosp;cur_hosp;tot_icu;cur_icu;tot_neg_test;tot_pos_test;tot_onVentilator;cur_onVentilator;tot_test
-dgs,1,2020-11-11,2022-03-03,68,0.0,20,0.0,20944,0,0,0,tot_cases
+dgs,1,2020-11-11,2022-03-03,68,0.0,20,0.0,20944,0,0,0,cur_cases_14d
 dpc,2,2020-02-24,2025-01-08,3562,0.0,40,0.0,37401,0,0,0,tot_cases;tot_deaths
-ebolardc,9,2026-05-14,2026-12-02,417,0.0,281,0.0,18106,0,85,0,tot_confirmed;tot_deaths;tot_suspected_cases;tot_suspected_deaths;tot_contacts_traced;cur_confirmed;cur_suspected_cases;cur_suspected_deaths;cur_hospitalised
+ebolardc,9,2026-05-14,2026-12-05,423,0.0,281,0.0,18520,0,85,0,tot_confirmed;tot_deaths;tot_suspected_cases;tot_suspected_deaths;tot_contacts_traced;cur_confirmed;cur_suspected_cases;cur_suspected_deaths;cur_hospitalised
 escovid19data,7,2020-02-09,2023-07-02,7130,0.0,250,0.0,52754,0,0,0,tot_deaths;tot_cases;cur_cases;cur_hosp;tot_hosp;cur_icu;tot_recovered
 europa,4,2020-01-03,2023-05-03,4826,0.0,457,0.0,281346,0,0,6409,tot_deaths;tot_positive;cur_hosp;cur_icu
 govcy,4,2020-03-09,2022-04-14,3038,0.0,4,0.0,767,0,0,0,tot_deaths;tot_cases;cur_hosp;cur_icu
@@ -15,10 +15,10 @@ measles-usa,1,2025-01-16,2026-10-02,449,0.0,49,0.0,1691,0,0,0,tot_cases
 minciencia,1,2020-03-30,2021-01-08,84,0.0,346,0.0,30424,0,1360,346,tot_cases
 moh,4,2020-01-25,2025-05-31,6141,0.0,60,0.0,97605,0,0,0,tot_cases;tot_deaths;beds_icu_covid;vax
 mpoxgh,2,2022-05-01,2026-04-30,2922,0.0,282,0.0,155453,0,0,0,total_deaths;total_cases
-owid,20,2020-01-01,2024-08-14,26402,2.1617375187356374e-16,3445,0.0,380511,0,0,1408,total_deaths;total_cases;total_tests;total_tests_per_thousand;total_vaccinations;total_boosters;total_people_vaccinated;total_people_fully_vaccinated;total_people_vaccinated_per_hundred;total_cases_per_million;total_deaths_per_million;total_vaccinations_per_hundred;cur_reproduction_rate;cur_icu_patients;cur_hosp_patients;cur_weekly_hosp_admissions;cur_idx_positive_rate;total_gdp_per_capita;cur_excess_mortality;cur_excess_mortality_cumulative_per_million
+owid,20,2020-01-01,2024-08-14,26402,2.1240326280585583e-16,3445,0.0,380511,0,0,1408,total_deaths;total_cases;total_tests;total_tests_per_thousand;total_vaccinations;total_boosters;total_people_vaccinated;total_people_fully_vaccinated;total_people_vaccinated_per_hundred;total_cases_per_million;total_deaths_per_million;total_vaccinations_per_hundred;cur_reproduction_rate;cur_icu_patients;cur_hosp_patients;cur_weekly_hosp_admissions;cur_idx_positive_rate;total_gdp_per_capita;cur_excess_mortality;cur_excess_mortality_cumulative_per_million
 phe,5,2020-01-30,2023-11-22,5898,0.0,1747,0.0,1988030,0,0,0,tot_deaths;tot_cases;tot_tests;tot_vacc1;tot_vacc2
-rki,2,2020-03-02,2023-01-26,2122,0.0,802,0.0,850922,0,0,0,tot_deaths;tot_cases
-sciensano,5,2020-03-01,2025-04-30,6567,0.0,55,0.0,760508,0,62271,0,tot_cases;tot_hosp;tot_icu;tot_res;tot_ecmo
+rki,2,2020-03-02,2023-01-26,2122,0.0,800,0.0,848800,0,0,0,tot_deaths;tot_cases
+sciensano,5,2020-03-01,2025-04-30,6567,0.0,55,0.0,760508,0,62271,0,tot_cases;cur_hosp;cur_icu;cur_res;cur_ecmo
 spf,24,2020-03-18,2023-07-10,20084,0.0,2436,0.0,386113,0,0,0,tot_P;tot_T;tot_dchosp;cur_hosp;tot_rad;cur_rea;cur_idx_tx_incid;incid_hosp;incid_rea;incid_rad;incid_dchosp;cur_idx_R;cur_idx_tx_occupation_sae;cur_tx_pos;tot_vacc1;tot_vacc_complet;tot_vacc_rappel;tot_vacc2_rappel;cur_nb_A0;cur_nb_A1;cur_tx_A1;cur_nb_C0;cur_nb_C1;cur_tx_C1
 spfnational,7,2020-03-18,2023-06-30,7450,0.0,7,0.0,1255,0,0,0,tot_dc_hosp;cur_reanimation;cur_hospitalises;cur_cas;tot_dc_esms;tot_dc;cur_tx_pos
 sumeau,2,2022-08-01,2026-10-12,359,0.0,2,0.0,220,0,0,0,ratio12;ratio54

@@ -1,8 +1,8 @@
 {
  "run": {
-  "pyvoa": "1.0.0",
+  "pyvoa": "1.1.0",
   "python": "3.12.3",
-  "date": "2026-12-05"
+  "date": "2026-12-08"
  },
  "resources": {
   "covid19india": {
@@ -261,15 +261,15 @@
    "granularity": "subregion",
    "mode": "code",
    "identifiers_in_files": 415,
-   "identifiers": 401,
-   "matched": 401,
+   "identifiers": 400,
+   "matched": 400,
    "set_aside": 0,
    "unmatched_with_values": 0,
    "unmatched_without_value": 0,
    "units": 401,
-   "units_covered": 401,
+   "units_covered": 400,
    "empty_folded": 0,
-   "empty_absent": 0
+   "empty_absent": 1
   },
   "sciensano": {
    "granularity": "region",
@@ -4353,6 +4353,12 @@
    "resource": "phe",
    "code": "E09000001",
    "unit": "City of London",
+   "cause": "absent from the source"
+  },
+  {
+   "resource": "rki",
+   "code": "16056",
+   "unit": "Eisenach",
    "cause": "absent from the source"
   }
  ],
