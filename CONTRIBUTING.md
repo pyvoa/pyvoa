@@ -200,7 +200,7 @@ standardised interface. A new data provider should:
 5. be added to the table of supported databases in `README.md`, with its
    disease, coverage, period of archived data, provider, licence and
    availability, and the count announced above the table updated, and to the
-   note on temporal resolution below the table if its records are not daily:
+   *Frequency* note below the table if its records are not daily:
    `tests/test_readme.py` checks the count, and the disease, the provider and
    the licence against the descriptor's `disease`, `provider` and `licence`
    keys, which every shipped descriptor declares. The database itself
