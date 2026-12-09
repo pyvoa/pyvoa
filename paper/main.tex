@@ -1036,14 +1036,14 @@ résultats chiffrés de la version publiée.}
 
 \rev{\textbf{Performance.} On a laptop (Intel Core Ultra~7, 32~GB), a
 first \texttt{setwhom()} on an empty cache, downloads included, takes
-2 to 12~s for the five resources measured; parsing the stored files
+2 to 13~s for the five resources measured; parsing the stored files
 again, 0.8 to 9~s; reading back the saved tables, under 0.5~s; a query,
 chart or map, 0.1 to 1.4~s; memory peaks at 1~GB, while parsing
 (Supplementary Material~S4). Timing the tools of Table~\ref{tab:comparison}
 against pyvoa would compare different work: they read other resources, most
 reconcile no geography, and remote services time their own servers.}
 \revnote{Performance (A12.1, 8 décembre ; R1.2, R6.2, R6.8, E.1) : mesurée
-sur la 1.1.0 (\texttt{make -C paper performance}, machine au repos),
+sur la 1.1.0 (\texttt{performance.py} d'une copie propre du tag, roue de PyPI, machine au repos),
 S4 produit (\texttt{paper/supplementary/S4-performance.md} et
 \texttt{.json}) ; \texttt{test\_paper} compare le Markdown au JSON.}
 
