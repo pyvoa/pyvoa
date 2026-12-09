@@ -299,6 +299,24 @@ def minutes(job):
     return (t(job['completed']) - t(job['started'])).total_seconds() / 60
 
 
+# what a test that does not pass in the release stands for, said for a reader
+# rather than as pytest gives its reason
+EXPLAINED = {
+    'tests/test_paper.py': ('the check of Supplementary Material S4, which was measured '
+                            'after the tag, on the published wheel'),
+    'tests/test_paper.py::test_within_softwarex_word_limit': (
+        'a check of the length of this manuscript, expected to fail until its final '
+        'version'),
+}
+# the modules of the tag that open on no docstring of their own
+ABOUT = {
+    'tests/test_front.py': ('the user interface on small in-house tables with known values: '
+                            'the transformations of Section 2.2 (missing days, `daily`, '
+                            '`weekly`, `smooth7`, `nonneg`, `sumall`), the dates without a '
+                            'value, `where` and `which`, the catalogue'),
+}
+
+
 def text(report):
     """Return S5 as Markdown.
 
@@ -311,89 +329,90 @@ def text(report):
     Returns
     -------
     str
-        The run, the outcome of each job, the tests module by module, the
-        coverage module by module, and how to reproduce it.
+        A summary, the outcome of each job, the tests module by module and
+        the coverage module by module; the versions of each job and the
+        line pytest ended it on are in the JSON it names.
     """
     r, t = report['run'], totals(report)
-    release = f"pyvoa {r['tag'].lstrip('v')} (tag `{r['tag']}`)" if r['tag'] else f"commit `{r['commit'][:7]}`"
+    release = (f"pyvoa {r['tag'].lstrip('v')} (tag `{r['tag']}`)" if r['tag']
+               else f"commit `{r['commit'][:7]}`")
+    coverage = (f"{t['coverage_min']} %" if t['coverage_min'] == t['coverage_max']
+                else f"{t['coverage_min']} to {t['coverage_max']} %")
     out = ['# Supplementary Material S5: the tests of the release', '',
-           (f"The continuous integration of {release}: run [{r['id']}]({r['url']}) of the "
-            f"workflow *{r['workflow']}*, on commit `{r['commit']}` of branch `{r['branch']}`, "
-            f"started on {r['date'][:10]} at {r['date'][11:16]} UTC ({r['event']}); "
-            f"{t['succeeded']} of its {t['jobs']} jobs succeeded. GitHub keeps the logs of a run "
-            f"for 90 days: this page keeps what they say."), '',
-           '## Summary', '',
+           '## In short', '',
+           (f"For R1.5, R2.1, R3.5, R4.6, R6.8 and E.1: the continuous integration of "
+            f"{release}, run [{r['id']}]({r['url']}) on its commit, {r['date'][:10]}; "
+            f"{t['succeeded']} of its {t['jobs']} jobs succeeded. GitHub deletes the logs of "
+            "a run after 90 days: this page keeps what they say."), '',
            (f"- **Offline suite**: {t['offline_passed']} tests pass on each of "
-            f"{t['configurations']} configurations, with a line coverage of "
-            + (f"{t['coverage_min']} %" if t['coverage_min'] == t['coverage_max']
-               else f"{t['coverage_min']} to {t['coverage_max']} %")
-            + ' where it is measured (Linux, every version of Python). Network access is '
-              'refused to these tests: a test that needs it is marked `network` and left out '
-              'of this suite.'),
-           (f"- **Network tests** (`pytest -m network`): {t['network_passed']} tests pass in "
-            f"each of {t['network_jobs']} jobs, with the newest and the lowest declared "
-            f"dependencies; they read the data resources and the geography from the Zenodo "
-            f"archive and check every resource against its source files (Supplementary "
-            f"Material S3)."),
-           ('- **Live sources**: the comparison with the source files, on the providers\' '
-            'current files instead of the archive.'),
-           ('- **Checks**: lint (ruff), consistency of the paper with the code, known '
-            'vulnerabilities of the dependencies (pip-audit).'), '',
-           ('A *skipped* test is one that does not apply where it runs; an *expected '
-            'failure* (xfailed) one that is known to fail and recorded as such; '
-            '*deselected*, the tests of the other selection (offline or network).')]
+            f"{t['configurations']} configurations (Linux, macOS, Windows, conda, Python 3.10 "
+            f"to 3.14, the lowest declared dependencies), with a line coverage of {coverage} "
+            "where it is measured. Network access is refused to these tests."),
+           (f"- **Network tests**: {t['network_passed']} tests pass in each of "
+            f"{t['network_jobs']} jobs, with the newest and the lowest declared "
+            "dependencies: they build the geography and check every resource against its "
+            "source files (Supplementary Material S3)."),
+           ('- **Live sources**: the same comparison on the providers\' current files. '
+            '**Checks**: lint, consistency of the paper with the code, known '
+            'vulnerabilities of the dependencies.')]
     if report.get('not_passed'):
-        out += ['', 'In the offline suite of the release, run with `pytest -rsx` in a checkout of the tag:', '']
-        out += [f"- {e['outcome']}: `{e['test']}`, {e['reason']}" for e in report['not_passed']]
-    out += ['',
-           '## The jobs', '',
-           ('| Job | Runner | System | Python | pandas | geopandas | numpy | Passed | Failed '
-            '| Skipped | Xfailed | Deselected | Coverage | Minutes | Outcome |'),
-           '|---|---|---|---|---|---|---|---:|---:|---:|---:|---:|---:|---:|---|']
+        out += ['', 'In the offline suite, one test does not pass by design in each of these ways:', '']
+        out += [f"- {e['outcome']}: {EXPLAINED.get(e['test'], e['reason'])}."
+                for e in report['not_passed']]
+    oldest = [j for j in report['jobs'] if 'oldest' in j['name'] and j['versions'].get('pandas')]
+    out += ['', '## The jobs', '']
+    if oldest:
+        v = oldest[0]['versions']
+        out += [('The jobs run with the newest releases of the dependencies, except the '
+                 '*oldest* ones, at the lowest versions pyvoa declares: '
+                 + ', '.join(f"{k} {v[k]}" for k in PACKAGES if v.get(k)) + '.'), '']
+    out += ['| Job | System | Python | Passed | Failed | Skipped | Xfailed | Coverage | Outcome |',
+            '|---|---|---|---:|---:|---:|---:|---:|---|']
     for j in report['jobs']:
-        v, p = j['versions'], j['pytest']
+        p = j['pytest']
         n = (lambda k, c=p['counts']: str(c[k])) if p else (lambda k: '–')
-        out.append(f"| {j['name']} | {j['runner'] or '–'} | {j['system'] or '–'} | "
-                   + ' | '.join(v[k] or '–' for k in ['python'] + PACKAGES)
-                   + f" | {n('passed')} | {n('failed')} | {n('skipped')} | {n('xfailed')} | "
-                   f"{n('deselected')} | {str(j['coverage']['percent']) + ' %' if j['coverage'] else '–'} | "
-                   f"{minutes(j):.1f} | {j['conclusion']} |")
-    out += ['', 'The line pytest ended each job on:', '']
-    out += [f"- {j['name']}: `{j['pytest']['line']}`" for j in report['jobs'] if j['pytest']]
+        python = j['versions']['python'] or '–'
+        out.append(f"| {j['name']} | {j['system'] or '–'} | {python} | {n('passed')} | "
+                   f"{n('failed')} | {n('skipped')} | {n('xfailed')} | "
+                   f"{str(j['coverage']['percent']) + ' %' if j['coverage'] else '–'} | "
+                   f"{j['conclusion']} |")
     if report.get('tests'):
         tests = report['tests']
         out += ['', '## The tests, module by module', '',
-                ('As `pytest --collect-only` lists them in a checkout of the release: *offline*, '
-                 'the default selection; *network*, `pytest -m network`.'), '',
+                ('*Offline*, the default selection; *network*, `pytest -m network`.'), '',
                 '| Module | Offline | Network | What it tests |', '|---|---:|---:|---|']
         for m, e in tests.items():
-            out.append(f"| `{m}` | {e['offline']} | {e['network']} | {e['about'] or '–'} |")
+            out.append(f"| `{m}` | {e['offline']} | {e['network']} | "
+                       f"{e['about'] or ABOUT.get(m, '–')} |")
         out.append(f"| **total** | **{sum(e['offline'] for e in tests.values())}** | "
                    f"**{sum(e['network'] for e in tests.values())}** | |")
     if report.get('coverage'):
         names = list(report['coverage'])
         files = sorted({f for c in report['coverage'].values() for f in c})
-        out += ['', '## Coverage, module by module', '',
-                ('Lines of `pyvoa/` the offline suite runs, in percent, from the `coverage.xml` '
-                 'each Linux job uploads (statements of the newest Python). Only the offline '
-                 'suite is measured: the code that builds the geography from its reference '
-                 'files and parses whole resources runs mostly in the network tests, whose '
-                 'coverage is not measured.'), '',
-                '| Module | Statements | ' + ' | '.join(f'Python {x.split("-", 1)[1]}' for x in names) + ' |',
-                '|---|---:|' + '---:|' * len(names)]
 
         def pct(e):
-            return f"{100 * (e['statements'] - e['missed']) / e['statements']:.0f}" if e and e['statements'] else '–'
+            return (f"{100 * (e['statements'] - e['missed']) / e['statements']:.0f}"
+                    if e and e['statements'] else '–')
+        same = all(len({pct(report['coverage'][x].get(f)) for x in names}) == 1 for f in files)
+        pythons = [x.split('-', 1)[1] for x in names]
+        cols = names[-1:] if same else names
+        heads = ([f'Lines run (%), Python {pythons[0]} to {pythons[-1]}'] if same
+                 else [f'Python {p}' for p in pythons])
+        out += ['', '## Coverage, module by module', '',
+                ('Lines of `pyvoa/` the offline suite runs, from the coverage report of each '
+                 'Linux job' + (', the same on every version of Python' if same else '')
+                 + '. The geographic layer and the parsing of whole resources run mostly in '
+                 'the network tests, whose coverage is not measured.'), '',
+                '| Module | Statements | ' + ' | '.join(heads) + ' |',
+                '|---|---:|' + '---:|' * len(cols)]
         last = report['coverage'][names[-1]]
         for f in files:
             out.append(f"| `{f}` | {last.get(f, {}).get('statements', '–')} | "
-                       + ' | '.join(pct(report['coverage'][x].get(f)) for x in names) + ' |')
-    out += ['', '## Reproducing it', '', '```bash',
-            'GITHUB_TOKEN=<token> make -C paper tests RUN=<run id> CHECKOUT=<checkout of the tag>',
-            '```', '',
-            ('`python paper/tests_report.py --md` writes this page again from '
-             '`S5-tests.json`; the tests themselves run with `pytest` (offline) and '
-             '`pytest -m network` in a checkout of the release.'), '']
+                       + ' | '.join(pct(report['coverage'][x].get(f)) for x in cols) + ' |')
+    out += ['', '## Data file', '',
+            ('- `S5-tests.json`: the run, and for each job its runner, the versions of Python, '
+             'pandas, geopandas and numpy, the line pytest ended it on, its duration and its '
+             'coverage, module by module.'), '']
     return '\n'.join(out)
 
 

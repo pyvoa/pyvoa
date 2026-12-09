@@ -167,7 +167,7 @@ def zenodo_records(ids):
     Returns
     -------
     dict
-        record id -> (doi, {file name: (size, md5)}).
+        record id -> (doi, publication date, {file name: (size, md5)}).
     """
     # imported here: tests/test_paper.py reads the descriptors through this
     # module in a job that has pytest alone
@@ -185,7 +185,9 @@ def zenodo_records(ids):
         files.raise_for_status()
         entries = {e['key']: (e['size'], e['checksum'].removeprefix('md5:'))
                    for e in files.json()['entries']}
-        return record, (meta.json().get('doi', ''), entries)
+        data = meta.json()
+        return record, (data.get('doi', ''),
+                        data.get('metadata', {}).get('publication_date', ''), entries)
 
     # Zenodo tolerates three requests side by side, not more
     with ThreadPoolExecutor(max_workers=3) as pool:
@@ -213,24 +215,25 @@ def checked_rows():
     Returns
     -------
     tuple
-        The rows (kind, resource, part, source, record, file, and doi, size,
-        md5, cache: 'same', 'differs', '' without a cached copy, or 'not
-        archived'), and the list of what does not match.
+        The rows (kind, resource, part, source, record, file, and doi,
+        published, the publication date of the record, size, md5, cache:
+        'same', 'differs', '' without a cached copy, or 'not archived'), and
+        the list of what does not match.
     """
     rows = data_files() + geographic_files()
     records = zenodo_records(r['record'] for r in rows if r['record'])
     problems = []
     for row in rows:
         if not row['record']:
-            row.update(doi='', size='', md5='', cache='not archived')
+            row.update(doi='', published='', size='', md5='', cache='not archived')
             continue
-        doi, entries = records[row['record']]
+        doi, published, entries = records[row['record']]
         size, md5 = entries.get(row['file'], ('', ''))
         if not md5:
             problems.append(f"{row['resource']} {row['part']}: {row['file']} not in record "
                             f"{row['record']}")
         local = cached_md5(row)
-        row.update(doi=doi, size=size, md5=md5,
+        row.update(doi=doi, published=published, size=size, md5=md5,
                    cache='' if not local else ('same' if local == md5 else 'differs'))
         if local and local != md5:
             problems.append(f"{row['resource']} {row['part']}: cached copy of {row['file']} "

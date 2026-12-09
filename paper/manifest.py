@@ -37,12 +37,8 @@ from archive_manifest import (  # noqa: E402
 
 sys.path.remove(str(ICI.parent / 'scripts'))
 
-COLUMNS = ['kind', 'resource', 'part', 'source', 'record', 'doi', 'file', 'size', 'md5',
-           'cache']
-
-
-def _code(x):
-    return f'`{x}`' if x else ''
+COLUMNS = ['kind', 'resource', 'part', 'source', 'record', 'doi', 'published', 'file',
+           'size', 'md5', 'cache']
 
 
 def markdown(rows):
@@ -57,23 +53,53 @@ def markdown(rows):
     Returns
     -------
     str
-        The table of the files, each DOI a link to its record.
+        A summary and one row per resource: its files, its Zenodo records,
+        each DOI a link, and their publication dates; the files one by one
+        are in the CSV it names.
     """
+    data = [r for r in rows if r['kind'] == 'data']
+    geo = [r for r in rows if r['kind'] == 'geography']
+    live = [r for r in data if not r['record']]
     lines = ['# Supplementary Material S2: the archived files pyvoa reads', '',
-             ('Every file a release of pyvoa reads from the Zenodo archive: the data of '
-              'each resource (one row per dataset of its descriptor) and the reference '
-              'files of the geographic layer. *Source*: the original address of the file; '
-              '*record*: the Zenodo record it is read from, its DOI a link to it; *MD5*: '
-              'its checksum, as Zenodo gives it. Written by `paper/manifest.py`, '
-              'with `pyvoa/archive.json`.'), '',
-             '| Kind | Resource | Part | Record | DOI | File | Size | MD5 | Source |',
-             '|---|---|---|---|---|---|---:|---|---|']
+             '## In short', '',
+             (f"For R2.5 and R4.2: the {len(rows)} files a release of pyvoa reads, "
+              f"{len(data)} data files, one per dataset of the descriptors, and "
+              f"{len(geo)} reference files of the geographic layer. All are read from "
+              "Zenodo records"
+              + (f", except the {len(live)} files of `{live[0]['resource']}`, read from "
+                 "its provider" if live else '')
+              + ". Each archived file is named by its record and its MD5 checksum, which "
+              "pyvoa ships and checks on every file it reads from the archive, to detect a "
+              "corrupted or substituted copy. A record is a snapshot of the provider's file "
+              "on the day it was published; a mirror refreshed for a release gets a new "
+              "record, the earlier one staying available."), '',
+             '## By resource', '',
+             '| Resource | Files | Zenodo record | Published |',
+             '|---|---:|---|---|']
+    groups = {}
     for r in rows:
-        doi = f"[{r['doi']}](https://doi.org/{r['doi']})" if r['doi'] else ''
-        lines.append(f"| {r['kind']} | `{r['resource']}` | {r['part']} | {r['record']} "
-                     f"| {doi} | {_code(r['file'])} | {r['size']} | {_code(r['md5'])} "
-                     f"| <{r['source']}> |")
-    return '\n'.join(lines) + '\n'
+        key = (r['resource'], '') if r['kind'] == 'data' else ('geographic layer', r['record'])
+        groups.setdefault(key, []).append(r)
+    order = sorted(k for k in groups if k[0] != 'geographic layer')
+    order += sorted((k for k in groups if k[0] == 'geographic layer'),
+                    key=lambda k: -len(groups[k]))
+    for key in order:
+        rs = groups[key]
+        r = next((x for x in rs if x['record']), None)
+        if r is None:
+            record, published = 'none: read from its provider', ''
+        else:
+            record = (f"[{r['record']}](https://doi.org/{r['doi']})" if r['doi']
+                      else r['record'])
+            published = r.get('published', '')
+        name = key[0] if key[0] == 'geographic layer' else f'`{key[0]}`'
+        lines.append(f"| {name} | {len(rs)} | {record} | {published} |")
+    lines += ['', '## Data file', '',
+              ('- `S2-archive-manifest.csv`: one row per file: its kind and resource, its '
+               'original address, its record, DOI and publication date, its name in the '
+               'record, its size and its MD5 checksum, as Zenodo gives them; '
+               '`pyvoa/archive.json` holds the same checksums.'), '']
+    return '\n'.join(lines)
 
 
 def main():

@@ -304,7 +304,7 @@ listed here.
 | `alias` | the source's column name, when it differs |
 | `description` | what the variable is, as `pf.getwhichinfo()` gives it: the provider's definition, cumulative or not, the unit, the date a value is attached to (report, publication, specimen, death) and the scope (in hospital only, …) |
 | `cumulative` | `true` for a source of increments: pyvoa sums them into a running total, per place |
-| `fillmissing` | `true` with `cumulative` for a sparse source: the days it skips count as zero, so that the sum does not stop at the first gap |
+| `fillmissing` | `true` with `cumulative` for a source that lists a place only on the days it has new counts: a day it skips has none, so it counts as zero and the running total carries on |
 | `intensive` | `true` for a rate per inhabitant: averaged, weighted by population, where places are merged, instead of summed |
 
 **Order of the rules.** For each dataset, the parser:
@@ -321,7 +321,9 @@ the increments summed into running totals (`cumulative`).
 
 **Validation.** At startup, pyvoa checks that each descriptor is valid JSON
 and has the required keys; otherwise `pf.setwhom()` raises an error naming
-the problem. If a source no longer matches its descriptor (a column renamed
+the problem. It checks neither the keys it does not know nor the types of
+the values: a misspelt optional key is ignored. For the databases shipped, a
+test fails on any key this guide does not list. If a source no longer matches its descriptor (a column renamed
 or gone), parsing stops with an error naming the file and the column. Every
 week, `tests/test_sources.py` compares each database with its archived and
 live files, so that a change of format upstream is caught within a week.

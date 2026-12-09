@@ -559,7 +559,7 @@ dans la version annotée seulement.}
 \subsubsection{Back end}
 
 \textbf{Curation (manual).} Adding a data resource takes two steps, neither of
-which involves writing Python. First, the content served at the provider's URL
+which involves writing Python\rev{ in most cases}. First, the content served at the provider's URL
 can be deposited in the pyvoa community on Zenodo~\cite{zenodo_pyvoa}. Second, the resource is described in a JSON file stored
 in \texttt{pyvoa/data/}, in the GitHub repository. This descriptor gives the
 two locations of the data: the Zenodo mirror, if there is one (\texttt{urldata}), and the
@@ -685,7 +685,7 @@ its plotting library. Data read from a provider carry no such guarantee
 (Section~\ref{sec:limitations})}. Locations are then mapped onto an internal geographic abstraction
 layer, so that geographic identifiers do not depend on the data resource. For
 international data this layer follows the United Nations M49
-standard~\cite{geoscheme}; for sub-national data it follows the administrative
+standard~\cite{geoscheme}\rev{, read from a dated copy (Supplementary Material~S3)}; for sub-national data it follows the administrative
 nomenclature of the country concerned. \texttt{GeoManager} converts between
 the \texttt{iso2}, \texttt{iso3}, \texttt{num} and \texttt{name} codings.
 Country names are resolved with pycountry~\cite{pycountry}, preceded by an
@@ -1037,18 +1037,17 @@ résultats chiffrés de la version publiée ; rapport de la CI de la 1.1.0
 archivé en S5 (\texttt{make -C paper tests}, 9 décembre), dont
 \texttt{test\_paper} vérifie les chiffres de cette phrase.}
 
-\rev{\textbf{Performance.} On a laptop at rest (Intel Core Ultra~7,
+\rev{\textbf{Performance.} On an otherwise idle laptop (Intel Core Ultra~7,
 32~GB, on mains power), a first \texttt{setwhom()} on an empty cache takes
 2 to 13~s for the five resources measured, of which 1 to 8~s are spent
 downloading from the archive, a time set by the network rather than by
 pyvoa; parsing the stored files again, 0.8 to 9~s; reading back the saved
 tables, under 0.5~s; a query, chart or map, 0.1 to 1.4~s; memory peaks at
-1~GB, while parsing (Supplementary Material~S4, with the load of the
-machine during each step). Timing the tools of Table~\ref{tab:comparison}
+1~GB, while parsing (Supplementary Material~S4). Timing the tools of Table~\ref{tab:comparison}
 against pyvoa would compare different work: they read other resources, most
 reconcile no geography, and remote services time their own servers.}
 \revnote{Performance (A12.1, 8 décembre ; R1.2, R6.2, R6.8, E.1) : mesurée
-sur la 1.1.0 (roue de PyPI, \texttt{performance.py} d'une copie propre, machine au repos ; S4 sépare téléchargements et calcul, et donne charge, pression CPU et temps CPU de chaque étape),
+sur la 1.1.0 (roue de PyPI, \texttt{performance.py} d'une copie propre, machine au repos ; S4 sépare téléchargements et calcul ; charge, pression CPU et temps CPU de chaque étape dans son fichier de données),
 S4 produit (\texttt{paper/supplementary/S4-performance.md} et
 \texttt{.json}) ; \texttt{test\_paper} compare le Markdown au JSON.}
 
