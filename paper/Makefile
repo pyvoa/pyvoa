@@ -38,7 +38,7 @@ FIGURES  = figures/fig2_timeseries_weu.pdf figures/fig3_map_g20.pdf \
 # elsarticle-num.bst, which ships with the class), then pdflatex twice.
 HAVE_LATEXMK := $(shell command -v $(LATEXMK) 2>/dev/null)
 
-.PHONY: all draft final check figures architecture catalogue descriptor manifest agreement geography performance clean clean-figures distclean
+.PHONY: all draft final check figures architecture catalogue descriptor manifest agreement geography performance tests clean clean-figures distclean
 
 all: draft
 
@@ -122,6 +122,13 @@ geography:
 # on a machine at rest, on the release the manuscript describes.
 performance:
 	$(PYTHON) -I performance.py
+
+# Supplementary Material S5: the tests of the release, kept from the run of
+# the CI on its commit (RUN, its id), whose logs GitHub deletes after 90
+# days, and the tests of a checkout of the release (CHECKOUT) module by
+# module. Reading the logs needs GITHUB_TOKEN.
+tests:
+	$(PYTHON) -I tests_report.py --run $(RUN) $(if $(CHECKOUT),--checkout $(CHECKOUT))
 
 clean:
 ifdef HAVE_LATEXMK

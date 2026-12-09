@@ -1,0 +1,966 @@
+{
+ "run": {
+  "id": 48074837010,
+  "url": "https://github.com/pyvoa/pyvoa/actions/runs/48074837010",
+  "workflow": "CI",
+  "event": "workflow_dispatch",
+  "branch": "main",
+  "commit": "7767d19815c0dff3fb27fea40856b29ae9b8de88",
+  "tag": "v1.1.0",
+  "date": "2026-12-08T13:52:05Z",
+  "conclusion": "success"
+ },
+ "jobs": [
+  {
+   "name": "pytest (macos-latest, python 3.10)",
+   "kind": "offline",
+   "runner": "macos-latest",
+   "system": "macOS 26.7.2",
+   "versions": {
+    "python": "3.10.11",
+    "pandas": "2.3.3",
+    "geopandas": "1.1.4",
+    "numpy": "2.2.6"
+   },
+   "started": "2026-12-08T13:53:18Z",
+   "completed": "2026-12-08T13:55:25Z",
+   "conclusion": "success",
+   "pytest": {
+    "counts": {
+     "passed": 637,
+     "failed": 0,
+     "errors": 0,
+     "skipped": 1,
+     "xfailed": 1,
+     "xpassed": 0,
+     "deselected": 163,
+     "rerun": 0,
+     "warnings": 0
+    },
+    "seconds": 46.91,
+    "line": "637 passed, 1 skipped, 163 deselected, 1 xfailed in 46.91s"
+   },
+   "coverage": null
+  },
+  {
+   "name": "pytest (macos-latest, python 3.14)",
+   "kind": "offline",
+   "runner": "macos-latest",
+   "system": "macOS 26.7.2",
+   "versions": {
+    "python": "3.14.10",
+    "pandas": "3.1.2",
+    "geopandas": "1.2.1",
+    "numpy": "2.5.5"
+   },
+   "started": "2026-12-08T13:57:27Z",
+   "completed": "2026-12-08T13:58:29Z",
+   "conclusion": "success",
+   "pytest": {
+    "counts": {
+     "passed": 637,
+     "failed": 0,
+     "errors": 0,
+     "skipped": 1,
+     "xfailed": 1,
+     "xpassed": 0,
+     "deselected": 163,
+     "rerun": 0,
+     "warnings": 0
+    },
+    "seconds": 26.09,
+    "line": "637 passed, 1 skipped, 163 deselected, 1 xfailed in 26.09s"
+   },
+   "coverage": null
+  },
+  {
+   "name": "pytest (oldest allowed dependencies)",
+   "kind": "offline",
+   "runner": "ubuntu-latest",
+   "system": "Ubuntu 26.04.1",
+   "versions": {
+    "python": "3.10.22",
+    "pandas": "2.1.1",
+    "geopandas": "1.0.0",
+    "numpy": "1.26.0"
+   },
+   "started": "2026-12-08T13:52:09Z",
+   "completed": "2026-12-08T13:52:55Z",
+   "conclusion": "success",
+   "pytest": {
+    "counts": {
+     "passed": 637,
+     "failed": 0,
+     "errors": 0,
+     "skipped": 1,
+     "xfailed": 1,
+     "xpassed": 0,
+     "deselected": 163,
+     "rerun": 0,
+     "warnings": 13
+    },
+    "seconds": 21.73,
+    "line": "637 passed, 1 skipped, 163 deselected, 1 xfailed, 13 warnings in 21.73s"
+   },
+   "coverage": null
+  },
+  {
+   "name": "pytest (python 3.10)",
+   "kind": "offline",
+   "runner": "ubuntu-latest",
+   "system": "Ubuntu 26.04.1",
+   "versions": {
+    "python": "3.10.22",
+    "pandas": "2.3.3",
+    "geopandas": "1.1.4",
+    "numpy": "2.2.6"
+   },
+   "started": "2026-12-08T13:53:17Z",
+   "completed": "2026-12-08T13:54:36Z",
+   "conclusion": "success",
+   "pytest": {
+    "counts": {
+     "passed": 637,
+     "failed": 0,
+     "errors": 0,
+     "skipped": 1,
+     "xfailed": 1,
+     "xpassed": 0,
+     "deselected": 163,
+     "rerun": 0,
+     "warnings": 0
+    },
+    "seconds": 36.38,
+    "line": "637 passed, 1 skipped, 163 deselected, 1 xfailed in 36.38s"
+   },
+   "coverage": {
+    "statements": 4821,
+    "missed": 1543,
+    "percent": 68
+   }
+  },
+  {
+   "name": "pytest (python 3.11)",
+   "kind": "offline",
+   "runner": "ubuntu-latest",
+   "system": "Ubuntu 26.04.1",
+   "versions": {
+    "python": "3.11.18",
+    "pandas": "3.1.2",
+    "geopandas": "1.2.1",
+    "numpy": "2.4.6"
+   },
+   "started": "2026-12-08T13:52:09Z",
+   "completed": "2026-12-08T13:53:27Z",
+   "conclusion": "success",
+   "pytest": {
+    "counts": {
+     "passed": 637,
+     "failed": 0,
+     "errors": 0,
+     "skipped": 1,
+     "xfailed": 1,
+     "xpassed": 0,
+     "deselected": 163,
+     "rerun": 0,
+     "warnings": 0
+    },
+    "seconds": 35.64,
+    "line": "637 passed, 1 skipped, 163 deselected, 1 xfailed in 35.64s"
+   },
+   "coverage": {
+    "statements": 4821,
+    "missed": 1544,
+    "percent": 68
+   }
+  },
+  {
+   "name": "pytest (python 3.12)",
+   "kind": "offline",
+   "runner": "ubuntu-latest",
+   "system": "Ubuntu 26.04.1",
+   "versions": {
+    "python": "3.12.16",
+    "pandas": "3.1.2",
+    "geopandas": "1.2.1",
+    "numpy": "2.5.5"
+   },
+   "started": "2026-12-08T13:53:08Z",
+   "completed": "2026-12-08T13:54:12Z",
+   "conclusion": "success",
+   "pytest": {
+    "counts": {
+     "passed": 637,
+     "failed": 0,
+     "errors": 0,
+     "skipped": 1,
+     "xfailed": 1,
+     "xpassed": 0,
+     "deselected": 163,
+     "rerun": 0,
+     "warnings": 0
+    },
+    "seconds": 23.91,
+    "line": "637 passed, 1 skipped, 163 deselected, 1 xfailed in 23.91s"
+   },
+   "coverage": {
+    "statements": 4821,
+    "missed": 1544,
+    "percent": 68
+   }
+  },
+  {
+   "name": "pytest (python 3.13)",
+   "kind": "offline",
+   "runner": "ubuntu-latest",
+   "system": "Ubuntu 26.04.1",
+   "versions": {
+    "python": "3.13.18",
+    "pandas": "3.1.2",
+    "geopandas": "1.2.1",
+    "numpy": "2.5.5"
+   },
+   "started": "2026-12-08T13:52:45Z",
+   "completed": "2026-12-08T13:53:49Z",
+   "conclusion": "success",
+   "pytest": {
+    "counts": {
+     "passed": 637,
+     "failed": 0,
+     "errors": 0,
+     "skipped": 1,
+     "xfailed": 1,
+     "xpassed": 0,
+     "deselected": 163,
+     "rerun": 0,
+     "warnings": 0
+    },
+    "seconds": 24.01,
+    "line": "637 passed, 1 skipped, 163 deselected, 1 xfailed in 24.01s"
+   },
+   "coverage": {
+    "statements": 4821,
+    "missed": 1544,
+    "percent": 68
+   }
+  },
+  {
+   "name": "pytest (python 3.14)",
+   "kind": "offline",
+   "runner": "ubuntu-latest",
+   "system": "Ubuntu 26.04.1",
+   "versions": {
+    "python": "3.14.10",
+    "pandas": "3.1.2",
+    "geopandas": "1.2.1",
+    "numpy": "2.5.5"
+   },
+   "started": "2026-12-08T13:52:38Z",
+   "completed": "2026-12-08T13:54:01Z",
+   "conclusion": "success",
+   "pytest": {
+    "counts": {
+     "passed": 637,
+     "failed": 0,
+     "errors": 0,
+     "skipped": 1,
+     "xfailed": 1,
+     "xpassed": 0,
+     "deselected": 163,
+     "rerun": 0,
+     "warnings": 0
+    },
+    "seconds": 24.04,
+    "line": "637 passed, 1 skipped, 163 deselected, 1 xfailed in 24.04s"
+   },
+   "coverage": {
+    "statements": 4821,
+    "missed": 1544,
+    "percent": 68
+   }
+  },
+  {
+   "name": "pytest (windows, conda conda-forge)",
+   "kind": "offline",
+   "runner": "windows-latest",
+   "system": "Microsoft Windows Server 2025 10.0.26100",
+   "versions": {
+    "python": "3.13.18",
+    "pandas": "3.1.2",
+    "geopandas": "1.2.1",
+    "numpy": "2.5.5"
+   },
+   "started": "2026-12-08T13:53:08Z",
+   "completed": "2026-12-08T13:58:21Z",
+   "conclusion": "success",
+   "pytest": {
+    "counts": {
+     "passed": 637,
+     "failed": 0,
+     "errors": 0,
+     "skipped": 1,
+     "xfailed": 1,
+     "xpassed": 0,
+     "deselected": 163,
+     "rerun": 0,
+     "warnings": 0
+    },
+    "seconds": 31.16,
+    "line": "637 passed, 1 skipped, 163 deselected, 1 xfailed in 31.16s"
+   },
+   "coverage": null
+  },
+  {
+   "name": "pytest (windows, conda defaults)",
+   "kind": "offline",
+   "runner": "windows-latest",
+   "system": "Microsoft Windows Server 2025 10.0.26100",
+   "versions": {
+    "python": "3.13.18",
+    "pandas": "3.1.0",
+    "geopandas": "1.2.0",
+    "numpy": "2.5.4"
+   },
+   "started": "2026-12-08T13:52:18Z",
+   "completed": "2026-12-08T13:57:10Z",
+   "conclusion": "success",
+   "pytest": {
+    "counts": {
+     "passed": 637,
+     "failed": 0,
+     "errors": 0,
+     "skipped": 1,
+     "xfailed": 1,
+     "xpassed": 0,
+     "deselected": 163,
+     "rerun": 0,
+     "warnings": 0
+    },
+    "seconds": 28.03,
+    "line": "637 passed, 1 skipped, 163 deselected, 1 xfailed in 28.03s"
+   },
+   "coverage": null
+  },
+  {
+   "name": "pytest (windows-latest, python 3.10)",
+   "kind": "offline",
+   "runner": "windows-latest",
+   "system": "Microsoft Windows Server 2025 10.0.26100",
+   "versions": {
+    "python": "3.10.11",
+    "pandas": "2.3.3",
+    "geopandas": "1.1.4",
+    "numpy": "2.2.6"
+   },
+   "started": "2026-12-08T13:52:20Z",
+   "completed": "2026-12-08T13:54:45Z",
+   "conclusion": "success",
+   "pytest": {
+    "counts": {
+     "passed": 637,
+     "failed": 0,
+     "errors": 0,
+     "skipped": 1,
+     "xfailed": 1,
+     "xpassed": 0,
+     "deselected": 163,
+     "rerun": 0,
+     "warnings": 0
+    },
+    "seconds": 23.85,
+    "line": "637 passed, 1 skipped, 163 deselected, 1 xfailed in 23.85s"
+   },
+   "coverage": null
+  },
+  {
+   "name": "pytest (windows-latest, python 3.14)",
+   "kind": "offline",
+   "runner": "windows-latest",
+   "system": "Microsoft Windows Server 2025 10.0.26100",
+   "versions": {
+    "python": "3.14.10",
+    "pandas": "3.1.2",
+    "geopandas": "1.2.1",
+    "numpy": "2.5.5"
+   },
+   "started": "2026-12-08T13:52:09Z",
+   "completed": "2026-12-08T13:54:12Z",
+   "conclusion": "success",
+   "pytest": {
+    "counts": {
+     "passed": 637,
+     "failed": 0,
+     "errors": 0,
+     "skipped": 1,
+     "xfailed": 1,
+     "xpassed": 0,
+     "deselected": 163,
+     "rerun": 0,
+     "warnings": 0
+    },
+    "seconds": 29.19,
+    "line": "637 passed, 1 skipped, 163 deselected, 1 xfailed in 29.19s"
+   },
+   "coverage": null
+  },
+  {
+   "name": "pytest -m network (newest dependencies)",
+   "kind": "network",
+   "runner": "ubuntu-latest",
+   "system": "Ubuntu 26.04.1",
+   "versions": {
+    "python": "3.12.16",
+    "pandas": "3.1.2",
+    "geopandas": "1.2.1",
+    "numpy": "2.5.5"
+   },
+   "started": "2026-12-08T13:52:08Z",
+   "completed": "2026-12-08T14:07:28Z",
+   "conclusion": "success",
+   "pytest": {
+    "counts": {
+     "passed": 163,
+     "failed": 0,
+     "errors": 0,
+     "skipped": 0,
+     "xfailed": 0,
+     "xpassed": 0,
+     "deselected": 639,
+     "rerun": 0,
+     "warnings": 0
+    },
+    "seconds": 880.77,
+    "line": "163 passed, 639 deselected in 880.77s"
+   },
+   "coverage": null
+  },
+  {
+   "name": "pytest -m network (oldest dependencies)",
+   "kind": "network",
+   "runner": "ubuntu-latest",
+   "system": "Ubuntu 26.04.1",
+   "versions": {
+    "python": "3.10.22",
+    "pandas": "2.1.1",
+    "geopandas": "1.0.0",
+    "numpy": "1.26.0"
+   },
+   "started": "2026-12-08T13:52:08Z",
+   "completed": "2026-12-08T14:09:33Z",
+   "conclusion": "success",
+   "pytest": {
+    "counts": {
+     "passed": 163,
+     "failed": 0,
+     "errors": 0,
+     "skipped": 0,
+     "xfailed": 0,
+     "xpassed": 0,
+     "deselected": 639,
+     "rerun": 0,
+     "warnings": 13
+    },
+    "seconds": 1020.35,
+    "line": "163 passed, 639 deselected, 13 warnings in 1020.35s"
+   },
+   "coverage": null
+  },
+  {
+   "name": "pytest tests/test_sources.py, live sources",
+   "kind": "live",
+   "runner": "ubuntu-latest",
+   "system": "Ubuntu 26.04.1",
+   "versions": {
+    "python": "3.12.16",
+    "pandas": "3.1.2",
+    "geopandas": "1.2.1",
+    "numpy": "2.5.5"
+   },
+   "started": "2026-12-08T13:53:22Z",
+   "completed": "2026-12-08T14:02:03Z",
+   "conclusion": "success",
+   "pytest": {
+    "counts": {
+     "passed": 115,
+     "failed": 0,
+     "errors": 0,
+     "skipped": 0,
+     "xfailed": 0,
+     "xpassed": 0,
+     "deselected": 0,
+     "rerun": 0,
+     "warnings": 0
+    },
+    "seconds": 487.71,
+    "line": "115 passed in 487.71s"
+   },
+   "coverage": null
+  },
+  {
+   "name": "paper/code consistency",
+   "kind": "check",
+   "runner": "ubuntu-latest",
+   "system": "Ubuntu 26.04.1",
+   "versions": {
+    "python": "3.12.16",
+    "pandas": null,
+    "geopandas": null,
+    "numpy": null
+   },
+   "started": "2026-12-08T13:52:08Z",
+   "completed": "2026-12-08T13:52:16Z",
+   "conclusion": "success",
+   "pytest": {
+    "counts": {
+     "passed": 25,
+     "failed": 0,
+     "errors": 0,
+     "skipped": 2,
+     "xfailed": 1,
+     "xpassed": 0,
+     "deselected": 0,
+     "rerun": 0,
+     "warnings": 0
+    },
+    "seconds": 0.13,
+    "line": "25 passed, 2 skipped, 1 xfailed in 0.13s"
+   },
+   "coverage": null
+  },
+  {
+   "name": "pip-audit (known vulnerabilities of the dependencies)",
+   "kind": "check",
+   "runner": "ubuntu-latest",
+   "system": "Ubuntu 26.04.1",
+   "versions": {
+    "python": "3.12.16",
+    "pandas": null,
+    "geopandas": null,
+    "numpy": null
+   },
+   "started": "2026-12-08T13:52:09Z",
+   "completed": "2026-12-08T13:52:36Z",
+   "conclusion": "success",
+   "pytest": null,
+   "coverage": null
+  },
+  {
+   "name": "ruff",
+   "kind": "check",
+   "runner": "ubuntu-latest",
+   "system": "Ubuntu 26.04.1",
+   "versions": {
+    "python": "3.12.16",
+    "pandas": null,
+    "geopandas": null,
+    "numpy": null
+   },
+   "started": "2026-12-08T13:53:25Z",
+   "completed": "2026-12-08T13:53:36Z",
+   "conclusion": "success",
+   "pytest": null,
+   "coverage": null
+  }
+ ],
+ "coverage": {
+  "coverage-3.10": {
+   "__init__.py": {
+    "statements": 2,
+    "missed": 0
+   },
+   "__version__.py": {
+    "statements": 4,
+    "missed": 0
+   },
+   "_banner.py": {
+    "statements": 125,
+    "missed": 3
+   },
+   "data/__init__.py": {
+    "statements": 0,
+    "missed": 0
+   },
+   "front.py": {
+    "statements": 655,
+    "missed": 207
+   },
+   "geo.py": {
+    "statements": 935,
+    "missed": 721
+   },
+   "geopd_builder.py": {
+    "statements": 556,
+    "missed": 307
+   },
+   "help.py": {
+    "statements": 56,
+    "missed": 43
+   },
+   "jsondb_parser.py": {
+    "statements": 477,
+    "missed": 84
+   },
+   "kwargs_options.py": {
+    "statements": 31,
+    "missed": 5
+   },
+   "tools.py": {
+    "statements": 638,
+    "missed": 24
+   },
+   "visu_bokeh.py": {
+    "statements": 745,
+    "missed": 40
+   },
+   "visu_folium.py": {
+    "statements": 37,
+    "missed": 37
+   },
+   "visu_matplotlib.py": {
+    "statements": 310,
+    "missed": 38
+   },
+   "visualizer.py": {
+    "statements": 250,
+    "missed": 34
+   }
+  },
+  "coverage-3.11": {
+   "__init__.py": {
+    "statements": 2,
+    "missed": 0
+   },
+   "__version__.py": {
+    "statements": 4,
+    "missed": 0
+   },
+   "_banner.py": {
+    "statements": 125,
+    "missed": 3
+   },
+   "data/__init__.py": {
+    "statements": 0,
+    "missed": 0
+   },
+   "front.py": {
+    "statements": 655,
+    "missed": 207
+   },
+   "geo.py": {
+    "statements": 935,
+    "missed": 721
+   },
+   "geopd_builder.py": {
+    "statements": 556,
+    "missed": 307
+   },
+   "help.py": {
+    "statements": 56,
+    "missed": 43
+   },
+   "jsondb_parser.py": {
+    "statements": 477,
+    "missed": 84
+   },
+   "kwargs_options.py": {
+    "statements": 31,
+    "missed": 5
+   },
+   "tools.py": {
+    "statements": 638,
+    "missed": 25
+   },
+   "visu_bokeh.py": {
+    "statements": 745,
+    "missed": 40
+   },
+   "visu_folium.py": {
+    "statements": 37,
+    "missed": 37
+   },
+   "visu_matplotlib.py": {
+    "statements": 310,
+    "missed": 38
+   },
+   "visualizer.py": {
+    "statements": 250,
+    "missed": 34
+   }
+  },
+  "coverage-3.12": {
+   "__init__.py": {
+    "statements": 2,
+    "missed": 0
+   },
+   "__version__.py": {
+    "statements": 4,
+    "missed": 0
+   },
+   "_banner.py": {
+    "statements": 125,
+    "missed": 3
+   },
+   "data/__init__.py": {
+    "statements": 0,
+    "missed": 0
+   },
+   "front.py": {
+    "statements": 655,
+    "missed": 207
+   },
+   "geo.py": {
+    "statements": 935,
+    "missed": 721
+   },
+   "geopd_builder.py": {
+    "statements": 556,
+    "missed": 307
+   },
+   "help.py": {
+    "statements": 56,
+    "missed": 43
+   },
+   "jsondb_parser.py": {
+    "statements": 477,
+    "missed": 84
+   },
+   "kwargs_options.py": {
+    "statements": 31,
+    "missed": 5
+   },
+   "tools.py": {
+    "statements": 638,
+    "missed": 25
+   },
+   "visu_bokeh.py": {
+    "statements": 745,
+    "missed": 40
+   },
+   "visu_folium.py": {
+    "statements": 37,
+    "missed": 37
+   },
+   "visu_matplotlib.py": {
+    "statements": 310,
+    "missed": 38
+   },
+   "visualizer.py": {
+    "statements": 250,
+    "missed": 34
+   }
+  },
+  "coverage-3.13": {
+   "__init__.py": {
+    "statements": 2,
+    "missed": 0
+   },
+   "__version__.py": {
+    "statements": 4,
+    "missed": 0
+   },
+   "_banner.py": {
+    "statements": 125,
+    "missed": 3
+   },
+   "data/__init__.py": {
+    "statements": 0,
+    "missed": 0
+   },
+   "front.py": {
+    "statements": 655,
+    "missed": 207
+   },
+   "geo.py": {
+    "statements": 935,
+    "missed": 721
+   },
+   "geopd_builder.py": {
+    "statements": 556,
+    "missed": 307
+   },
+   "help.py": {
+    "statements": 56,
+    "missed": 43
+   },
+   "jsondb_parser.py": {
+    "statements": 477,
+    "missed": 84
+   },
+   "kwargs_options.py": {
+    "statements": 31,
+    "missed": 5
+   },
+   "tools.py": {
+    "statements": 638,
+    "missed": 25
+   },
+   "visu_bokeh.py": {
+    "statements": 745,
+    "missed": 40
+   },
+   "visu_folium.py": {
+    "statements": 37,
+    "missed": 37
+   },
+   "visu_matplotlib.py": {
+    "statements": 310,
+    "missed": 38
+   },
+   "visualizer.py": {
+    "statements": 250,
+    "missed": 34
+   }
+  },
+  "coverage-3.14": {
+   "__init__.py": {
+    "statements": 2,
+    "missed": 0
+   },
+   "__version__.py": {
+    "statements": 4,
+    "missed": 0
+   },
+   "_banner.py": {
+    "statements": 125,
+    "missed": 3
+   },
+   "data/__init__.py": {
+    "statements": 0,
+    "missed": 0
+   },
+   "front.py": {
+    "statements": 655,
+    "missed": 207
+   },
+   "geo.py": {
+    "statements": 935,
+    "missed": 721
+   },
+   "geopd_builder.py": {
+    "statements": 556,
+    "missed": 307
+   },
+   "help.py": {
+    "statements": 56,
+    "missed": 43
+   },
+   "jsondb_parser.py": {
+    "statements": 477,
+    "missed": 84
+   },
+   "kwargs_options.py": {
+    "statements": 31,
+    "missed": 5
+   },
+   "tools.py": {
+    "statements": 638,
+    "missed": 25
+   },
+   "visu_bokeh.py": {
+    "statements": 745,
+    "missed": 40
+   },
+   "visu_folium.py": {
+    "statements": 37,
+    "missed": 37
+   },
+   "visu_matplotlib.py": {
+    "statements": 310,
+    "missed": 38
+   },
+   "visualizer.py": {
+    "statements": 250,
+    "missed": 34
+   }
+  }
+ },
+ "tests": {
+  "tests/test_banner.py": {
+   "offline": 36,
+   "network": 0,
+   "about": "Unit tests for pyvoa._banner."
+  },
+  "tests/test_charts.py": {
+   "offline": 52,
+   "network": 0,
+   "about": "Draw every chart for real, offline, and write it to a file."
+  },
+  "tests/test_docstrings.py": {
+   "offline": 64,
+   "network": 0,
+   "about": "Consistency of the docstrings with the code they document."
+  },
+  "tests/test_front.py": {
+   "offline": 64,
+   "network": 0,
+   "about": null
+  },
+  "tests/test_geo.py": {
+   "offline": 78,
+   "network": 0,
+   "about": "Offline unit tests for pyvoa.geo."
+  },
+  "tests/test_geopd_builder.py": {
+   "offline": 8,
+   "network": 0,
+   "about": "Offline tests of the population normalisation, GPDBuilder.normbypop()."
+  },
+  "tests/test_js.py": {
+   "offline": 23,
+   "network": 0,
+   "about": "The bokeh callbacks of pyvoa/js/, run in node."
+  },
+  "tests/test_jsondb_parser.py": {
+   "offline": 66,
+   "network": 0,
+   "about": "Unit tests for pyvoa.jsondb_parser."
+  },
+  "tests/test_network.py": {
+   "offline": 0,
+   "network": 48,
+   "about": "Tests that genuinely reach upstream servers."
+  },
+  "tests/test_packaging.py": {
+   "offline": 2,
+   "network": 0,
+   "about": "The files the package reads at run time are in the wheel."
+  },
+  "tests/test_paper.py": {
+   "offline": 28,
+   "network": 0,
+   "about": "Consistency between the software paper and the code it describes."
+  },
+  "tests/test_readme.py": {
+   "offline": 9,
+   "network": 0,
+   "about": "Consistency between README.md and the catalogue it advertises."
+  },
+  "tests/test_sources.py": {
+   "offline": 0,
+   "network": 115,
+   "about": "Every shipped database, against a direct read of the files it is parsed from."
+  },
+  "tests/test_tools.py": {
+   "offline": 186,
+   "network": 0,
+   "about": "Unit tests for pyvoa.tools."
+  },
+  "tests/test_visualizer.py": {
+   "offline": 23,
+   "network": 0,
+   "about": "Offline tests of the chart dispatcher, AllVisu."
+  }
+ },
+ "not_passed": [
+  {
+   "outcome": "skipped",
+   "test": "tests/test_paper.py",
+   "reason": "S4 not measured yet: make -C paper performance"
+  },
+  {
+   "outcome": "xfailed",
+   "test": "tests/test_paper.py::test_within_softwarex_word_limit",
+   "reason": "over 4000 words until the final cut of the revision (A0.5)"
+  }
+ ]
+}

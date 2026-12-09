@@ -300,6 +300,57 @@ def test_s4_is_written_from_its_report() -> None:
     )
 
 
+def _tests_report():
+    """Import ``paper/tests_report.py``, the writer of Supplementary Material S5."""
+    sys.path.insert(0, str(ROOT / "paper"))
+    try:
+        import tests_report
+    finally:
+        sys.path.remove(str(ROOT / "paper"))
+    return tests_report
+
+
+def test_s5_is_written_from_its_report() -> None:
+    """Supplementary Material S5 is the JSON ``paper/tests_report.py`` keeps.
+
+    Reviewers ask for the results of the tests of the release, in a report
+    that outlives the CI (R1.5, R2.1, R3.5, R4.6, R6.8). ``make -C paper
+    tests RUN=<id>`` reads the run of the CI on the commit of the release
+    and keeps what its logs say; the test fails when the Markdown was edited
+    by hand, or no longer follows the JSON, or when the run is not that of
+    the release the paper describes.
+    """
+    import json
+
+    tests_report = _tests_report()
+    report = json.loads(tests_report.REPORT.read_text(encoding="utf-8"))
+    assert tests_report.SORTIE.read_text(encoding="utf-8") == tests_report.text(report), (
+        "S5 differs from its JSON: run python paper/tests_report.py --md"
+    )
+    source = (ROOT / "pyvoa" / "__version__.py").read_text(encoding="utf-8")
+    version = re.search(r"__version__\s*=\s*['\"]([^'\"]+)", source).group(1)
+    assert report["run"]["tag"] == f"v{version}", (
+        f"S5 reports the CI of {report['run']['tag']}, not of v{version}: run make -C paper tests"
+    )
+    assert report["run"]["conclusion"] == "success"
+
+
+def test_the_tests_the_paper_states_are_those_of_s5(body: str) -> None:
+    """The figures section 3 gives for the tests of the release are those of S5."""
+    import json
+
+    tests_report = _tests_report()
+    t = tests_report.totals(json.loads(tests_report.REPORT.read_text(encoding="utf-8")))
+    assert t["coverage_min"] == t["coverage_max"], "the coverage differs between Python versions"
+    text = " ".join(body.split())
+    for claim in (
+        f"{t['offline_passed']} offline tests pass on {t['configurations']} configurations",
+        f"line coverage of {t['coverage_min']}\\%",
+        f"{t['network_passed']} network tests",
+    ):
+        assert claim in text, f"the manuscript does not say {claim!r}, as S5 does"
+
+
 def _agreement():
     """Import ``paper/agreement.py``, the writer of Supplementary Material S3."""
     sys.path.insert(0, str(ROOT / "paper"))
