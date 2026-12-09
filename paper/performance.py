@@ -57,8 +57,19 @@ nothing, whereas ``tracemalloc`` slows the allocations it traces several
 times over. It is a peak, never lowered: the increase over a step is a lower
 bound of what the step needed above what preceded it.
 
-Run it on a machine at rest (no other heavy process: the load average is
-recorded at the start and at the end), on mains power. Standard library only
+Each measurement also records the CPU time of its process over the step
+(``time.process_time``, every thread, user and system): divided by the
+elapsed time, it tells a step that computed (near 1, above 1 when a library
+uses several threads) from one that waited, for the network or for a core.
+Before each process the parent records the load average, and, around it, the
+share of time some task of the system waited for a core (the ``some`` line of
+``/proc/pressure/cpu``, Linux only): near 0 when the machine was at rest.
+
+Run it on a machine at rest, on mains power: the machine, its power supply
+and power profile, the load and the pressure are recorded, so that two runs
+can be compared, or set apart. A first load on an empty cache is reported
+twice, whole and without its downloads: what the downloads take depends on
+the archive and the network, the rest on the machine. Standard library only
 at import: the consistency job of the CI imports it with pytest alone.
 
 Project : pyvoa
@@ -152,9 +163,10 @@ def child(step, db, output, folder):
 
     def timed(f):
         before = peak()
-        t0 = time.perf_counter()
+        c0, t0 = time.process_time(), time.perf_counter()
         f()
-        return {'s': time.perf_counter() - t0, 'peak_mib': peak(), 'peak_rise_mib': peak() - before}
+        return {'s': time.perf_counter() - t0, 'cpu_s': time.process_time() - c0,
+                'peak_mib': peak(), 'peak_rise_mib': peak() - before}
 
     if step in ('cold', 'parse', 'pickles'):
         res['measure'] = timed(lambda: pf.setwhom(db, reload=step != 'pickles'))
@@ -227,8 +239,63 @@ def version(package):
         return None
 
 
+def read(path):
+    """Return the stripped text of a file of the system, or None if it cannot be read."""
+    try:
+        return Path(path).read_text(encoding='utf-8').strip()
+    except OSError:
+        return None
+
+
+def cpu_stall():
+    """Return the seconds some task of the system has waited for a core since boot.
+
+    The ``total`` of the ``some`` line of ``/proc/pressure/cpu`` (Linux 4.20
+    and later, microseconds), or None where the system does not give it.
+    """
+    for line in (read('/proc/pressure/cpu') or '').splitlines():
+        if line.startswith('some'):
+            return int(line.rsplit('total=', 1)[1]) / 1e6
+    return None
+
+
+def power():
+    """Return the power supply, the CPU frequency governor and the power profile (Linux)."""
+    supplies = Path('/sys/class/power_supply')
+    mains = None
+    if supplies.is_dir():
+        online = [read(d / 'online') for d in supplies.iterdir()
+                  if read(d / 'type') == 'Mains']
+        mains = None if not online else any(o == '1' for o in online)
+    profile = read('/sys/firmware/acpi/platform_profile')
+    if profile is None and shutil.which('powerprofilesctl'):
+        profile = subprocess.run(['powerprofilesctl', 'get'], capture_output=True, text=True,
+                                 check=False).stdout.strip() or None
+    return {'mains': mains,
+            'governor': read('/sys/devices/system/cpu/cpu0/cpufreq/scaling_governor'),
+            'profile': profile}
+
+
+def installed():
+    """Return where the pyvoa measured comes from: a wheel, an editable checkout, an index."""
+    code = ('import importlib.metadata as m, json\n'
+            'd = m.distribution("pyvoa")\n'
+            'u = json.loads(d.read_text("direct_url.json") or "{}")\n'
+            'print(json.dumps({"url": u.get("url"), '
+            '"editable": u.get("dir_info", {}).get("editable", False)}))')
+    out = subprocess.run([PYTHON, '-I', '-c', code], capture_output=True, text=True, check=False)
+    try:
+        u = json.loads(out.stdout)
+    except ValueError:
+        return None
+    if not u['url']:
+        return 'an index'
+    name = u['url'].rstrip('/').rsplit('/', 1)[-1]
+    return f"the checkout {name}, editable" if u['editable'] else name
+
+
 def machine():
-    """Return what the measurements depend on: hardware, system, versions, load."""
+    """Return what the measurements depend on: hardware, system, power, versions, load."""
     cpu = platform.processor()
     try:
         for line in Path('/proc/cpuinfo').read_text(encoding='utf-8').splitlines():
@@ -251,7 +318,8 @@ def machine():
         'ram_gib': round(ram, 1) if ram else None,
         'system': platform.platform(),
         'python': platform.python_version(),
-        'pyvoa': pyvoa, 'git': git,
+        'pyvoa': pyvoa, 'pyvoa_from': installed(), 'git': git,
+        'power': power(),
         'packages': {p: version(p) for p in ('pandas', 'geopandas', 'numpy', 'shapely', 'pyogrio',
                                              'pyproj', 'matplotlib', 'bokeh', 'requests')},
         'load_average': os.getloadavg() if hasattr(os, 'getloadavg') else None,
@@ -263,6 +331,8 @@ def launch(step, db, home, work, log):
     output = work / f'{db}-{step}-{time.time_ns()}.json'
     env = dict(os.environ, HOME=str(home), MPLCONFIGDIR=str(work / 'mpl'), MPLBACKEND='Agg',
                PYTHONHASHSEED='0')
+    load = os.getloadavg() if hasattr(os, 'getloadavg') else None
+    stall = cpu_stall()
     t0 = time.perf_counter()
     with open(log, 'a', encoding='utf-8') as journal:
         journal.write(f'\n===== {db} {step} HOME={home}\n')
@@ -282,6 +352,9 @@ def launch(step, db, home, work, log):
     else:
         res = {'step': step, 'resource': db, 'failed': code}
     res['process_s'] = total
+    res['load_before'] = load
+    after = cpu_stall()
+    res['cpu_pressure'] = None if stall is None or after is None else (after - stall) / total
     print(f'  {db:12} {step:16} ' +
           (f"{res['measure']['s']:8.2f} s  peak {res['measure']['peak_mib']:7.0f} MiB"
            if 'measure' in res else f'FAILED ({code}), see {log}'), flush=True)
@@ -347,6 +420,11 @@ def summary(results):
         s = out.setdefault(db, {}).setdefault(step, {})
         s['s'] = stats([r['measure']['s'] for r in rs])
         s['peak_mib'] = stats([r['measure']['peak_mib'] for r in rs])
+        s['cpu_ratio'] = stats([r['measure']['cpu_s'] / r['measure']['s'] for r in rs
+                                if 'cpu_s' in r['measure']])
+        s['load_before'] = stats([r['load_before'][0] for r in rs if r.get('load_before')])
+        s['cpu_pressure'] = stats([r['cpu_pressure'] for r in rs
+                                   if r.get('cpu_pressure') is not None])
         s['import_s'] = stats([r['import_s'] for r in rs])
         s['peak_import_mib'] = stats([r['peak_import_mib'] for r in rs])
         if 'second' in rs[0]:
@@ -355,6 +433,7 @@ def summary(results):
             s['write_s'] = stats([r['write']['s'] for r in rs])
         if step == 'cold':
             s['download_s'] = stats([r['downloads']['s'] for r in rs])
+            s['without_downloads_s'] = stats([r['measure']['s'] - r['downloads']['s'] for r in rs])
             s['mib_downloaded'] = stats([r['downloads']['bytes'] / 2**20 for r in rs])
             s['mib_per_s'] = stats([r['downloads']['bytes'] / 2**20 / r['downloads']['s']
                                     for r in rs if r['downloads']['s'] > 0])
@@ -376,6 +455,15 @@ def fmt(r, digits=2):
     return f"{r['median']:.{digits}f} [{r['min']:.{digits}f}–{r['max']:.{digits}f}]"
 
 
+def span(values, digits=2):
+    """Format the range of ``values`` as 'min–max', or '–' when there is none."""
+    values = [v for v in values if v is not None]
+    if not values:
+        return '–'
+    lo, hi = min(values), max(values)
+    return f'{lo:.{digits}f}' if f'{lo:.{digits}f}' == f'{hi:.{digits}f}' else f'{lo:.{digits}f}–{hi:.{digits}f}'
+
+
 def text(report):
     """Return S4 as Markdown.
 
@@ -388,51 +476,111 @@ def text(report):
     Returns
     -------
     str
-        The machine, the method, the size of each resource, the time and the
-        memory of each step, and how to reproduce it.
+        The pyvoa measured, the machine and its state, the method, a summary
+        by resource that sets the downloads apart, the size of each resource,
+        the time and the memory of each step, and how to reproduce it.
     """
-    m, p, syn = report['machine'], report['protocol'], report['summary']
+    m, p, syn, res = report['machine'], report['protocol'], report['summary'], report['results']
+    ok = [r for r in res if 'measure' in r]
     packages = ', '.join(f'{k} {v}' for k, v in m['packages'].items() if v)
 
     def load(x):
         return ', '.join(f'{v:.2f}' for v in x) if x else 'not recorded'
+
+    def median(e, key):
+        return e[key]['median'] if e and e.get(key) else None
+
+    pw = m.get('power') or {}
+    supply = {True: 'on mains power', False: 'on battery'}.get(pw.get('mains'), 'power supply not recorded')
+    state = [supply]
+    if pw.get('governor'):
+        state.append(f"CPU frequency governor `{pw['governor']}`")
+    if pw.get('profile'):
+        state.append(f"power profile `{pw['profile']}`")
+    pressure = [r['cpu_pressure'] for r in ok if r.get('cpu_pressure') is not None]
+    ratios = {kind: [r['measure']['cpu_s'] / r['measure']['s'] for r in ok
+                     if 'cpu_s' in r['measure'] and (r['step'] == 'cold') == (kind == 'cold')]
+              for kind in ('cold', 'other')}
+    loads = [r['load_before'][0] for r in ok if r.get('load_before')]
+    source = f", installed from {m['pyvoa_from']}" if m.get('pyvoa_from') else ''
+
     out = ['# Supplementary Material S4: execution time and memory', '',
-           (f"pyvoa {m['pyvoa']} (`{m['git']}`), measured on {m['date'][:10]} on "
-            f"{m['cpu']}, {m['cores']} logical cores, {m['ram_gib']} GiB of memory, "
-            f"{m['system']}; Python {m['python']}, {packages}. Load average over 1, 5 and "
-            f"15 minutes: {load(m['load_average'])} at the start, "
-            f"{load(m.get('load_average_end'))} at the end."), '',
-           (f"Each step runs in a fresh process, one after the other, with its own "
-            f"home folder, so that the cache of pyvoa is the one the step needs: empty "
-            f"for `cold`, full for the others. `cold` is repeated {p['cold']} times, "
-            f"each on a new empty cache, the other steps {p['repetitions']} times; a "
-            f"cell gives the median and, in brackets, the minimum and the maximum. "
-            f"Times are in seconds, memory in MiB: the peak resident set size of the "
-            f"process (`ru_maxrss`), which counts the allocations of the geospatial "
-            f"libraries too."), '',
-           ('- `cold`: `setwhom(db, reload=True)` on an empty cache: the geography and '
-            'the data downloaded from the Zenodo archive, parsed, the tables saved;'),
-           '- `parse`: the same on a full cache: the stored files checked and parsed again;',
-           '- `pickles`: `setwhom(db, reload=False)`: the saved tables read back;',
-           f"- `get`: `{p['calls']['get']}`;",
-           f"- `plot-<vis>`: `{p['calls']['plot']}`, under matplotlib or bokeh;",
-           f"- `hist-<vis>`: `{p['calls']['hist']}`;",
-           f"- `map-<vis>`: `{p['calls']['map']}`, without background tiles.", '',
-           ('For a call, *second call* is the same call again in the same process, and '
-            '*writing* the time `savefig` takes: a PNG under matplotlib, which renders '
-            'the figure, an HTML page under bokeh, which only serialises it.'), '',
-           '## The resources', '',
-           '| Resource | Rows | Locations | Indicators | Period | Downloaded (MiB) | Table (MiB) |',
-           '|---|---:|---:|---:|---|---:|---:|']
+           (f"pyvoa {m['pyvoa']}{source}, measured on {m['date'][:10]} by "
+            f"`paper/performance.py` (`{m['git']}`)."), '',
+           '## The machine and its state', '',
+           (f"{m['cpu']}, {m['cores']} logical cores, {m['ram_gib']} GiB of memory, "
+            f"{m['system']}; {', '.join(state)}. Python {m['python']}, {packages}."), '',
+           (f"Load average over 1, 5 and 15 minutes: {load(m['load_average'])} at the "
+            f"start, {load(m.get('load_average_end'))} at the end; over 1 minute, before "
+            f"each process: {span(loads)}.")]
+    if pressure:
+        out.append(f"Share of the time some task of the system waited for a core, "
+                   f"during each process (`/proc/pressure/cpu`): median "
+                   f"{100 * statistics.median(pressure):.1f} %, at most {100 * max(pressure):.1f} %.")
+    if ratios['other']:
+        out.append(f"CPU time of the process over elapsed time, during the step: "
+                   f"{span(ratios['other'])} for the steps on a full cache, "
+                   f"{span(ratios['cold'])} for a first load, which waits for the network.")
+    out += ['',
+            '## The method', '',
+            (f"Each step runs in a fresh process, one after the other, with its own "
+             f"home folder, so that the cache of pyvoa is the one the step needs: empty "
+             f"for `cold`, full for the others. `cold` is repeated {p['cold']} times, "
+             f"each on a new empty cache, the other steps {p['repetitions']} times; a "
+             f"cell gives the median and, in brackets, the minimum and the maximum. "
+             f"Times are in seconds, memory in MiB: the peak resident set size of the "
+             f"process (`ru_maxrss`), which counts the allocations of the geospatial "
+             f"libraries too."), '',
+            ('- `cold`: `setwhom(db, reload=True)` on an empty cache: the geography and '
+             'the data downloaded from the Zenodo archive, parsed, the tables saved;'),
+            '- `parse`: the same on a full cache: the stored files checked and parsed again;',
+            '- `pickles`: `setwhom(db, reload=False)`: the saved tables read back;',
+            f"- `get`: `{p['calls']['get']}`;",
+            f"- `plot-<vis>`: `{p['calls']['plot']}`, under matplotlib or bokeh;",
+            f"- `hist-<vis>`: `{p['calls']['hist']}`;",
+            f"- `map-<vis>`: `{p['calls']['map']}`, without background tiles.", '',
+            ('For a call, *second call* is the same call again in the same process, and '
+             '*writing* the time `savefig` takes: a PNG under matplotlib, which renders '
+             'the figure, an HTML page under bokeh, which only serialises it. '
+             '*CPU / time* is the CPU time of the process over the elapsed time of the '
+             'step: near 1 for a step that computed, below for one that waited.'), '',
+            '## Summary', '',
+            ('Medians. A first load on an empty cache is set apart in its downloads, '
+             'which depend on the archive and the network, and the rest, which depends '
+             'on the machine. *A call* is the range of the medians of the first `get`, '
+             '`plot`, `hist` and `map`, under both libraries; *peak memory* the highest '
+             'median over the steps.'), '',
+            ('| Resource | Rows | Downloaded (MiB) | Downloads (s) | Throughput (MiB/s) '
+             '| First load without downloads (s) | Parsing again (s) | Reading back (s) '
+             '| A call (s) | Peak memory (MiB) |'),
+            '|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|']
+    for db, s in syn.items():
+        c = s.get('cold', {})
+        if 's' not in c:
+            continue
+        calls = [median(s.get(k), 's') for k in CALLS]
+        peaks = [median(e, 'peak_mib') for e in s.values()]
+        out.append(f"| `{db}` | {c['size']['rows']:,} | {median(c, 'mib_downloaded'):.1f} | "
+                   f"{median(c, 'download_s'):.2f} | {median(c, 'mib_per_s'):.1f} | "
+                   f"{median(c, 'without_downloads_s'):.2f} | "
+                   f"{fmt(s.get('parse', {}).get('s')).split(' ')[0]} | "
+                   f"{fmt(s.get('pickles', {}).get('s')).split(' ')[0]} | {span(calls)} | "
+                   f"{max(v for v in peaks if v is not None):.0f} |")
+    out += ['', '## The resources', '',
+            '| Resource | Rows | Locations | Indicators | Period | Downloaded (MiB) | Table (MiB) |',
+            '|---|---:|---:|---:|---|---:|---:|']
     for db, s in syn.items():
         t = s.get('cold', {}).get('size')
         if t:
             out.append(f"| `{db}` | {t['rows']:,} | {t['locations']} | {t['indicators']} | "
                        f"{t['first_date']} – {t['last_date']} | "
                        f"{s['cold']['cache']['mib_downloaded']:.1f} | {t['table_mib']:.1f} |")
-    out += ['', '## Time and memory', '',
-            ('| Resource | Step | Time (s) | Second call (s) | Writing (s) | Peak memory (MiB) '
-             '| Import (s) | Peak after import (MiB) |'),
+    out += ['', '## Time and memory, step by step', '',
+            (f"In every process, `import pyvoa.front` takes "
+             f"{span([r['import_s'] for r in ok])} s and leaves a peak of "
+             f"{span([r['peak_import_mib'] for r in ok], 0)} MiB, before the step."), '',
+            ('| Resource | Step | Time (s) | Downloads (s) | CPU / time | Second call (s) '
+             '| Writing (s) | Peak memory (MiB) |'),
             '|---|---|---|---|---|---|---|---|']
     for db, s in syn.items():
         for step in STEPS:
@@ -443,24 +591,21 @@ def text(report):
                 out.append(f"| `{db}` | {step} | failed ×{e.get('failures')} | | | | | |")
                 continue
             note = ''
-            if step == 'cold':
-                note = (f" (downloads {fmt(e['download_s'])}: {fmt(e['mib_downloaded'], 1)} MiB "
-                        f"at {fmt(e['mib_per_s'], 1)} MiB/s)")
             if e.get('reparsed'):
                 note = ' (parsed again: no saved table)'
             if e.get('failures'):
                 note += f" ({e['failures']} failed)"
-            out.append(f"| `{db}` | {step} | {fmt(e['s'])}{note} | {fmt(e.get('second_s'))} | "
-                       f"{fmt(e.get('write_s'))} | {fmt(e['peak_mib'], 0)} | {fmt(e['import_s'])} | "
-                       f"{fmt(e['peak_import_mib'], 0)} |")
+            out.append(f"| `{db}` | {step} | {fmt(e['s'])}{note} | {fmt(e.get('download_s'))} | "
+                       f"{fmt(e.get('cpu_ratio'))} | {fmt(e.get('second_s'))} | "
+                       f"{fmt(e.get('write_s'))} | {fmt(e['peak_mib'], 0)} |")
     out += ['', 'The locations `plot()` draws, for each resource:', '']
     out += [f"- `{db}`: " + ', '.join(s['plot-matplotlib']['locations']) + '.'
             for db, s in syn.items() if s.get('plot-matplotlib', {}).get('locations')]
     out += ['', '## Reproducing it', '', '```bash', 'make -C paper performance', '```', '',
-            ('About twenty minutes and 0.9 GiB downloaded from Zenodo for the five '
+            ('About fifteen minutes and 0.9 GiB downloaded from Zenodo for the five '
              'resources; `python paper/performance.py --resources <db> ... --repetitions '
-             '<n> --cold <n>` measures fewer. The user\'s own cache is neither read nor '
-             'written.'), '']
+             '<n> --cold <n>` measures fewer, `--md` writes this page again from its '
+             'JSON. The user\'s own cache is neither read nor written.'), '']
     return '\n'.join(out)
 
 
