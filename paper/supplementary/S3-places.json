@@ -1,0 +1,2710 @@
+{
+ "run": {
+  "pyvoa": "1.1.0",
+  "mode": "archive",
+  "pandas": "3.0.2",
+  "python": "3.12.3",
+  "date": "2026-12-09",
+  "rtol": 1e-06
+ },
+ "resources": {
+  "covid19india": {
+   "granularity": "region",
+   "mode": "name",
+   "indicators": [
+    "tot_deaths",
+    "tot_cases",
+    "tot_recovered",
+    "tot_test"
+   ],
+   "indicators_missing": [],
+   "rows": 16060,
+   "rows_left_out": 529,
+   "rows_no_place": 0,
+   "rows_no_date": 0,
+   "identifiers": 34,
+   "identifiers_matched": 34,
+   "left_out_identifiers": [
+    "India",
+    "State Unassigned"
+   ],
+   "left_out_but_matched": [],
+   "unmatched": {},
+   "ambiguous": {},
+   "units": 34,
+   "units_with_pyvoa_values": 34,
+   "units_with_raw_rows": 34,
+   "units_pyvoa_without_raw": [],
+   "units_several_identifiers": {},
+   "summed_subunits": [],
+   "merge": {},
+   "pycountry_check": null,
+   "negative_control": {
+    "swapped": [
+     "Kerala",
+     "Delhi"
+    ],
+    "pairs": 136,
+    "identical": 128,
+    "differing": 8
+   },
+   "pairs": 136,
+   "identical": 136,
+   "values_compared": 57929,
+   "largest_gap": 0.0,
+   "presence": {
+    "pyvoa_only": 0,
+    "raw_only": 0,
+    "incomplete": 0
+   },
+   "per_indicator": {
+    "tot_deaths": {
+     "pairs": 34,
+     "identical": 34,
+     "values": 14634,
+     "gap": 0.0
+    },
+    "tot_cases": {
+     "pairs": 34,
+     "identical": 34,
+     "values": 14634,
+     "gap": 0.0
+    },
+    "tot_recovered": {
+     "pairs": 34,
+     "identical": 34,
+     "values": 14634,
+     "gap": 0.0
+    },
+    "tot_test": {
+     "pairs": 34,
+     "identical": 34,
+     "values": 14027,
+     "gap": 0.0
+    }
+   },
+   "differing_pairs": 0,
+   "differences": [],
+   "matching": {
+    "Andaman and Nicobar": "IN.AN",
+    "Andhra Pradesh": "IN.AP",
+    "Arunachal Pradesh": "IN.AR",
+    "Assam": "IN.AS",
+    "Bihar": "IN.BR",
+    "Chandigarh": "IN.CH",
+    "Chhattisgarh": "IN.CT",
+    "Dadra and Nagar Haveli and Daman and Diu": "IN.DH",
+    "Delhi": "IN.DL",
+    "Goa": "IN.GA",
+    "Gujarat": "IN.GJ",
+    "Haryana": "IN.HR",
+    "Himachal Pradesh": "IN.HP",
+    "India": null,
+    "Jammu and Kashmir": "IN.JK",
+    "Jharkhand": "IN.JH",
+    "Karnataka": "IN.KA",
+    "Kerala": "IN.KL",
+    "Lakshadweep": "IN.LD",
+    "Madhya Pradesh": "IN.MP",
+    "Maharashtra": "IN.MH",
+    "Manipur": "IN.MN",
+    "Meghalaya": "IN.ML",
+    "Mizoram": "IN.MZ",
+    "Nagaland": "IN.NL",
+    "Odisha": "IN.OR",
+    "Puducherry": "IN.PY",
+    "Punjab": "IN.PB",
+    "Rajasthan": "IN.RJ",
+    "Sikkim": "IN.SK",
+    "State Unassigned": null,
+    "Tamil Nadu": "IN.TN",
+    "Tripura": "IN.TR",
+    "Uttar Pradesh": "IN.UP",
+    "Uttaranchal": "IN.UT",
+    "West Bengal": "IN.WB"
+   },
+   "seconds_parse": 2.9,
+   "seconds": 3.6
+  },
+  "covidtracking": {
+   "granularity": "subregion",
+   "mode": "code",
+   "indicators": [
+    "tot_deaths",
+    "tot_hosp",
+    "cur_hosp",
+    "tot_icu",
+    "cur_icu",
+    "tot_neg_test",
+    "tot_pos_test",
+    "tot_onVentilator",
+    "cur_onVentilator",
+    "tot_test"
+   ],
+   "indicators_missing": [],
+   "rows": 20780,
+   "rows_left_out": 0,
+   "rows_no_place": 0,
+   "rows_no_date": 0,
+   "identifiers": 56,
+   "identifiers_matched": 56,
+   "left_out_identifiers": [],
+   "left_out_but_matched": [],
+   "unmatched": {},
+   "ambiguous": {},
+   "units": 56,
+   "units_with_pyvoa_values": 56,
+   "units_with_raw_rows": 56,
+   "units_pyvoa_without_raw": [],
+   "units_several_identifiers": {},
+   "summed_subunits": [],
+   "merge": {},
+   "pycountry_check": null,
+   "negative_control": {
+    "swapped": [
+     "KS",
+     "IN"
+    ],
+    "pairs": 399,
+    "identical": 379,
+    "differing": 20
+   },
+   "pairs": 398,
+   "identical": 398,
+   "values_compared": 129988,
+   "largest_gap": 0.0,
+   "presence": {
+    "pyvoa_only": 0,
+    "raw_only": 0,
+    "incomplete": 0
+   },
+   "per_indicator": {
+    "tot_deaths": {
+     "pairs": 56,
+     "identical": 56,
+     "values": 19930,
+     "gap": 0.0
+    },
+    "tot_hosp": {
+     "pairs": 40,
+     "identical": 40,
+     "values": 12382,
+     "gap": 0.0
+    },
+    "cur_hosp": {
+     "pairs": 54,
+     "identical": 54,
+     "values": 17339,
+     "gap": 0.0
+    },
+    "tot_icu": {
+     "pairs": 13,
+     "identical": 13,
+     "values": 3789,
+     "gap": 0.0
+    },
+    "cur_icu": {
+     "pairs": 43,
+     "identical": 43,
+     "values": 11636,
+     "gap": 0.0
+    },
+    "tot_neg_test": {
+     "pairs": 40,
+     "identical": 40,
+     "values": 13290,
+     "gap": 0.0
+    },
+    "tot_pos_test": {
+     "pairs": 56,
+     "identical": 56,
+     "values": 20592,
+     "gap": 0.0
+    },
+    "tot_onVentilator": {
+     "pairs": 4,
+     "identical": 4,
+     "values": 1290,
+     "gap": 0.0
+    },
+    "cur_onVentilator": {
+     "pairs": 36,
+     "identical": 36,
+     "values": 9126,
+     "gap": 0.0
+    },
+    "tot_test": {
+     "pairs": 56,
+     "identical": 56,
+     "values": 20614,
+     "gap": 0.0
+    }
+   },
+   "differing_pairs": 0,
+   "differences": [],
+   "matching": {},
+   "seconds_parse": 3.8,
+   "seconds": 5.1
+  },
+  "dgs": {
+   "granularity": "region",
+   "mode": "name",
+   "indicators": [
+    "cur_cases_14d"
+   ],
+   "indicators_missing": [],
+   "rows": 20944,
+   "rows_left_out": 0,
+   "rows_no_place": 0,
+   "rows_no_date": 0,
+   "identifiers": 20,
+   "identifiers_matched": 20,
+   "left_out_identifiers": [],
+   "left_out_but_matched": [],
+   "unmatched": {},
+   "ambiguous": {},
+   "units": 22,
+   "units_with_pyvoa_values": 20,
+   "units_with_raw_rows": 20,
+   "units_pyvoa_without_raw": [],
+   "units_several_identifiers": {},
+   "summed_subunits": [
+    "concelho"
+   ],
+   "merge": {},
+   "pycountry_check": null,
+   "negative_control": {
+    "swapped": [
+     "AVEIRO",
+     "Azores"
+    ],
+    "pairs": 20,
+    "identical": 18,
+    "differing": 2
+   },
+   "pairs": 20,
+   "identical": 20,
+   "values_compared": 1360,
+   "largest_gap": 0.0,
+   "presence": {
+    "pyvoa_only": 0,
+    "raw_only": 0,
+    "incomplete": 0
+   },
+   "per_indicator": {
+    "cur_cases_14d": {
+     "pairs": 20,
+     "identical": 20,
+     "values": 1360,
+     "gap": 0.0
+    }
+   },
+   "differing_pairs": 0,
+   "differences": [],
+   "matching": {
+    "AVEIRO": "PT.AV",
+    "Azores": "PT.AC",
+    "BEJA": "PT.BE",
+    "BRAGA": "PT.BR",
+    "BRAGANÇA": "PT.BA",
+    "CASTELO BRANCO": "PT.CB",
+    "COIMBRA": "PT.CO",
+    "FARO": "PT.FA",
+    "GUARDA": "PT.GU",
+    "LEIRIA": "PT.LE",
+    "LISBOA": "PT.LI",
+    "MADEIRA": "PT.MA",
+    "PORTALEGRE": "PT.PA",
+    "PORTO": "PT.PO",
+    "SANTARÉM": "PT.SA",
+    "SETÚBAL": "PT.SE",
+    "VIANA DO CASTELO": "PT.VC",
+    "VILA REAL": "PT.VR",
+    "VISEU": "PT.VI",
+    "ÉVORA": "PT.EV"
+   },
+   "seconds_parse": 5.6,
+   "seconds": 6.0
+  },
+  "dpc": {
+   "granularity": "region",
+   "mode": "name",
+   "indicators": [
+    "tot_cases",
+    "tot_deaths"
+   ],
+   "indicators_missing": [],
+   "rows": 37401,
+   "rows_left_out": 0,
+   "rows_no_place": 0,
+   "rows_no_date": 0,
+   "identifiers": 20,
+   "identifiers_matched": 20,
+   "left_out_identifiers": [],
+   "left_out_but_matched": [],
+   "unmatched": {},
+   "ambiguous": {},
+   "units": 20,
+   "units_with_pyvoa_values": 20,
+   "units_with_raw_rows": 20,
+   "units_pyvoa_without_raw": [],
+   "units_several_identifiers": {},
+   "summed_subunits": [],
+   "merge": {},
+   "pycountry_check": null,
+   "negative_control": {
+    "swapped": [
+     "Abruzzo",
+     "Basilicata"
+    ],
+    "pairs": 40,
+    "identical": 36,
+    "differing": 4
+   },
+   "pairs": 40,
+   "identical": 40,
+   "values_compared": 71240,
+   "largest_gap": 0.0,
+   "presence": {
+    "pyvoa_only": 0,
+    "raw_only": 0,
+    "incomplete": 0
+   },
+   "per_indicator": {
+    "tot_cases": {
+     "pairs": 20,
+     "identical": 20,
+     "values": 35620,
+     "gap": 0.0
+    },
+    "tot_deaths": {
+     "pairs": 20,
+     "identical": 20,
+     "values": 35620,
+     "gap": 0.0
+    }
+   },
+   "differing_pairs": 0,
+   "differences": [],
+   "matching": {
+    "Abruzzo": "13",
+    "Basilicata": "17",
+    "Calabria": "18",
+    "Campania": "15",
+    "Emilia-Romagna": "08",
+    "Friuli Venezia Giulia": "06",
+    "Lazio": "12",
+    "Liguria": "07",
+    "Lombardia": "03",
+    "Marche": "11",
+    "Molise": "14",
+    "Piemonte": "01",
+    "Puglia": "16",
+    "Sardegna": "20",
+    "Sicilia": "19",
+    "Toscana": "09",
+    "Trentino-Alto Adige": "04",
+    "Umbria": "10",
+    "Valle d'Aosta": "02",
+    "Veneto": "05"
+   },
+   "seconds_parse": 5.3,
+   "seconds": 6.4
+  },
+  "ebolardc": {
+   "granularity": "subregion",
+   "mode": "name",
+   "indicators": [
+    "tot_confirmed",
+    "tot_deaths",
+    "tot_suspected_cases",
+    "tot_suspected_deaths",
+    "tot_contacts_traced",
+    "cur_confirmed",
+    "cur_suspected_cases",
+    "cur_suspected_deaths",
+    "cur_hospitalised"
+   ],
+   "indicators_missing": [],
+   "rows": 18796,
+   "rows_left_out": 0,
+   "rows_no_place": 85,
+   "rows_no_date": 0,
+   "identifiers": 71,
+   "identifiers_matched": 71,
+   "left_out_identifiers": [],
+   "left_out_but_matched": [],
+   "unmatched": {},
+   "ambiguous": {},
+   "units": 519,
+   "units_with_pyvoa_values": 71,
+   "units_with_raw_rows": 71,
+   "units_pyvoa_without_raw": [],
+   "units_several_identifiers": {},
+   "summed_subunits": [],
+   "merge": {},
+   "pycountry_check": null,
+   "negative_control": {
+    "swapped": [
+     "Mongbwalu",
+     "Bunia"
+    ],
+    "pairs": 281,
+    "identical": 263,
+    "differing": 18
+   },
+   "pairs": 281,
+   "identical": 281,
+   "values_compared": 18489,
+   "largest_gap": 0.0,
+   "presence": {
+    "pyvoa_only": 0,
+    "raw_only": 0,
+    "incomplete": 0
+   },
+   "per_indicator": {
+    "tot_confirmed": {
+     "pairs": 70,
+     "identical": 70,
+     "values": 8844,
+     "gap": 0.0
+    },
+    "tot_deaths": {
+     "pairs": 71,
+     "identical": 71,
+     "values": 8771,
+     "gap": 0.0
+    },
+    "tot_suspected_cases": {
+     "pairs": 22,
+     "identical": 22,
+     "values": 163,
+     "gap": 0.0
+    },
+    "tot_suspected_deaths": {
+     "pairs": 20,
+     "identical": 20,
+     "values": 164,
+     "gap": 0.0
+    },
+    "tot_contacts_traced": {
+     "pairs": 13,
+     "identical": 13,
+     "values": 126,
+     "gap": 0.0
+    },
+    "cur_confirmed": {
+     "pairs": 35,
+     "identical": 35,
+     "values": 185,
+     "gap": 0.0
+    },
+    "cur_suspected_cases": {
+     "pairs": 22,
+     "identical": 22,
+     "values": 94,
+     "gap": 0.0
+    },
+    "cur_suspected_deaths": {
+     "pairs": 22,
+     "identical": 22,
+     "values": 107,
+     "gap": 0.0
+    },
+    "cur_hospitalised": {
+     "pairs": 6,
+     "identical": 6,
+     "values": 35,
+     "gap": 0.0
+    }
+   },
+   "differing_pairs": 0,
+   "differences": [],
+   "matching": {
+    "Adja": "CLBOGR4F3LJ",
+    "Alimbongo": "GLKY3WLKZTI",
+    "Ango": "RLPKZEGJZAS",
+    "Ariwara": "FM8IQJHDEYL",
+    "Aru": "V8PQFFAPUVL",
+    "Aungba": "DFCLTLEKLXJ",
+    "Bafwasende": "PLBZIOHNXFC",
+    "Bambu": "UC3GQWS8C0W",
+    "Beni": "MSG2MYMGHKV",
+    "Biena": "TTAXLLIPY8B",
+    "Boga": "RLADLFJZCH7",
+    "Boma Mangbetu": "QWBASNNFRFW",
+    "Bulu": "UCYAFBXBTO8",
+    "Bunia": "GPI6I83O7L6",
+    "Buta": "PGGZXV6O3IF",
+    "Butembo": "FOR0DRLQTDJ",
+    "Damas": "APDB8Z3WRXT",
+    "Drodro": "OIHGSXCZF6X",
+    "Dungu": "GKQFQB4CBWT",
+    "Fataki": "FDNWBFRJHKA",
+    "Ganga": "QU7AMTJHWLQ",
+    "Gety": "X8ZFJ7DJLRD",
+    "Goma": "T8TJGKVHKL3",
+    "Gombari": "H1DITCSOHRW",
+    "Isiro": "LW6NLTXQGCV",
+    "Jiba": "MGCXMRRVCZR",
+    "Kabondo": "AL5GBXZCGME",
+    "Kalunguta": "XOJ3DLZ68AJ",
+    "Kambala": "SKEKQLSULMP",
+    "Karisimbi": "RSAQEEEEZZL",
+    "Katwa": "WOJBEEPIZDY",
+    "Kayna": "ZLGC2OOESBS",
+    "Kibirizi": "OKMSKHNADPH",
+    "Kilo": "SBYWSSDZ3TJ",
+    "Komanda": "I2MTQY4NTMD",
+    "Kyondo": "AMGIV9H9C2I",
+    "Lita": "XGWCGHAZQTW",
+    "Logo": "QQGOQGSP1DW",
+    "Lolwa": "XP3Y1OXHZLJ",
+    "Lubero": "OTTGHEQSOTN",
+    "Lubunga (Tshopo)": "I9D1F9TGN33",
+    "Mabalako": "SVTAZQ9NVL0",
+    "Mahagi": "SENN0NUSKYN",
+    "Makiso Kisangani": "ZHIRX4Z487C",
+    "Mambasa": "RJHZCHL5GJQ",
+    "Mandima": "YPXUKTBTAPA",
+    "Mangala": "YTZMP8G33YJ",
+    "Mangobo": "WOWB7WBNUSN",
+    "Manguredjipa": "IYDB5GEWMDN",
+    "Masereka": "KQCMPBHKQ93",
+    "Miti Murhesa": "CXKCT53XXFK",
+    "Mongbwalu": "NV8TX681GJD",
+    "Musienene": "VOOLSNF0DDB",
+    "Mutwanga": "TNJFQDBXTWP",
+    "Nia Nia": "TWLAQWSUHEI",
+    "Nizi": "TCE5WAEW7FI",
+    "Nyankunde": "MGTAA8TFIFO",
+    "Oicha": "ZOOASHOZ4CZ",
+    "Pawa": "ZXQY9SZHMX5",
+    "Rimba": "A2AJCBWNJOK",
+    "Rungu": "EGOMVOVVUAP",
+    "Rwampara": "VPXN2NZNBXK",
+    "Tchomia": "RHJ4BTTD3I0",
+    "Tshopo": "IMKGSD6FVJC",
+    "Viadana": "JOXRJQ6ANPT",
+    "Vuhovi": "ESZ68SGXB5Y",
+    "Wamba": "ET5R8ZSN3GM",
+    "Wanierukula": "ROWLA1NBHEE",
+    "Wapinda": "CSVYALZJIET",
+    "Watsa": "MS2MBYLHKZL",
+    "Yakoma": "BOU7OGEKEP1"
+   },
+   "seconds_parse": 8.0,
+   "seconds": 9.8
+  },
+  "escovid19data": {
+   "granularity": "subregion",
+   "mode": "name",
+   "indicators": [
+    "tot_deaths",
+    "tot_cases",
+    "cur_cases",
+    "cur_hosp",
+    "tot_hosp",
+    "cur_icu",
+    "tot_recovered"
+   ],
+   "indicators_missing": [],
+   "rows": 52754,
+   "rows_left_out": 0,
+   "rows_no_place": 0,
+   "rows_no_date": 0,
+   "identifiers": 52,
+   "identifiers_matched": 52,
+   "left_out_identifiers": [],
+   "left_out_but_matched": [],
+   "unmatched": {},
+   "ambiguous": {},
+   "units": 52,
+   "units_with_pyvoa_values": 52,
+   "units_with_raw_rows": 52,
+   "units_pyvoa_without_raw": [],
+   "units_several_identifiers": {},
+   "summed_subunits": [],
+   "merge": {},
+   "pycountry_check": null,
+   "negative_control": {
+    "swapped": [
+     "Zaragoza",
+     "Teruel"
+    ],
+    "pairs": 250,
+    "identical": 238,
+    "differing": 12
+   },
+   "pairs": 250,
+   "identical": 250,
+   "values_compared": 158374,
+   "largest_gap": 0.0,
+   "presence": {
+    "pyvoa_only": 0,
+    "raw_only": 0,
+    "incomplete": 0
+   },
+   "per_indicator": {
+    "tot_deaths": {
+     "pairs": 52,
+     "identical": 52,
+     "values": 43065,
+     "gap": 0.0
+    },
+    "tot_cases": {
+     "pairs": 52,
+     "identical": 52,
+     "values": 26231,
+     "gap": 0.0
+    },
+    "cur_cases": {
+     "pairs": 28,
+     "identical": 28,
+     "values": 5710,
+     "gap": 0.0
+    },
+    "cur_hosp": {
+     "pairs": 52,
+     "identical": 52,
+     "values": 39387,
+     "gap": 0.0
+    },
+    "tot_hosp": {
+     "pairs": 11,
+     "identical": 11,
+     "values": 3551,
+     "gap": 0.0
+    },
+    "cur_icu": {
+     "pairs": 52,
+     "identical": 52,
+     "values": 39609,
+     "gap": 0.0
+    },
+    "tot_recovered": {
+     "pairs": 3,
+     "identical": 3,
+     "values": 821,
+     "gap": 0.0
+    }
+   },
+   "differing_pairs": 0,
+   "differences": [],
+   "matching": {
+    "Alacant": "03",
+    "Albacete": "02",
+    "Almería": "04",
+    "Araba": "01",
+    "Asturias": "33",
+    "Badajoz": "06",
+    "Barcelona": "08",
+    "Bizkaia": "48",
+    "Burgos": "09",
+    "Cantabria": "39",
+    "Castelló": "12",
+    "Ceuta": "51",
+    "Ciudad Real": "13",
+    "Cuenca": "16",
+    "Cáceres": "10",
+    "Cádiz": "11",
+    "Córdoba": "14",
+    "Gipuzcoa": "20",
+    "Girona": "17",
+    "Granada": "18",
+    "Guadalajara": "19",
+    "Huelva": "21",
+    "Huesca": "22",
+    "Illes Balears": "07",
+    "Jaén": "23",
+    "La Coruña": "15",
+    "La Rioja": "26",
+    "Las Palmas": "35",
+    "León": "24",
+    "Lleida": "25",
+    "Lugo": "27",
+    "Madrid": "28",
+    "Melilla": "52",
+    "Murcia": "30",
+    "Málaga": "29",
+    "Navarra": "31",
+    "Ourense": "32",
+    "Palencia": "34",
+    "Pontevedra": "36",
+    "Salamanca": "37",
+    "Santa Cruz de Tenerife": "38",
+    "Segovia": "40",
+    "Sevilla": "41",
+    "Soria": "42",
+    "Tarragona": "43",
+    "Teruel": "44",
+    "Toledo": "45",
+    "Valladolid": "47",
+    "València": "46",
+    "Zamora": "49",
+    "Zaragoza": "50",
+    "Ávila": "05"
+   },
+   "seconds_parse": 6.4,
+   "seconds": 9.1
+  },
+  "europa": {
+   "granularity": "country",
+   "mode": "code",
+   "indicators": [
+    "tot_deaths",
+    "tot_positive",
+    "cur_hosp",
+    "cur_icu"
+   ],
+   "indicators_missing": [],
+   "rows": 281346,
+   "rows_left_out": 0,
+   "rows_no_place": 0,
+   "rows_no_date": 0,
+   "identifiers": 214,
+   "identifiers_matched": 214,
+   "left_out_identifiers": [],
+   "left_out_but_matched": [],
+   "unmatched": {},
+   "ambiguous": {},
+   "units": 248,
+   "units_with_pyvoa_values": 214,
+   "units_with_raw_rows": 214,
+   "units_pyvoa_without_raw": [],
+   "units_several_identifiers": {},
+   "summed_subunits": [
+    "Region"
+   ],
+   "merge": {
+    "FRA": [
+     "GLP",
+     "MTQ",
+     "GUF",
+     "REU",
+     "MYT",
+     "PYF"
+    ],
+    "GBR": [
+     "JEY",
+     "GGY"
+    ]
+   },
+   "pycountry_check": null,
+   "negative_control": {
+    "swapped": [
+     "CHE",
+     "ITA"
+    ],
+    "pairs": 457,
+    "identical": 449,
+    "differing": 8
+   },
+   "pairs": 457,
+   "identical": 457,
+   "values_compared": 346479,
+   "largest_gap": 0.0,
+   "presence": {
+    "pyvoa_only": 0,
+    "raw_only": 0,
+    "incomplete": 0
+   },
+   "per_indicator": {
+    "tot_deaths": {
+     "pairs": 214,
+     "identical": 214,
+     "values": 165039,
+     "gap": 0.0
+    },
+    "tot_positive": {
+     "pairs": 214,
+     "identical": 214,
+     "values": 165536,
+     "gap": 0.0
+    },
+    "cur_hosp": {
+     "pairs": 15,
+     "identical": 15,
+     "values": 8412,
+     "gap": 0.0
+    },
+    "cur_icu": {
+     "pairs": 14,
+     "identical": 14,
+     "values": 7492,
+     "gap": 0.0
+    }
+   },
+   "differing_pairs": 0,
+   "differences": [],
+   "matching": {},
+   "seconds_parse": 17.2,
+   "seconds": 28.7
+  },
+  "govcy": {
+   "granularity": "country",
+   "mode": "code",
+   "indicators": [
+    "tot_deaths",
+    "tot_cases",
+    "cur_hosp",
+    "cur_icu"
+   ],
+   "indicators_missing": [],
+   "rows": 767,
+   "rows_left_out": 0,
+   "rows_no_place": 0,
+   "rows_no_date": 0,
+   "identifiers": 1,
+   "identifiers_matched": 1,
+   "left_out_identifiers": [],
+   "left_out_but_matched": [],
+   "unmatched": {},
+   "ambiguous": {},
+   "units": 1,
+   "units_with_pyvoa_values": 1,
+   "units_with_raw_rows": 1,
+   "units_pyvoa_without_raw": [],
+   "units_several_identifiers": {},
+   "summed_subunits": [],
+   "merge": {},
+   "pycountry_check": null,
+   "negative_control": null,
+   "pairs": 4,
+   "identical": 4,
+   "values_compared": 3038,
+   "largest_gap": 0.0,
+   "presence": {
+    "pyvoa_only": 0,
+    "raw_only": 0,
+    "incomplete": 0
+   },
+   "per_indicator": {
+    "tot_deaths": {
+     "pairs": 1,
+     "identical": 1,
+     "values": 767,
+     "gap": 0.0
+    },
+    "tot_cases": {
+     "pairs": 1,
+     "identical": 1,
+     "values": 767,
+     "gap": 0.0
+    },
+    "cur_hosp": {
+     "pairs": 1,
+     "identical": 1,
+     "values": 752,
+     "gap": 0.0
+    },
+    "cur_icu": {
+     "pairs": 1,
+     "identical": 1,
+     "values": 752,
+     "gap": 0.0
+    }
+   },
+   "differing_pairs": 0,
+   "differences": [],
+   "matching": {},
+   "seconds_parse": 2.9,
+   "seconds": 3.0
+  },
+  "imed": {
+   "granularity": "subregion",
+   "mode": "name",
+   "indicators": [
+    "tot_deaths",
+    "tot_cases"
+   ],
+   "indicators_missing": [],
+   "rows": 108080,
+   "rows_left_out": 5068,
+   "rows_no_place": 0,
+   "rows_no_date": 0,
+   "identifiers": 52,
+   "identifiers_matched": 52,
+   "left_out_identifiers": [
+    "ΑΥΤΟΒΟΥΛΩΣ",
+    "ΕΛΛΑΔΑ",
+    "ΚΡΟΥΑΖΙΕΡΟΠΛΟΙΟ",
+    "ΠΥΛΕΣ ΕΙΣΟΔΟΥ"
+   ],
+   "left_out_but_matched": [],
+   "unmatched": {},
+   "ambiguous": {},
+   "units": 52,
+   "units_with_pyvoa_values": 52,
+   "units_with_raw_rows": 52,
+   "units_pyvoa_without_raw": [],
+   "units_several_identifiers": {},
+   "summed_subunits": [],
+   "merge": {},
+   "pycountry_check": null,
+   "negative_control": {
+    "swapped": [
+     "ΑΤΤΙΚΗΣ",
+     "ΗΛΕΙΑΣ"
+    ],
+    "pairs": 87,
+    "identical": 83,
+    "differing": 4
+   },
+   "pairs": 87,
+   "identical": 87,
+   "values_compared": 79023,
+   "largest_gap": 0.0,
+   "presence": {
+    "pyvoa_only": 0,
+    "raw_only": 0,
+    "incomplete": 0
+   },
+   "per_indicator": {
+    "tot_deaths": {
+     "pairs": 35,
+     "identical": 35,
+     "values": 27528,
+     "gap": 0.0
+    },
+    "tot_cases": {
+     "pairs": 52,
+     "identical": 52,
+     "values": 51495,
+     "gap": 0.0
+    }
+   },
+   "differing_pairs": 0,
+   "differences": [],
+   "matching": {
+    "ΑΓΙΟ ΟΡΟΣ": "65",
+    "ΑΙΤΩΛΟΑΚΑΡΝΑΝΙΑΣ": "01",
+    "ΑΡΓΟΛΙΔΑΣ": "11",
+    "ΑΡΚΑΔΙΑΣ": "12",
+    "ΑΡΤΑΣ": "31",
+    "ΑΤΤΙΚΗΣ": "99",
+    "ΑΥΤΟΒΟΥΛΩΣ": null,
+    "ΑΧΑΪΑΣ": "13",
+    "ΒΟΙΩΤΙΑΣ": "03",
+    "ΓΡΕΒΕΝΩΝ": "51",
+    "ΔΡΑΜΑΣ": "52",
+    "ΔΩΔΕΚΑΝΗΣΩΝ": "81",
+    "ΕΒΡΟΥ": "71",
+    "ΕΛΛΑΔΑ": null,
+    "ΕΥΒΟΙΑΣ": "04",
+    "ΕΥΡΥΤΑΝΙΑΣ": "05",
+    "ΖΑΚΥΝΘΟΥ": "21",
+    "ΗΛΕΙΑΣ": "14",
+    "ΗΜΑΘΙΑΣ": "53",
+    "ΗΡΑΚΛΕΙΟΥ": "91",
+    "ΘΕΣΠΡΩΤΙΑΣ": "32",
+    "ΘΕΣΣΑΛΟΝΙΚΗΣ": "54",
+    "ΙΩΑΝΝΙΝΩΝ": "33",
+    "ΚΑΒΑΛΑΣ": "55",
+    "ΚΑΡΔΙΤΣΑΣ": "41",
+    "ΚΑΣΤΟΡΙΑΣ": "56",
+    "ΚΕΡΚΥΡΑΣ": "22",
+    "ΚΕΦΑΛΛΟΝΙΑΣ": "23",
+    "ΚΙΛΚΙΣ": "57",
+    "ΚΟΖΑΝΗΣ": "58",
+    "ΚΟΡΙΝΘΟΥ": "15",
+    "ΚΡΟΥΑΖΙΕΡΟΠΛΟΙΟ": null,
+    "ΚΥΚΛΑΔΩΝ": "82",
+    "ΛΑΚΩΝΙΑΣ": "16",
+    "ΛΑΡΙΣΑΣ": "42",
+    "ΛΑΣΙΘΙΟΥ": "92",
+    "ΛΕΣΒΟΥ": "83",
+    "ΛΕΥΚΑΔΑΣ": "24",
+    "ΜΑΓΝΗΣΙΑΣ": "43",
+    "ΜΕΣΣΗΝΙΑΣ": "17",
+    "ΞΑΝΘΗΣ": "72",
+    "ΠΕΛΛΑΣ": "59",
+    "ΠΙΕΡΙΑΣ": "61",
+    "ΠΡΕΒΕΖΑΣ": "34",
+    "ΠΥΛΕΣ ΕΙΣΟΔΟΥ": null,
+    "ΡΕΘΥΜΝΟΥ": "93",
+    "ΡΟΔΟΠΗΣ": "73",
+    "ΣΑΜΟΥ": "84",
+    "ΣΕΡΡΩΝ": "62",
+    "ΤΡΙΚΑΛΩΝ": "44",
+    "ΦΘΙΩΤΙΔΑΣ": "06",
+    "ΦΛΩΡΙΝΑΣ": "63",
+    "ΦΩΚΙΔΑΣ": "07",
+    "ΧΑΛΚΙΔΙΚΗΣ": "64",
+    "ΧΑΝΙΩΝ": "94",
+    "ΧΙΟΥ": "85"
+   },
+   "seconds_parse": 5.6,
+   "seconds": 7.1
+  },
+  "jhu": {
+   "granularity": "country",
+   "mode": "name",
+   "indicators": [
+    "tot_deaths",
+    "tot_confirmed",
+    "tot_recovered"
+   ],
+   "indicators_missing": [],
+   "rows": 970407,
+   "rows_left_out": 17145,
+   "rows_no_place": 0,
+   "rows_no_date": 0,
+   "identifiers": 195,
+   "identifiers_matched": 195,
+   "left_out_identifiers": [
+    "Antarctica",
+    "Diamond Princess",
+    "MS Zaandam",
+    "Summer Olympics 2020",
+    "Winter Olympics 2022"
+   ],
+   "left_out_but_matched": [],
+   "unmatched": {},
+   "ambiguous": {},
+   "units": 248,
+   "units_with_pyvoa_values": 195,
+   "units_with_raw_rows": 195,
+   "units_pyvoa_without_raw": [],
+   "units_several_identifiers": {},
+   "summed_subunits": [
+    "Province/State"
+   ],
+   "merge": {},
+   "pycountry_check": {
+    "agree": 183,
+    "disagree": [
+     [
+      "Antarctica",
+      "ATA",
+      null
+     ]
+    ],
+    "pycountry_unresolved": 16
+   },
+   "negative_control": {
+    "swapped": [
+     "Afghanistan",
+     "Albania"
+    ],
+    "pairs": 585,
+    "identical": 579,
+    "differing": 6
+   },
+   "pairs": 585,
+   "identical": 585,
+   "values_compared": 668655,
+   "largest_gap": 0.0,
+   "presence": {
+    "pyvoa_only": 0,
+    "raw_only": 0,
+    "incomplete": 0
+   },
+   "per_indicator": {
+    "tot_deaths": {
+     "pairs": 195,
+     "identical": 195,
+     "values": 222885,
+     "gap": 0.0
+    },
+    "tot_confirmed": {
+     "pairs": 195,
+     "identical": 195,
+     "values": 222885,
+     "gap": 0.0
+    },
+    "tot_recovered": {
+     "pairs": 195,
+     "identical": 195,
+     "values": 222885,
+     "gap": 0.0
+    }
+   },
+   "differing_pairs": 0,
+   "differences": [],
+   "matching": {
+    "Afghanistan": "AFG",
+    "Albania": "ALB",
+    "Algeria": "DZA",
+    "Andorra": "AND",
+    "Angola": "AGO",
+    "Antarctica": null,
+    "Antigua and Barbuda": "ATG",
+    "Argentina": "ARG",
+    "Armenia": "ARM",
+    "Australia": "AUS",
+    "Austria": "AUT",
+    "Azerbaijan": "AZE",
+    "Bahamas": "BHS",
+    "Bahrain": "BHR",
+    "Bangladesh": "BGD",
+    "Barbados": "BRB",
+    "Belarus": "BLR",
+    "Belgium": "BEL",
+    "Belize": "BLZ",
+    "Benin": "BEN",
+    "Bhutan": "BTN",
+    "Bolivia": "BOL",
+    "Bosnia and Herzegovina": "BIH",
+    "Botswana": "BWA",
+    "Brazil": "BRA",
+    "Brunei": "BRN",
+    "Bulgaria": "BGR",
+    "Burkina Faso": "BFA",
+    "Burma": "MMR",
+    "Burundi": "BDI",
+    "Cabo Verde": "CPV",
+    "Cambodia": "KHM",
+    "Cameroon": "CMR",
+    "Canada": "CAN",
+    "Central African Republic": "CAF",
+    "Chad": "TCD",
+    "Chile": "CHL",
+    "China": "CHN",
+    "Colombia": "COL",
+    "Comoros": "COM",
+    "Congo (Brazzaville)": "COG",
+    "Congo (Kinshasa)": "COD",
+    "Costa Rica": "CRI",
+    "Cote d'Ivoire": "CIV",
+    "Croatia": "HRV",
+    "Cuba": "CUB",
+    "Cyprus": "CYP",
+    "Czechia": "CZE",
+    "Denmark": "DNK",
+    "Diamond Princess": null,
+    "Djibouti": "DJI",
+    "Dominica": "DMA",
+    "Dominican Republic": "DOM",
+    "Ecuador": "ECU",
+    "Egypt": "EGY",
+    "El Salvador": "SLV",
+    "Equatorial Guinea": "GNQ",
+    "Eritrea": "ERI",
+    "Estonia": "EST",
+    "Eswatini": "SWZ",
+    "Ethiopia": "ETH",
+    "Fiji": "FJI",
+    "Finland": "FIN",
+    "France": "FRA",
+    "Gabon": "GAB",
+    "Gambia": "GMB",
+    "Georgia": "GEO",
+    "Germany": "DEU",
+    "Ghana": "GHA",
+    "Greece": "GRC",
+    "Grenada": "GRD",
+    "Guatemala": "GTM",
+    "Guinea": "GIN",
+    "Guinea-Bissau": "GNB",
+    "Guyana": "GUY",
+    "Haiti": "HTI",
+    "Holy See": "VAT",
+    "Honduras": "HND",
+    "Hungary": "HUN",
+    "Iceland": "ISL",
+    "India": "IND",
+    "Indonesia": "IDN",
+    "Iran": "IRN",
+    "Iraq": "IRQ",
+    "Ireland": "IRL",
+    "Israel": "ISR",
+    "Italy": "ITA",
+    "Jamaica": "JAM",
+    "Japan": "JPN",
+    "Jordan": "JOR",
+    "Kazakhstan": "KAZ",
+    "Kenya": "KEN",
+    "Kiribati": "KIR",
+    "Korea, North": "PRK",
+    "Korea, South": "KOR",
+    "Kuwait": "KWT",
+    "Kyrgyzstan": "KGZ",
+    "Laos": "LAO",
+    "Latvia": "LVA",
+    "Lebanon": "LBN",
+    "Lesotho": "LSO",
+    "Liberia": "LBR",
+    "Libya": "LBY",
+    "Liechtenstein": "LIE",
+    "Lithuania": "LTU",
+    "Luxembourg": "LUX",
+    "MS Zaandam": null,
+    "Madagascar": "MDG",
+    "Malawi": "MWI",
+    "Malaysia": "MYS",
+    "Maldives": "MDV",
+    "Mali": "MLI",
+    "Malta": "MLT",
+    "Marshall Islands": "MHL",
+    "Mauritania": "MRT",
+    "Mauritius": "MUS",
+    "Mexico": "MEX",
+    "Micronesia": "FSM",
+    "Moldova": "MDA",
+    "Monaco": "MCO",
+    "Mongolia": "MNG",
+    "Montenegro": "MNE",
+    "Morocco": "MAR",
+    "Mozambique": "MOZ",
+    "Namibia": "NAM",
+    "Nauru": "NRU",
+    "Nepal": "NPL",
+    "Netherlands": "NLD",
+    "New Zealand": "NZL",
+    "Nicaragua": "NIC",
+    "Niger": "NER",
+    "Nigeria": "NGA",
+    "North Macedonia": "MKD",
+    "Norway": "NOR",
+    "Oman": "OMN",
+    "Pakistan": "PAK",
+    "Palau": "PLW",
+    "Panama": "PAN",
+    "Papua New Guinea": "PNG",
+    "Paraguay": "PRY",
+    "Peru": "PER",
+    "Philippines": "PHL",
+    "Poland": "POL",
+    "Portugal": "PRT",
+    "Qatar": "QAT",
+    "Romania": "ROU",
+    "Russia": "RUS",
+    "Rwanda": "RWA",
+    "Saint Kitts and Nevis": "KNA",
+    "Saint Lucia": "LCA",
+    "Saint Vincent and the Grenadines": "VCT",
+    "Samoa": "WSM",
+    "San Marino": "SMR",
+    "Sao Tome and Principe": "STP",
+    "Saudi Arabia": "SAU",
+    "Senegal": "SEN",
+    "Serbia": "SRB",
+    "Seychelles": "SYC",
+    "Sierra Leone": "SLE",
+    "Singapore": "SGP",
+    "Slovakia": "SVK",
+    "Slovenia": "SVN",
+    "Solomon Islands": "SLB",
+    "Somalia": "SOM",
+    "South Africa": "ZAF",
+    "South Sudan": "SSD",
+    "Spain": "ESP",
+    "Sri Lanka": "LKA",
+    "Sudan": "SDN",
+    "Summer Olympics 2020": null,
+    "Suriname": "SUR",
+    "Sweden": "SWE",
+    "Switzerland": "CHE",
+    "Syria": "SYR",
+    "Taiwan*": "TWN",
+    "Tajikistan": "TJK",
+    "Tanzania": "TZA",
+    "Thailand": "THA",
+    "Timor-Leste": "TLS",
+    "Togo": "TGO",
+    "Tonga": "TON",
+    "Trinidad and Tobago": "TTO",
+    "Tunisia": "TUN",
+    "Tuvalu": "TUV",
+    "Türkiye": "TUR",
+    "US": "USA",
+    "Uganda": "UGA",
+    "Ukraine": "UKR",
+    "United Arab Emirates": "ARE",
+    "United Kingdom": "GBR",
+    "Uruguay": "URY",
+    "Uzbekistan": "UZB",
+    "Vanuatu": "VUT",
+    "Venezuela": "VEN",
+    "Vietnam": "VNM",
+    "West Bank and Gaza": "PSE",
+    "Winter Olympics 2022": null,
+    "Yemen": "YEM",
+    "Zambia": "ZMB",
+    "Zimbabwe": "ZWE"
+   },
+   "seconds_parse": 17.4,
+   "seconds": 24.6
+  },
+  "jhu-usa": {
+   "granularity": "subregion",
+   "mode": "name",
+   "indicators": [
+    "tot_deaths",
+    "tot_cases"
+   ],
+   "indicators_missing": [],
+   "rows": 7639812,
+   "rows_left_out": 4572,
+   "rows_no_place": 0,
+   "rows_no_date": 0,
+   "identifiers": 56,
+   "identifiers_matched": 56,
+   "left_out_identifiers": [
+    "Diamond Princess",
+    "Grand Princess"
+   ],
+   "left_out_but_matched": [],
+   "unmatched": {},
+   "ambiguous": {},
+   "units": 56,
+   "units_with_pyvoa_values": 56,
+   "units_with_raw_rows": 56,
+   "units_pyvoa_without_raw": [],
+   "units_several_identifiers": {},
+   "summed_subunits": [
+    "Admin2"
+   ],
+   "merge": {},
+   "pycountry_check": null,
+   "negative_control": {
+    "swapped": [
+     "Alabama",
+     "Alaska"
+    ],
+    "pairs": 112,
+    "identical": 108,
+    "differing": 4
+   },
+   "pairs": 112,
+   "identical": 112,
+   "values_compared": 128016,
+   "largest_gap": 0.0,
+   "presence": {
+    "pyvoa_only": 0,
+    "raw_only": 0,
+    "incomplete": 0
+   },
+   "per_indicator": {
+    "tot_deaths": {
+     "pairs": 56,
+     "identical": 56,
+     "values": 64008,
+     "gap": 0.0
+    },
+    "tot_cases": {
+     "pairs": 56,
+     "identical": 56,
+     "values": 64008,
+     "gap": 0.0
+    }
+   },
+   "differing_pairs": 0,
+   "differences": [],
+   "matching": {
+    "Alabama": "AL",
+    "Alaska": "AK",
+    "American Samoa": "AS",
+    "Arizona": "AZ",
+    "Arkansas": "AR",
+    "California": "CA",
+    "Colorado": "CO",
+    "Connecticut": "CT",
+    "Delaware": "DE",
+    "Diamond Princess": null,
+    "District of Columbia": "DC",
+    "Florida": "FL",
+    "Georgia": "GA",
+    "Grand Princess": null,
+    "Guam": "GU",
+    "Hawaii": "HI",
+    "Idaho": "ID",
+    "Illinois": "IL",
+    "Indiana": "IN",
+    "Iowa": "IA",
+    "Kansas": "KS",
+    "Kentucky": "KY",
+    "Louisiana": "LA",
+    "Maine": "ME",
+    "Maryland": "MD",
+    "Massachusetts": "MA",
+    "Michigan": "MI",
+    "Minnesota": "MN",
+    "Mississippi": "MS",
+    "Missouri": "MO",
+    "Montana": "MT",
+    "Nebraska": "NE",
+    "Nevada": "NV",
+    "New Hampshire": "NH",
+    "New Jersey": "NJ",
+    "New Mexico": "NM",
+    "New York": "NY",
+    "North Carolina": "NC",
+    "North Dakota": "ND",
+    "Northern Mariana Islands": "MP",
+    "Ohio": "OH",
+    "Oklahoma": "OK",
+    "Oregon": "OR",
+    "Pennsylvania": "PA",
+    "Puerto Rico": "PR",
+    "Rhode Island": "RI",
+    "South Carolina": "SC",
+    "South Dakota": "SD",
+    "Tennessee": "TN",
+    "Texas": "TX",
+    "Utah": "UT",
+    "Vermont": "VT",
+    "Virgin Islands": "VI",
+    "Virginia": "VA",
+    "Washington": "WA",
+    "West Virginia": "WV",
+    "Wisconsin": "WI",
+    "Wyoming": "WY"
+   },
+   "seconds_parse": 31.2,
+   "seconds": 54.4
+  },
+  "jpnmhlw": {
+   "granularity": "subregion",
+   "mode": "name",
+   "indicators": [
+    "tot_deaths",
+    "tot_cases"
+   ],
+   "indicators_missing": [],
+   "rows": 103024,
+   "rows_left_out": 0,
+   "rows_no_place": 0,
+   "rows_no_date": 0,
+   "identifiers": 47,
+   "identifiers_matched": 47,
+   "left_out_identifiers": [],
+   "left_out_but_matched": [],
+   "unmatched": {},
+   "ambiguous": {},
+   "units": 47,
+   "units_with_pyvoa_values": 47,
+   "units_with_raw_rows": 47,
+   "units_pyvoa_without_raw": [],
+   "units_several_identifiers": {},
+   "summed_subunits": [],
+   "merge": {},
+   "pycountry_check": null,
+   "negative_control": {
+    "swapped": [
+     "Aichi",
+     "Akita"
+    ],
+    "pairs": 94,
+    "identical": 90,
+    "differing": 4
+   },
+   "pairs": 94,
+   "identical": 94,
+   "values_compared": 103009,
+   "largest_gap": 0.0,
+   "presence": {
+    "pyvoa_only": 0,
+    "raw_only": 0,
+    "incomplete": 0
+   },
+   "per_indicator": {
+    "tot_deaths": {
+     "pairs": 47,
+     "identical": 47,
+     "values": 51507,
+     "gap": 0.0
+    },
+    "tot_cases": {
+     "pairs": 47,
+     "identical": 47,
+     "values": 51502,
+     "gap": 0.0
+    }
+   },
+   "differing_pairs": 0,
+   "differences": [],
+   "matching": {
+    "Aichi": "23",
+    "Akita": "5",
+    "Aomori": "2",
+    "Chiba": "12",
+    "Ehime": "38",
+    "Fukui": "18",
+    "Fukuoka": "40",
+    "Fukushima": "7",
+    "Gifu": "21",
+    "Gunma": "10",
+    "Hiroshima": "34",
+    "Hokkaido": "1",
+    "Hyogo": "28",
+    "Ibaraki": "8",
+    "Ishikawa": "17",
+    "Iwate": "3",
+    "Kagawa": "37",
+    "Kagoshima": "46",
+    "Kanagawa": "14",
+    "Kochi": "39",
+    "Kumamoto": "43",
+    "Kyoto": "26",
+    "Mie": "24",
+    "Miyagi": "4",
+    "Miyazaki": "45",
+    "Nagano": "20",
+    "Nagasaki": "42",
+    "Nara": "29",
+    "Niigata": "15",
+    "Oita": "44",
+    "Okayama": "33",
+    "Okinawa": "47",
+    "Osaka": "27",
+    "Saga": "41",
+    "Saitama": "11",
+    "Shiga": "25",
+    "Shimane": "32",
+    "Shizuoka": "22",
+    "Tochigi": "9",
+    "Tokushima": "36",
+    "Tokyo": "13",
+    "Tottori": "31",
+    "Toyama": "16",
+    "Wakayama": "30",
+    "Yamagata": "6",
+    "Yamaguchi": "35",
+    "Yamanashi": "19"
+   },
+   "seconds_parse": 4.9,
+   "seconds": 5.8
+  },
+  "measles-usa": {
+   "granularity": "subregion",
+   "mode": "name",
+   "indicators": [
+    "tot_cases"
+   ],
+   "indicators_missing": [],
+   "rows": 1691,
+   "rows_left_out": 0,
+   "rows_no_place": 0,
+   "rows_no_date": 0,
+   "identifiers": 49,
+   "identifiers_matched": 49,
+   "left_out_identifiers": [],
+   "left_out_but_matched": [],
+   "unmatched": {},
+   "ambiguous": {},
+   "units": 56,
+   "units_with_pyvoa_values": 49,
+   "units_with_raw_rows": 49,
+   "units_pyvoa_without_raw": [],
+   "units_several_identifiers": {},
+   "summed_subunits": [],
+   "merge": {},
+   "pycountry_check": null,
+   "negative_control": {
+    "swapped": [
+     "Alabama",
+     "Alaska"
+    ],
+    "pairs": 49,
+    "identical": 47,
+    "differing": 2
+   },
+   "pairs": 49,
+   "identical": 49,
+   "values_compared": 30625,
+   "largest_gap": 0.0,
+   "presence": {
+    "pyvoa_only": 0,
+    "raw_only": 0,
+    "incomplete": 0
+   },
+   "per_indicator": {
+    "tot_cases": {
+     "pairs": 49,
+     "identical": 49,
+     "values": 30625,
+     "gap": 0.0
+    }
+   },
+   "differing_pairs": 0,
+   "differences": [],
+   "matching": {
+    "Alabama": "AL",
+    "Alaska": "AK",
+    "Arizona": "AZ",
+    "Arkansas": "AR",
+    "California": "CA",
+    "Colorado": "CO",
+    "Connecticut": "CT",
+    "Delaware": "DE",
+    "District of Columbia": "DC",
+    "Florida": "FL",
+    "Georgia": "GA",
+    "Hawaii": "HI",
+    "Idaho": "ID",
+    "Illinois": "IL",
+    "Indiana": "IN",
+    "Iowa": "IA",
+    "Kansas": "KS",
+    "Kentucky": "KY",
+    "Louisiana": "LA",
+    "Maine": "ME",
+    "Maryland": "MD",
+    "Massachusetts": "MA",
+    "Michigan": "MI",
+    "Minnesota": "MN",
+    "Missouri": "MO",
+    "Montana": "MT",
+    "Nebraska": "NE",
+    "Nevada": "NV",
+    "New Jersey": "NJ",
+    "New Mexico": "NM",
+    "New York": "NY",
+    "North Carolina": "NC",
+    "North Dakota": "ND",
+    "Ohio": "OH",
+    "Oklahoma": "OK",
+    "Oregon": "OR",
+    "Pennsylvania": "PA",
+    "Rhode Island": "RI",
+    "South Carolina": "SC",
+    "South Dakota": "SD",
+    "Tennessee": "TN",
+    "Texas": "TX",
+    "Utah": "UT",
+    "Vermont": "VT",
+    "Virginia": "VA",
+    "Washington": "WA",
+    "West Virginia": "WV",
+    "Wisconsin": "WI",
+    "Wyoming": "WY"
+   },
+   "seconds_parse": 4.1,
+   "seconds": 4.4
+  },
+  "minciencia": {
+   "granularity": "subregion",
+   "mode": "code",
+   "indicators": [
+    "tot_cases"
+   ],
+   "indicators_missing": [],
+   "rows": 30424,
+   "rows_left_out": 0,
+   "rows_no_place": 1360,
+   "rows_no_date": 0,
+   "identifiers": 346,
+   "identifiers_matched": 346,
+   "left_out_identifiers": [],
+   "left_out_but_matched": [],
+   "unmatched": {},
+   "ambiguous": {},
+   "units": 347,
+   "units_with_pyvoa_values": 346,
+   "units_with_raw_rows": 346,
+   "units_pyvoa_without_raw": [],
+   "units_several_identifiers": {},
+   "summed_subunits": [],
+   "merge": {},
+   "pycountry_check": null,
+   "negative_control": {
+    "swapped": [
+     "16305",
+     "01101"
+    ],
+    "pairs": 346,
+    "identical": 344,
+    "differing": 2
+   },
+   "pairs": 346,
+   "identical": 346,
+   "values_compared": 29061,
+   "largest_gap": 0.0,
+   "presence": {
+    "pyvoa_only": 0,
+    "raw_only": 0,
+    "incomplete": 0
+   },
+   "per_indicator": {
+    "tot_cases": {
+     "pairs": 346,
+     "identical": 346,
+     "values": 29061,
+     "gap": 0.0
+    }
+   },
+   "differing_pairs": 0,
+   "differences": [],
+   "matching": {},
+   "seconds_parse": 63.1,
+   "seconds": 63.8
+  },
+  "moh": {
+   "granularity": "subregion",
+   "mode": "name",
+   "indicators": [
+    "tot_cases",
+    "tot_deaths",
+    "beds_icu_covid",
+    "vax"
+   ],
+   "indicators_missing": [],
+   "rows": 97605,
+   "rows_left_out": 0,
+   "rows_no_place": 0,
+   "rows_no_date": 0,
+   "identifiers": 15,
+   "identifiers_matched": 15,
+   "left_out_identifiers": [],
+   "left_out_but_matched": [],
+   "unmatched": {},
+   "ambiguous": {},
+   "units": 15,
+   "units_with_pyvoa_values": 15,
+   "units_with_raw_rows": 15,
+   "units_pyvoa_without_raw": [],
+   "units_several_identifiers": {},
+   "summed_subunits": [],
+   "merge": {},
+   "pycountry_check": null,
+   "negative_control": {
+    "swapped": [
+     "Kedah",
+     "Perak"
+    ],
+    "pairs": 60,
+    "identical": 52,
+    "differing": 8
+   },
+   "pairs": 60,
+   "identical": 60,
+   "values_compared": 91868,
+   "largest_gap": 0.0,
+   "presence": {
+    "pyvoa_only": 0,
+    "raw_only": 0,
+    "incomplete": 0
+   },
+   "per_indicator": {
+    "tot_cases": {
+     "pairs": 15,
+     "identical": 15,
+     "values": 29310,
+     "gap": 0.0
+    },
+    "tot_deaths": {
+     "pairs": 15,
+     "identical": 15,
+     "values": 19815,
+     "gap": 0.0
+    },
+    "beds_icu_covid": {
+     "pairs": 15,
+     "identical": 15,
+     "values": 28118,
+     "gap": 0.0
+    },
+    "vax": {
+     "pairs": 15,
+     "identical": 15,
+     "values": 14625,
+     "gap": 0.0
+    }
+   },
+   "differing_pairs": 0,
+   "differences": [],
+   "matching": {
+    "Wilayah Persekutuan": "W.P. KUALA LUMPUR",
+    "Wilayah Persekutuan Labuan": "W.P. LABUAN"
+   },
+   "seconds_parse": 10.3,
+   "seconds": 11.6
+  },
+  "mpoxgh": {
+   "granularity": "country",
+   "mode": "code",
+   "indicators": [
+    "total_deaths",
+    "total_cases"
+   ],
+   "indicators_missing": [],
+   "rows": 155453,
+   "rows_left_out": 0,
+   "rows_no_place": 0,
+   "rows_no_date": 0,
+   "identifiers": 141,
+   "identifiers_matched": 141,
+   "left_out_identifiers": [],
+   "left_out_but_matched": [],
+   "unmatched": {},
+   "ambiguous": {},
+   "units": 248,
+   "units_with_pyvoa_values": 141,
+   "units_with_raw_rows": 141,
+   "units_pyvoa_without_raw": [],
+   "units_several_identifiers": {},
+   "summed_subunits": [],
+   "merge": {
+    "FRA": [
+     "GLP",
+     "MTQ",
+     "GUF",
+     "REU",
+     "MYT",
+     "PYF"
+    ],
+    "GBR": [
+     "JEY",
+     "GGY"
+    ]
+   },
+   "pycountry_check": null,
+   "negative_control": {
+    "swapped": [
+     "CAN",
+     "CMR"
+    ],
+    "pairs": 282,
+    "identical": 278,
+    "differing": 4
+   },
+   "pairs": 282,
+   "identical": 282,
+   "values_compared": 310906,
+   "largest_gap": 0.0,
+   "presence": {
+    "pyvoa_only": 0,
+    "raw_only": 0,
+    "incomplete": 0
+   },
+   "per_indicator": {
+    "total_deaths": {
+     "pairs": 141,
+     "identical": 141,
+     "values": 155453,
+     "gap": 0.0
+    },
+    "total_cases": {
+     "pairs": 141,
+     "identical": 141,
+     "values": 155453,
+     "gap": 0.0
+    }
+   },
+   "differing_pairs": 0,
+   "differences": [],
+   "matching": {},
+   "seconds_parse": 11.2,
+   "seconds": 18.5
+  },
+  "owid": {
+   "granularity": "country",
+   "mode": "code",
+   "indicators": [
+    "total_deaths",
+    "total_cases",
+    "total_tests",
+    "total_tests_per_thousand",
+    "total_vaccinations",
+    "total_boosters",
+    "total_people_vaccinated",
+    "total_people_fully_vaccinated",
+    "total_people_vaccinated_per_hundred",
+    "total_cases_per_million",
+    "total_deaths_per_million",
+    "total_vaccinations_per_hundred",
+    "cur_reproduction_rate",
+    "cur_icu_patients",
+    "cur_hosp_patients",
+    "cur_weekly_hosp_admissions",
+    "cur_idx_positive_rate",
+    "total_gdp_per_capita",
+    "cur_excess_mortality",
+    "cur_excess_mortality_cumulative_per_million"
+   ],
+   "indicators_missing": [],
+   "rows": 380511,
+   "rows_left_out": 0,
+   "rows_no_place": 0,
+   "rows_no_date": 0,
+   "identifiers": 229,
+   "identifiers_matched": 229,
+   "left_out_identifiers": [],
+   "left_out_but_matched": [],
+   "unmatched": {},
+   "ambiguous": {},
+   "units": 248,
+   "units_with_pyvoa_values": 229,
+   "units_with_raw_rows": 229,
+   "units_pyvoa_without_raw": [],
+   "units_several_identifiers": {},
+   "summed_subunits": [],
+   "merge": {
+    "FRA": [
+     "GLP",
+     "MTQ",
+     "GUF",
+     "REU",
+     "MYT",
+     "PYF"
+    ],
+    "GBR": [
+     "JEY",
+     "GGY"
+    ]
+   },
+   "pycountry_check": null,
+   "negative_control": {
+    "swapped": [
+     "MYS",
+     "CZE"
+    ],
+    "pairs": 3445,
+    "identical": 3405,
+    "differing": 40
+   },
+   "pairs": 3445,
+   "identical": 3445,
+   "values_compared": 2741366,
+   "largest_gap": 3.129946893192756e-15,
+   "presence": {
+    "pyvoa_only": 0,
+    "raw_only": 0,
+    "incomplete": 0
+   },
+   "per_indicator": {
+    "total_deaths": {
+     "pairs": 225,
+     "identical": 225,
+     "values": 376650,
+     "gap": 0.0
+    },
+    "total_cases": {
+     "pairs": 225,
+     "identical": 225,
+     "values": 376650,
+     "gap": 0.0
+    },
+    "total_tests": {
+     "pairs": 187,
+     "identical": 187,
+     "values": 80787,
+     "gap": 0.0
+    },
+    "total_tests_per_thousand": {
+     "pairs": 187,
+     "identical": 187,
+     "values": 79199,
+     "gap": 0.0
+    },
+    "total_vaccinations": {
+     "pairs": 214,
+     "identical": 214,
+     "values": 67309,
+     "gap": 0.0
+    },
+    "total_boosters": {
+     "pairs": 198,
+     "identical": 198,
+     "values": 38380,
+     "gap": 0.0
+    },
+    "total_people_vaccinated": {
+     "pairs": 214,
+     "identical": 214,
+     "values": 63414,
+     "gap": 0.0
+    },
+    "total_people_fully_vaccinated": {
+     "pairs": 212,
+     "identical": 212,
+     "values": 60324,
+     "gap": 0.0
+    },
+    "total_people_vaccinated_per_hundred": {
+     "pairs": 214,
+     "identical": 214,
+     "values": 62352,
+     "gap": 1.796776346926867e-16
+    },
+    "total_cases_per_million": {
+     "pairs": 225,
+     "identical": 225,
+     "values": 376650,
+     "gap": 3.129946893192756e-15
+    },
+    "total_deaths_per_million": {
+     "pairs": 225,
+     "identical": 225,
+     "values": 376650,
+     "gap": 3.129946893192756e-15
+    },
+    "total_vaccinations_per_hundred": {
+     "pairs": 214,
+     "identical": 214,
+     "values": 66244,
+     "gap": 2.2105837000628294e-16
+    },
+    "cur_reproduction_rate": {
+     "pairs": 193,
+     "identical": 193,
+     "values": 182734,
+     "gap": 0.0
+    },
+    "cur_icu_patients": {
+     "pairs": 38,
+     "identical": 38,
+     "values": 34825,
+     "gap": 0.0
+    },
+    "cur_hosp_patients": {
+     "pairs": 36,
+     "identical": 36,
+     "values": 35442,
+     "gap": 0.0
+    },
+    "cur_weekly_hosp_admissions": {
+     "pairs": 31,
+     "identical": 31,
+     "values": 19666,
+     "gap": 0.0
+    },
+    "cur_idx_positive_rate": {
+     "pairs": 175,
+     "identical": 175,
+     "values": 95542,
+     "gap": 0.0
+    },
+    "total_gdp_per_capita": {
+     "pairs": 194,
+     "identical": 194,
+     "values": 323920,
+     "gap": 0.0
+    },
+    "cur_excess_mortality": {
+     "pairs": 119,
+     "identical": 119,
+     "values": 12314,
+     "gap": 7.49202366806502e-16
+    },
+    "cur_excess_mortality_cumulative_per_million": {
+     "pairs": 119,
+     "identical": 119,
+     "values": 12314,
+     "gap": 2.572741272000024e-16
+    }
+   },
+   "differing_pairs": 0,
+   "differences": [],
+   "matching": {},
+   "seconds_parse": 43.1,
+   "seconds": 119.5
+  },
+  "phe": {
+   "granularity": "subregion",
+   "mode": "code",
+   "indicators": [
+    "tot_deaths",
+    "tot_cases",
+    "tot_tests",
+    "tot_vacc1",
+    "tot_vacc2"
+   ],
+   "indicators_missing": [],
+   "rows": 1988030,
+   "rows_left_out": 0,
+   "rows_no_place": 0,
+   "rows_no_date": 0,
+   "identifiers": 380,
+   "identifiers_matched": 380,
+   "left_out_identifiers": [],
+   "left_out_but_matched": [],
+   "unmatched": {},
+   "ambiguous": {},
+   "units": 382,
+   "units_with_pyvoa_values": 380,
+   "units_with_raw_rows": 380,
+   "units_pyvoa_without_raw": [],
+   "units_several_identifiers": {},
+   "summed_subunits": [],
+   "merge": {},
+   "pycountry_check": null,
+   "negative_control": {
+    "swapped": [
+     "E09000028",
+     "E06000014"
+    ],
+    "pairs": 1747,
+    "identical": 1737,
+    "differing": 10
+   },
+   "pairs": 1747,
+   "identical": 1747,
+   "values_compared": 1988030,
+   "largest_gap": 0.0,
+   "presence": {
+    "pyvoa_only": 0,
+    "raw_only": 0,
+    "incomplete": 0
+   },
+   "per_indicator": {
+    "tot_deaths": {
+     "pairs": 358,
+     "identical": 358,
+     "values": 412208,
+     "gap": 0.0
+    },
+    "tot_cases": {
+     "pairs": 380,
+     "identical": 380,
+     "values": 507330,
+     "gap": 0.0
+    },
+    "tot_tests": {
+     "pairs": 315,
+     "identical": 315,
+     "values": 348100,
+     "gap": 0.0
+    },
+    "tot_vacc1": {
+     "pairs": 347,
+     "identical": 347,
+     "values": 360749,
+     "gap": 0.0
+    },
+    "tot_vacc2": {
+     "pairs": 347,
+     "identical": 347,
+     "values": 359643,
+     "gap": 0.0
+    }
+   },
+   "differing_pairs": 0,
+   "differences": [],
+   "matching": {},
+   "seconds_parse": 51.6,
+   "seconds": 67.3
+  },
+  "rki": {
+   "granularity": "subregion",
+   "mode": "code",
+   "indicators": [
+    "tot_deaths",
+    "tot_cases"
+   ],
+   "indicators_missing": [],
+   "rows": 848800,
+   "rows_left_out": 0,
+   "rows_no_place": 0,
+   "rows_no_date": 0,
+   "identifiers": 400,
+   "identifiers_matched": 400,
+   "left_out_identifiers": [],
+   "left_out_but_matched": [],
+   "unmatched": {},
+   "ambiguous": {},
+   "units": 401,
+   "units_with_pyvoa_values": 400,
+   "units_with_raw_rows": 400,
+   "units_pyvoa_without_raw": [],
+   "units_several_identifiers": {},
+   "summed_subunits": [],
+   "merge": {},
+   "pycountry_check": null,
+   "negative_control": {
+    "swapped": [
+     "1001",
+     "1002"
+    ],
+    "pairs": 800,
+    "identical": 796,
+    "differing": 4
+   },
+   "pairs": 800,
+   "identical": 800,
+   "values_compared": 848800,
+   "largest_gap": 0.0,
+   "presence": {
+    "pyvoa_only": 0,
+    "raw_only": 0,
+    "incomplete": 0
+   },
+   "per_indicator": {
+    "tot_deaths": {
+     "pairs": 400,
+     "identical": 400,
+     "values": 424400,
+     "gap": 0.0
+    },
+    "tot_cases": {
+     "pairs": 400,
+     "identical": 400,
+     "values": 424400,
+     "gap": 0.0
+    }
+   },
+   "differing_pairs": 0,
+   "differences": [],
+   "matching": {},
+   "seconds_parse": 45.3,
+   "seconds": 54.0
+  },
+  "sciensano": {
+   "granularity": "region",
+   "mode": "name",
+   "indicators": [
+    "tot_cases",
+    "cur_hosp",
+    "cur_icu",
+    "cur_res",
+    "cur_ecmo"
+   ],
+   "indicators_missing": [],
+   "rows": 760508,
+   "rows_left_out": 0,
+   "rows_no_place": 62271,
+   "rows_no_date": 0,
+   "identifiers": 11,
+   "identifiers_matched": 11,
+   "left_out_identifiers": [],
+   "left_out_but_matched": [],
+   "unmatched": {},
+   "ambiguous": {},
+   "units": 11,
+   "units_with_pyvoa_values": 11,
+   "units_with_raw_rows": 11,
+   "units_pyvoa_without_raw": [],
+   "units_several_identifiers": {},
+   "summed_subunits": [
+    "AGEGROUP",
+    "SEX"
+   ],
+   "merge": {},
+   "pycountry_check": null,
+   "negative_control": {
+    "swapped": [
+     "Antwerpen",
+     "OostVlaanderen"
+    ],
+    "pairs": 55,
+    "identical": 45,
+    "differing": 10
+   },
+   "pairs": 55,
+   "identical": 55,
+   "values_compared": 72065,
+   "largest_gap": 0.0,
+   "presence": {
+    "pyvoa_only": 0,
+    "raw_only": 0,
+    "incomplete": 0
+   },
+   "per_indicator": {
+    "tot_cases": {
+     "pairs": 11,
+     "identical": 11,
+     "values": 20757,
+     "gap": 0.0
+    },
+    "cur_hosp": {
+     "pairs": 11,
+     "identical": 11,
+     "values": 12860,
+     "gap": 0.0
+    },
+    "cur_icu": {
+     "pairs": 11,
+     "identical": 11,
+     "values": 12860,
+     "gap": 0.0
+    },
+    "cur_res": {
+     "pairs": 11,
+     "identical": 11,
+     "values": 12794,
+     "gap": 0.0
+    },
+    "cur_ecmo": {
+     "pairs": 11,
+     "identical": 11,
+     "values": 12794,
+     "gap": 0.0
+    }
+   },
+   "differing_pairs": 0,
+   "differences": [],
+   "matching": {
+    "Antwerpen": "10000",
+    "BrabantWallon": "20002",
+    "Brussels": "00000",
+    "Hainaut": "50000",
+    "Limburg": "70000",
+    "Liège": "60000",
+    "Luxembourg": "80000",
+    "Namur": "90000",
+    "OostVlaanderen": "40000",
+    "VlaamsBrabant": "20001",
+    "WestVlaanderen": "30000"
+   },
+   "seconds_parse": 7.2,
+   "seconds": 10.4
+  },
+  "spf": {
+   "granularity": "subregion",
+   "mode": "code",
+   "indicators": [
+    "tot_P",
+    "tot_T",
+    "tot_dchosp",
+    "cur_hosp",
+    "tot_rad",
+    "cur_rea",
+    "cur_idx_tx_incid",
+    "incid_hosp",
+    "incid_rea",
+    "incid_rad",
+    "incid_dchosp",
+    "cur_idx_R",
+    "cur_idx_tx_occupation_sae",
+    "cur_tx_pos",
+    "tot_vacc1",
+    "tot_vacc_complet",
+    "tot_vacc_rappel",
+    "tot_vacc2_rappel",
+    "cur_nb_A0",
+    "cur_nb_A1",
+    "cur_tx_A1",
+    "cur_nb_C0",
+    "cur_nb_C1",
+    "cur_tx_C1"
+   ],
+   "indicators_missing": [],
+   "rows": 386113,
+   "rows_left_out": 0,
+   "rows_no_place": 0,
+   "rows_no_date": 0,
+   "identifiers": 102,
+   "identifiers_matched": 102,
+   "left_out_identifiers": [],
+   "left_out_but_matched": [],
+   "unmatched": {},
+   "ambiguous": {},
+   "units": 102,
+   "units_with_pyvoa_values": 102,
+   "units_with_raw_rows": 102,
+   "units_pyvoa_without_raw": [],
+   "units_several_identifiers": {},
+   "summed_subunits": [],
+   "merge": {},
+   "pycountry_check": null,
+   "negative_control": {
+    "swapped": [
+     "01",
+     "02"
+    ],
+    "pairs": 2436,
+    "identical": 2388,
+    "differing": 48
+   },
+   "pairs": 2436,
+   "identical": 2436,
+   "values_compared": 2035998,
+   "largest_gap": 0.0,
+   "presence": {
+    "pyvoa_only": 0,
+    "raw_only": 0,
+    "incomplete": 0
+   },
+   "per_indicator": {
+    "tot_P": {
+     "pairs": 102,
+     "identical": 102,
+     "values": 16626,
+     "gap": 0.0
+    },
+    "tot_T": {
+     "pairs": 102,
+     "identical": 102,
+     "values": 16626,
+     "gap": 0.0
+    },
+    "tot_dchosp": {
+     "pairs": 101,
+     "identical": 101,
+     "values": 121200,
+     "gap": 0.0
+    },
+    "cur_hosp": {
+     "pairs": 101,
+     "identical": 101,
+     "values": 121200,
+     "gap": 0.0
+    },
+    "tot_rad": {
+     "pairs": 101,
+     "identical": 101,
+     "values": 121200,
+     "gap": 0.0
+    },
+    "cur_rea": {
+     "pairs": 101,
+     "identical": 101,
+     "values": 121200,
+     "gap": 0.0
+    },
+    "cur_idx_tx_incid": {
+     "pairs": 101,
+     "identical": 101,
+     "values": 115241,
+     "gap": 0.0
+    },
+    "incid_hosp": {
+     "pairs": 101,
+     "identical": 101,
+     "values": 121099,
+     "gap": 0.0
+    },
+    "incid_rea": {
+     "pairs": 101,
+     "identical": 101,
+     "values": 121099,
+     "gap": 0.0
+    },
+    "incid_rad": {
+     "pairs": 101,
+     "identical": 101,
+     "values": 121099,
+     "gap": 0.0
+    },
+    "incid_dchosp": {
+     "pairs": 101,
+     "identical": 101,
+     "values": 121099,
+     "gap": 0.0
+    },
+    "cur_idx_R": {
+     "pairs": 101,
+     "identical": 101,
+     "values": 10804,
+     "gap": 0.0
+    },
+    "cur_idx_tx_occupation_sae": {
+     "pairs": 101,
+     "identical": 101,
+     "values": 90395,
+     "gap": 0.0
+    },
+    "cur_tx_pos": {
+     "pairs": 101,
+     "identical": 101,
+     "values": 73326,
+     "gap": 0.0
+    },
+    "tot_vacc1": {
+     "pairs": 102,
+     "identical": 102,
+     "values": 94452,
+     "gap": 0.0
+    },
+    "tot_vacc_complet": {
+     "pairs": 102,
+     "identical": 102,
+     "values": 94452,
+     "gap": 0.0
+    },
+    "tot_vacc_rappel": {
+     "pairs": 102,
+     "identical": 102,
+     "values": 94452,
+     "gap": 0.0
+    },
+    "tot_vacc2_rappel": {
+     "pairs": 102,
+     "identical": 102,
+     "values": 94452,
+     "gap": 0.0
+    },
+    "cur_nb_A0": {
+     "pairs": 102,
+     "identical": 102,
+     "values": 60996,
+     "gap": 0.0
+    },
+    "cur_nb_A1": {
+     "pairs": 102,
+     "identical": 102,
+     "values": 60996,
+     "gap": 0.0
+    },
+    "cur_tx_A1": {
+     "pairs": 102,
+     "identical": 102,
+     "values": 60996,
+     "gap": 0.0
+    },
+    "cur_nb_C0": {
+     "pairs": 102,
+     "identical": 102,
+     "values": 60996,
+     "gap": 0.0
+    },
+    "cur_nb_C1": {
+     "pairs": 102,
+     "identical": 102,
+     "values": 60996,
+     "gap": 0.0
+    },
+    "cur_tx_C1": {
+     "pairs": 102,
+     "identical": 102,
+     "values": 60996,
+     "gap": 0.0
+    }
+   },
+   "differing_pairs": 0,
+   "differences": [],
+   "matching": {},
+   "seconds_parse": 23.7,
+   "seconds": 41.6
+  },
+  "spfnational": {
+   "granularity": "country",
+   "mode": "code",
+   "indicators": [
+    "tot_dc_hosp",
+    "cur_reanimation",
+    "cur_hospitalises",
+    "cur_cas",
+    "tot_dc_esms",
+    "tot_dc",
+    "cur_tx_pos"
+   ],
+   "indicators_missing": [],
+   "rows": 1255,
+   "rows_left_out": 0,
+   "rows_no_place": 0,
+   "rows_no_date": 0,
+   "identifiers": 1,
+   "identifiers_matched": 1,
+   "left_out_identifiers": [],
+   "left_out_but_matched": [],
+   "unmatched": {},
+   "ambiguous": {},
+   "units": 1,
+   "units_with_pyvoa_values": 1,
+   "units_with_raw_rows": 1,
+   "units_pyvoa_without_raw": [],
+   "units_several_identifiers": {},
+   "summed_subunits": [],
+   "merge": {},
+   "pycountry_check": null,
+   "negative_control": null,
+   "pairs": 7,
+   "identical": 7,
+   "values_compared": 7450,
+   "largest_gap": 0.0,
+   "presence": {
+    "pyvoa_only": 0,
+    "raw_only": 0,
+    "incomplete": 0
+   },
+   "per_indicator": {
+    "tot_dc_hosp": {
+     "pairs": 1,
+     "identical": 1,
+     "values": 1200,
+     "gap": 0.0
+    },
+    "cur_reanimation": {
+     "pairs": 1,
+     "identical": 1,
+     "values": 1199,
+     "gap": 0.0
+    },
+    "cur_hospitalises": {
+     "pairs": 1,
+     "identical": 1,
+     "values": 1199,
+     "gap": 0.0
+    },
+    "cur_cas": {
+     "pairs": 1,
+     "identical": 1,
+     "values": 961,
+     "gap": 0.0
+    },
+    "tot_dc_esms": {
+     "pairs": 1,
+     "identical": 1,
+     "values": 875,
+     "gap": 0.0
+    },
+    "tot_dc": {
+     "pairs": 1,
+     "identical": 1,
+     "values": 875,
+     "gap": 0.0
+    },
+    "cur_tx_pos": {
+     "pairs": 1,
+     "identical": 1,
+     "values": 1141,
+     "gap": 0.0
+    }
+   },
+   "differing_pairs": 0,
+   "differences": [],
+   "matching": {},
+   "seconds_parse": 4.0,
+   "seconds": 4.2
+  },
+  "sumeau": {
+   "granularity": "country",
+   "mode": "code",
+   "indicators": [
+    "ratio12",
+    "ratio54"
+   ],
+   "indicators_missing": [],
+   "rows": 220,
+   "rows_left_out": 0,
+   "rows_no_place": 0,
+   "rows_no_date": 0,
+   "identifiers": 1,
+   "identifiers_matched": 1,
+   "left_out_identifiers": [],
+   "left_out_but_matched": [],
+   "unmatched": {},
+   "ambiguous": {},
+   "units": 1,
+   "units_with_pyvoa_values": 1,
+   "units_with_raw_rows": 1,
+   "units_pyvoa_without_raw": [],
+   "units_several_identifiers": {},
+   "summed_subunits": [],
+   "merge": {},
+   "pycountry_check": null,
+   "negative_control": null,
+   "pairs": 2,
+   "identical": 2,
+   "values_compared": 359,
+   "largest_gap": 0.0,
+   "presence": {
+    "pyvoa_only": 0,
+    "raw_only": 0,
+    "incomplete": 0
+   },
+   "per_indicator": {
+    "ratio12": {
+     "pairs": 1,
+     "identical": 1,
+     "values": 220,
+     "gap": 0.0
+    },
+    "ratio54": {
+     "pairs": 1,
+     "identical": 1,
+     "values": 139,
+     "gap": 0.0
+    }
+   },
+   "differing_pairs": 0,
+   "differences": [],
+   "matching": {},
+   "seconds_parse": 2.9,
+   "seconds": 2.9
+  }
+ }
+}

@@ -448,7 +448,7 @@ COVIDcast~\cite{reinhart2021}
 \rev{PANDEM-Source~\cite{orchard2024}}
     & \rev{Python} & \rev{2} & \rev{6$^{*}$} & \rev{JSON} & \rev{Yes (EU)} & \rev{Yes} & \rev{Local database} \\
 \texttt{pyvoa} (this work)
-    & Python & \rev{4} & 23 & \rev{JSON} & Yes & Yes & Zenodo archive \\
+    & Python & \rev{4} & 23 & \rev{JSON} & Yes\rev{ (world, 14 countries)} & Yes & Zenodo archive \\
 \bottomrule
 \end{tabular}}
 
@@ -495,7 +495,8 @@ mpox~\cite{owid_mpox}, measles cases in the United
 States~\cite{ahmadi2025}, and the 2026 Bundibugyo ebolavirus outbreak in the
 Democratic Republic of the Congo~\cite{bdbv2026}. These resources are described using the same JSON-based mechanism as their
 COVID-19 counterparts. New resources can therefore be added without modifying
-the core library.
+the core library\rev{ when the format of their files and their geography are
+already supported (Section~\ref{sec:limitations})}.
 
 
 %% ============================================================================
@@ -680,7 +681,7 @@ groupings) are always read from Zenodo. Data read from the archive are
 therefore reproducible: a given release of pyvoa\rev{, reading the same
 archived files, which the release names by their Zenodo record and
 checksum and checks before use (Supplementary Material~S2),} always returns the same
-numbers\rev{; a chart may still render differently with another version of
+numbers\rev{ with the same versions of its dependencies; a chart may still render differently with another version of
 its plotting library. Data read from a provider carry no such guarantee
 (Section~\ref{sec:limitations})}. Locations are then mapped onto an internal geographic abstraction
 layer, so that geographic identifiers do not depend on the data resource. For
@@ -753,7 +754,7 @@ ci-dessous).}
 \texttt{Congo (Kinshasa)}, \texttt{DR Congo} / \texttt{Congo} & \texttt{jhu}, \texttt{where} & DR Congo (COD) / Republic of the Congo (COG), as in ISO~3166 & alias \\
 \texttt{Micronesia} & \texttt{owid}, \texttt{where} & the country (FSM) in a resource; the UN M49 subregion in \texttt{where} & alias; groupings first in \texttt{where} \\
 \texttt{Kosovo} & \texttt{jhu}, \texttt{europa}, \texttt{mpoxgh} & left out, and refused in \texttt{where}: no ISO~3166 code & \texttt{drop} \\
-\texttt{Turkey} & \texttt{jhu}, \texttt{rki}, \texttt{where} & Türkiye (TUR), its ISO~3166 name since 2022 & \texttt{replace}, alias \\
+\texttt{Turkey} & \texttt{jhu}, \revdel{\texttt{rki}, }\texttt{where} & Türkiye (TUR), its ISO~3166 name since 2022 & \texttt{replace}, alias \\
 \texttt{Lubunga} & \texttt{ebolardc} & Lubunga (Tshopo), one of two health zones of that name & \texttt{replace} \\
 \texttt{P.A. Bolzano}, \texttt{P.A. Trento} & \texttt{dpc} & Trentino-Alto Adige, the region of these two autonomous provinces & \texttt{replace} \\
 \texttt{Telangana} (2014), \texttt{Ladakh} (2019) & \texttt{covid19india} & summed into Andhra Pradesh and Jammu and Kashmir, the units of a geometry older than them & \texttt{replace} \\
@@ -802,7 +803,8 @@ created by the user. That instance keeps the state of the session (selected
 resource, archive or live mode, chart backend) from one call to the next\rev{;
 \texttt{setwhom()}, \texttt{setlive()} and \texttt{setvis()} set it
 explicitly, so that a script which calls them first does not depend on
-earlier calls. pyvoa is meant for interactive and sequential use, not for
+earlier calls for its data; the verbosity and the chart options stored with
+\texttt{setkwargsvisu()} last for the session. pyvoa is meant for interactive and sequential use, not for
 concurrent queries}.
 
 \revnote{État de session (A14.1 ; R4.7, R6.9).}
@@ -890,7 +892,10 @@ vocabulary » plus court ; un tableau se lit mieux, et ne compte pas dans les
 cumulative series $C_t$ that providers publish, for one location on day $t$.
 A day a provider leaves empty, such as the days between two weekly
 publications, is interpolated linearly when the gap lasts 31 days at most,
-and otherwise takes the last published value; other quantities, such as
+and otherwise takes the last published value, so that the daily count is
+zero over the gap and the whole change falls on the day publication resumes;
+a source of increments that skips the days without new counts has them
+counted as zero (Supplementary Material~S1); other quantities, such as
 hospital occupancy, keep their last value. Nothing is filled before the
 first published value. Then}
 \begin{equation}
@@ -911,7 +916,9 @@ Worldometer's 2026 figure, from the World Population Prospects
 unstated year, in the six geographies that carry one (Supplementary
 Material~S3). A rate for 2021 thus uses a population about 5\% off that
 year's in the median country, and up to a fifth off where it changes
-fastest.}
+fastest; the rates of one country at two levels rest on populations of
+different years (France: 2026 in \texttt{spfnational}, 2018 in
+\texttt{spf}).}
 \texttt{'smooth7'} replaces $C_t$ by $\bar{C}_t$ before any difference is
 taken: \texttt{what='daily', option='smooth7'} gives
 $\bar{C}_t-\bar{C}_{t-1}=w_t/7$, the mean of the seven daily values up to
@@ -956,7 +963,7 @@ bokeh~\cite{bokeh}, both installed with the package and chosen with
 curve per year over the calendar, so that seasons can be compared; \texttt{hist()} draws bar charts comparing locations (Section~\ref{sec:ex-hist}), histograms of the values, or pie
 charts (Section~\ref{sec:ex-beyond}); \texttt{map()} draws choropleth maps
 (Section~\ref{sec:ex-map}), on an equal-area projection with matplotlib.
-Titles and legends are the same with both backends. With matplotlib,
+Titles and \rev{the legends of the series}\revdel{legends} are the same with both backends. With matplotlib,
 \texttt{pf.savefig()} writes an image file; with bokeh, it writes an
 interactive HTML page, in which maps, bar charts and pie charts can carry a
 date slider.
@@ -989,7 +996,8 @@ unified access to pandemic data for people who are not data specialists.
 Renamed \emph{PyCoA} (Python Covid Analysis) in November 2020, it acquired
 support for several databases and sub-national geography in 2021,
 normalisation by population in 2022, and JSON descriptors in 2023, over some
-1900 commits recorded in the project's changelog. The same year it was
+\rev{1\,900 commits of the PyCoA repository, counted in the project's
+changelog}\revdel{1900 commits recorded in the project's changelog}. The same year it was
 renamed \emph{pyvoa}, Python Virus Open Analysis, as its scope widened beyond
 COVID-19. pyvoa was developed in a branch of the PyCoA repository until March
 2025, then in a repository of its own. Version 1.0.0 (November 2026)\revdel{,
@@ -1005,19 +1013,25 @@ and with every dependency at the minimum version declared in
 Table~\ref{codeMetadata}. It also checks the code style, the documentation
 build, and the consistency of this manuscript with the code. A weekly job
 runs the network tests, which compare every data resource, as parsed by
-pyvoa, with an independent reading of its source files\rev{: summed over
+pyvoa, with an independent reading of its source files\rev{, which applies the
+rules of the descriptor with plain pandas, so that it checks the parser
+against its descriptor, not the descriptor against the provider's
+documentation: summed over
 locations, every indicator must equal the source date by date, to a relative
 tolerance of $10^{-6}$, once the rows deliberately left out (such as a
 national total listed among regions) are set aside. For release 1.1.0,
 637 offline tests pass on 12 configurations (Python 3.10 to 3.14 on Linux,
 macOS and Windows, conda, and the lowest declared dependencies), with a line
 coverage of 68\%, and 163 network tests at the newest and the lowest
-declared dependencies (Supplementary Material~S5). The 23 resources agree with their sources at each of
+declared dependencies (Supplementary Material~S5). The 23 resources agree with this reading at each of
 the 112\,926 dates compared over their 123 indicators, and \texttt{get()}
 returns the last parsed value for each of the 11\,693 pairs of a place and
 an indicator; the largest relative difference, $2\times10^{-16}$, is
 floating-point rounding (Supplementary Material~S3, which gives per resource
-the period compared and the rows set aside)}.
+the period compared and the rows set aside). Compared place by place as
+well, each location's series against the raw rows matched to it apart from
+the parser, all 11\,693 pairs agree over their 9.9 million dated values,
+and swapping two identifiers makes their pairs fail}.
 \revnote{Tests et accord avec les sources (A1.1, A2.1, 8 décembre) :
 chiffres de la 1.1.0, relevés par la CI complète sur le commit du tag
 (exécution 48074837010 : les 18 jobs passent ; couverture de la suite hors
@@ -1129,7 +1143,8 @@ revérifiés le 5 décembre sur les copies archivées ; les seize révisions
 Wikipédia des groupements sont bien celles en vigueur au 1er janvier 2021
 (API), et pyvoa rend exactement leurs membres.} A descriptor covers tabular files served at a stable
 address; a source behind an authentication, a paginated API or nested JSON
-needs Python code. Finally, pyvoa is a data infrastructure, not a modelling
+needs Python code\rev{, and so does a country whose sub-national geography
+pyvoa does not hold yet}. Finally, pyvoa is a data infrastructure, not a modelling
 tool: inference and forecasting are left to the libraries that read its
 pandas output.}
 
@@ -1168,8 +1183,9 @@ pf.plot(which='total_deaths', where='Western Europe',
 states of the corresponding United Nations geoscheme subregion (standard
 M49)~\cite{geoscheme}; \texttt{what='daily'} takes the day-to-day difference of
 the cumulative series the source publishes; and \texttt{option='smooth7'}
-applies a seven-day rolling mean\rev{ (Eq.~\ref{eq:derived})}, which suppresses the weekday reporting
-artefacts common in national series (Fig.~\ref{fig:timeseries}).
+applies a seven-day rolling mean\rev{ (Eq.~\ref{eq:derived})}, which \rev{spreads over
+the week the counts a source publishes irregularly, here once a week}\revdel{suppresses the weekday reporting
+artefacts common in national series} (Fig.~\ref{fig:timeseries}).
 
 \begin{figure}[!ht]
 \centering
@@ -1404,7 +1420,7 @@ and forecasting are left to\ldots »).}
 and data analysis course at Université Paris Cité\attn{À remplir par les
 auteurs (A15.1, R6.12) : niveau du cours (L1, L2, L3, master ?), années,
 nombre d'étudiants par an, et une page publique s'il en existe une.}, and was designed with this
-use in mind: a complete figure takes a few lines, and every accepted value
+use in mind: a complete figure takes a few lines, and every accepted value\rev{, dates aside,}
 can be listed at run time. Students thus work with real data, heterogeneous
 and incomplete, from the first session rather than with a cleaned teaching
 set. Since \texttt{get()} returns a pandas frame, they can then move from a
@@ -1440,8 +1456,8 @@ continuous-integration environments, according to the public PyPI download
 logs (\texttt{bigquery-public-data.pypi.file\_downloads}); mirrors and other
 automated clients, which account for most of the \revdel{10\,122}\rev{10\,132} recorded downloads,
 are excluded. This is a lower bound, since installations from the GitHub
-sources are not recorded. Over the same period, COVID19Py~\cite{covid19py},
-released in 2020, recorded about 1\,600 such installations.
+sources are not recorded.\revdel{ Over the same period, COVID19Py~\cite{covid19py},
+released in 2020, recorded about 1\,600 such installations.}
 \revnote{Installations (A15.1 ; R6.12), recomptées le 5 décembre sur la copie
 publique des mêmes journaux par ClickHouse (ClickPy, sans compte ;
 \texttt{suivi/audits/pypi-installations.md}) : du 19 décembre 2024 au

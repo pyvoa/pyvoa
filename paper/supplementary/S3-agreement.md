@@ -2,7 +2,7 @@
 
 ## In short
 
-- **Agreement with the sources** (R1.1, R2.3, R3.1, R4.6, E.1): the 23 data resources of pyvoa 1.1.0, as parsed, agree with an independent reading of the same files: 112,926 date totals over 123 indicators and 11,693 last values, the largest relative gap 2.1e-16, a floating-point rounding.
+- **Agreement with the sources** (R1.1, R2.3, R3.1, R4.6, E.1): the 23 data resources of pyvoa 1.1.0, as parsed, agree with an independent reading of the same files: 112,926 date totals over 123 indicators and 11,693 last values, the largest relative gap 2.1e-16, a floating-point rounding; compared place by place, all 11,693 pairs of a place and an indicator agree over their 9,922,128 dated values.
 - **Matching of the locations** (R1.4, R2.6, R4.4, R6.6): the 2,946 location identifiers of the files become 2,506 under the rules of the descriptors; 2,493 match a unit of the geography, 13 are set aside on purpose, and none is left unmatched. Of the 3,165 units, 672 hold no data, each for a cause found in the source.
 - **Vintages and groupings** (R2.6, R2.7, R3.8, R4.4): the source and vintage of every geographic reference, boundaries and populations, and the members of every grouping on 1 January 2021.
 
@@ -61,6 +61,12 @@ National totals listed among the regions, cases of no known state, Mount Athos, 
 ### Rows without a place
 
 Rows that name no location, such as cases of no known province, are left out by pyvoa and by the second reading alike, with a warning giving the share of each indicator they hold. A row is not a case: the 85 such rows of `ebolardc`, 1,360 such rows of `minciencia`, 62,271 such rows of `sciensano` hold a small share of the values, 1.4% of the Belgian cases for `sciensano` (Section 2.1 of the paper).
+
+### Place by place
+
+The date totals cannot see a value attributed to the wrong place, so each resource was also compared place by place (pyvoa 1.1.0, archived data, 2026-12-09). For each unit of the geography and each indicator, pyvoa's parsed series was compared with the sum of the raw rows, read by `read_raw()`, whose identifier is sent to that unit by matching rules written again apart from the parser: by code, or by name in upper case, with pyvoa's alias table for the country names of `jhu`, checked against an exact pycountry lookup. Rows without a place and locations set aside are left out on both sides; merged territories are folded into their country, and the sub-units a source lists under one place summed, by the second reading.
+
+All 11,693 pairs of the 23 resources agree over 9,922,128 dated values: no value is present on one side only, and the largest relative gap, 3.1e-15, is a floating-point rounding. As a negative control, swapping the two identifiers with the most values makes their pairs differ, in each of the 20 resources with more than one place. The geography itself (units, codes, names) is pyvoa's, and the rules of the descriptor apply on both sides.
 
 ## Matching of the location identifiers
 
@@ -174,6 +180,7 @@ A grouping passed in `where` stands for its member states on 1 January 2021, in 
 - `S3-agreement.csv`: the table of the agreement, with the rows and the rows without a place of each resource, and the names of the indicators compared.
 - `S3-geography.json`, `S3-geography.csv`: the matching, resource by resource, and the members of every grouping.
 - `S3-empty-units.csv`: every unit without data, with its cause.
+- `S3-places.json`: the comparison place by place, resource by resource, with its negative control and the pairs that differ (none).
 - `S3-vintages.csv`, `S3-groupings.csv`: the vintages and the groupings, each row with its evidence and the archived file it was read from.
 
 They are written again at each release from the network test, which runs every week on the archived files and on the providers' current ones.

@@ -389,6 +389,15 @@ def test_s3_is_written_from_its_report() -> None:
     )
 
 
+def _places_claims(agreement):
+    """Return what the paper says of the comparison place by place, from S3."""
+    p = agreement.places_totals()
+    if p is None:
+        return ()
+    assert p["identical"] == p["pairs"], "a pair differs place by place: the paper says none"
+    return (f"all {p['pairs']:,} pairs agree over their {p['values'] / 1e6:.1f} million dated values",)
+
+
 def test_the_agreement_the_paper_states_is_that_of_s3(body: str) -> None:
     """The figures section 3 gives for the agreement with the sources are those of S3.
 
@@ -402,11 +411,11 @@ def test_the_agreement_the_paper_states_is_that_of_s3(body: str) -> None:
     text = " ".join(body.split())
     mantissa, exponent = f"{t['gap']:.0e}".split("e")
     for claim in (
-        f"The {t['resources']} resources agree with their sources",
+        f"The {t['resources']} resources agree with this reading",
         f"{t['date_totals']:,} dates compared over their {t['indicators']} indicators",
         f"each of the {t['last_values']:,} pairs of a place and an indicator",
         f"${mantissa}\\times10^{{{int(exponent)}}}$",
-    ):
+    ) + _places_claims(agreement):
         claim = claim.replace(",", "\\,")
         assert claim in text, f"the manuscript does not say {claim!r}, as S3 does"
 

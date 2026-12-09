@@ -48,6 +48,8 @@ MATCHING = ICI / 'supplementary' / 'S3-geography.csv'
 EMPTY = ICI / 'supplementary' / 'S3-empty-units.csv'
 VINTAGES = ICI / 'supplementary' / 'S3-vintages.csv'
 GROUPINGS = ICI / 'supplementary' / 'S3-groupings.csv'
+# the audit place by place: paper/SOFTX-D-26-01624-reviews/suivi/audits/accord_par_lieu.py
+PLACES = ICI / 'supplementary' / 'S3-places.json'
 MATCHING_COLUMNS = ('identifiers_in_files', 'identifiers', 'matched', 'set_aside',
                     'unmatched_with_values', 'unmatched_without_value', 'units',
                     'units_covered', 'empty_folded', 'empty_absent')
@@ -137,6 +139,7 @@ def text(report):
     run, dbs, t = report['run'], report['databases'], totals(report)
     geo = geography()
     m = matching_totals(geo)
+    p = places_totals()
     live = ', '.join(f'`{db}`' for db in unarchived())
     files = ('the archived files, from the Zenodo records of Supplementary Material S2'
              + (f' ({live}, which has none, from its provider)' if live else '')
@@ -148,7 +151,10 @@ def text(report):
          f"{t['resources']} data resources of pyvoa {run['pyvoa']}, as parsed, agree with "
          f"an independent reading of the same files: {_n(t['date_totals'])} date totals "
          f"over {t['indicators']} indicators and {_n(t['last_values'])} last values, the "
-         f"largest relative gap {_gap(t['gap'])}{rounding}."),
+         f"largest relative gap {_gap(t['gap'])}{rounding}"
+         + (f"; compared place by place, all {_n(p['pairs'])} pairs of a place and an "
+            f"indicator agree over their {_n(p['values'])} dated values" if p else '')
+         + '.'),
         (f"- **Matching of the locations** (R1.4, R2.6, R4.4, R6.6): the "
          f"{_n(m['identifiers_in_files'])} location identifiers of the files become "
          f"{_n(m['identifiers'])} under the rules of the descriptors; {_n(m['matched'])} "
@@ -219,8 +225,70 @@ def text(report):
                          for db in sorted(dbs) if dbs[db]['no_place'])
              + " hold a small share of the values, 1.4% of the Belgian cases for "
                "`sciensano` (Section 2.1 of the paper)."), '']
+    out += places_text(p)
     return '\n'.join(out + matching_text(geo) + vintages_text() + groupings_text(geo)
                      + data_files_text(run))
+
+
+def places_totals():
+    """Return the totals of the comparison place by place, or None without its file.
+
+    Returns
+    -------
+    dict or None
+        ``pairs``, ``identical``, ``values``, ``gap``, ``resources``,
+        ``controlled`` (the resources whose negative control failed as it
+        should), ``several`` (those with more than one place), ``date`` and
+        ``pyvoa``.
+    """
+    if not PLACES.exists():
+        return None
+    report = json.loads(PLACES.read_text(encoding='utf-8'))
+    dbs = report['resources'].values()
+    control = [e['negative_control'] for e in dbs if e.get('negative_control')]
+    return {'pairs': sum(e['pairs'] for e in dbs),
+            'identical': sum(e['identical'] for e in dbs),
+            'values': sum(e['values_compared'] for e in dbs),
+            'gap': max(e['largest_gap'] for e in dbs),
+            'resources': len(report['resources']),
+            'several': len(control),
+            'controlled': sum(1 for c in control if c['differing'] and c['differing'] < c['pairs']),
+            'date': report['run']['date'], 'pyvoa': report['run']['pyvoa']}
+
+
+def places_text(p):
+    """Return the section on the comparison place by place, as Markdown lines.
+
+    Parameters
+    ----------
+    p : dict or None
+        What ``places_totals()`` returns.
+
+    Returns
+    -------
+    list of str
+        Nothing without the file of the comparison.
+    """
+    if not p:
+        return []
+    return ['### Place by place', '',
+            ("The date totals cannot see a value attributed to the wrong place, so each "
+             f"resource was also compared place by place (pyvoa {p['pyvoa']}, archived data, "
+             f"{p['date']}). For each unit of the geography and each indicator, pyvoa's "
+             "parsed series was compared with the sum of the raw rows, read by `read_raw()`, "
+             "whose identifier is sent to that unit by matching rules written again apart "
+             "from the parser: by code, or by name in upper case, with pyvoa's alias table "
+             "for the country names of `jhu`, checked against an exact pycountry lookup. "
+             "Rows without a place and locations set aside are left out on both sides; "
+             "merged territories are folded into their country, and the sub-units a source "
+             "lists under one place summed, by the second reading."), '',
+            (f"All {_n(p['pairs'])} pairs of the {p['resources']} resources agree over "
+             f"{_n(p['values'])} dated values: no value is present on one side only, and the "
+             f"largest relative gap, {_gap(p['gap'])}, is a floating-point rounding. As a "
+             "negative control, swapping the two identifiers with the most values makes "
+             f"their pairs differ, in each of the {p['controlled']} resources with more than "
+             "one place. The geography itself (units, codes, names) is pyvoa's, and the "
+             "rules of the descriptor apply on both sides."), '']
 
 
 def data_files_text(run):
@@ -233,6 +301,8 @@ def data_files_text(run):
             ("- `S3-geography.json`, `S3-geography.csv`: the matching, resource by resource, "
              "and the members of every grouping."),
             "- `S3-empty-units.csv`: every unit without data, with its cause.",
+            ("- `S3-places.json`: the comparison place by place, resource by resource, "
+             "with its negative control and the pairs that differ (none)."),
             ("- `S3-vintages.csv`, `S3-groupings.csv`: the vintages and the groupings, each "
              "row with its evidence and the archived file it was read from."), '',
             ("They are written again at each release from the network test, which runs every "
