@@ -453,7 +453,7 @@ COVIDcast~\cite{reinhart2021}
 \rev{PANDEM-Source~\cite{orchard2024}}
     & \rev{Python} & \rev{2} & \rev{6$^{*}$} & \rev{JSON} & \rev{Yes (EU)} & \rev{Yes} & \rev{Local database} \\
 \texttt{pyvoa} (this work)
-    & Python & \rev{4} & 23 & \rev{JSON} & Yes\rev{ (world, 14 countries)} & Yes & Zenodo archive \\
+    & Python & \rev{4} & 23 & \rev{JSON} & Yes\rev{$^{\ddagger}$} & Yes & Zenodo archive \\
 \bottomrule
 \end{tabular}}
 
@@ -462,7 +462,8 @@ data. \rev{``Dis.'': diseases covered today, ``Many'': too many
 to count;} \revdel{``Resources''}\rev{``Res.''}: distinct data resources \revdel{accessible}\rev{that
 returned data} through the tool's interface\rev{ when we ran it in December
 2026 ($^{*}$: sources merged into one database, counted by provider;
-$^{\dagger}$: service no longer reachable)};
+$^{\dagger}$: service no longer reachable; $^{\ddagger}$: the world, and 14
+countries below the national level)};
 \rev{``Ext.'': how a data resource, or a disease, is added: by a JSON
 file, by code, or only by the maintainers of the service;}
 ``Geo.'': automatic reconciliation of \rev{the} geographic identifiers \rev{of
@@ -1009,7 +1010,7 @@ Collaborative Analysis) during the first COVID-19 lockdown in France, at the
 Data Against COVID-19 hackathon of April 2020, with the aim it still has:
 unified access to pandemic data for people who are not data specialists.
 Renamed \emph{PyCoA} (Python Covid Analysis) in November 2020, it acquired
-support for several databases and sub-national geography in 2021,
+support for several \revdel{databases}\rev{data resources} and sub-national geography in 2021,
 normalisation by population in 2022, and JSON descriptors in 2023, over some
 \rev{1\,900 commits of the PyCoA repository, counted in the project's
 changelog}\revdel{1900 commits recorded in the project's changelog}. The same year it was
@@ -1377,19 +1378,17 @@ plus larges (les étiquettes de 8,4 et 6,8~\% se touchaient). Régénérée le
 \section{Impact}
 \label{sec:impact}
 
-\textbf{Cross-source comparison.} Because the twenty-three data resources
+\textbf{Cross-source comparison.} Because the \revdel{twenty-three}\rev{23} data resources
 share one schema, series from unrelated providers can be put side by side
 without any source-specific parsing\rev{; whether they measure comparable
 quantities is for the user to judge (Section~\ref{sec:limitations})}. Fig.~\ref{fig:wastewater} compares the
 SARS-CoV-2 signal in French wastewater (\texttt{sumeau}) with the confirmed
 cases and hospital admissions reported by Santé publique France
-(\texttt{spfnational}), using five pyvoa calls and a few lines of pandas. The
-cases move with the wastewater signal, and the admissions follow it by about
-a week\rev{ (Pearson correlation of the 47 weekly means: $r = 0.85$ for the
-cases at no lag; $r = 0.91$ for the admissions one week later, against 0.85
-at no lag)}, consistent with the lead over emergency visits reported by the
-SUM'Eau network~\cite{jourdain2025}\rev{. Between autocorrelated series over
-a single season, this association is exploratory and supports no causal or
+(\texttt{spfnational}), using five pyvoa calls and a few lines of pandas. \rev{The cases move with the wastewater signal; the admissions correlate with
+it best one week later, but the difference with no lag is within the
+uncertainty (Fig.~\ref{fig:wastewater}), though consistent with the lead
+SUM'Eau reports over emergency visits~\cite{jourdain2025}. This association
+is exploratory and supports no causal or
 predictive claim}. In 2023 the cases fall away as testing
 declines: the comparison brings out this reporting artefact instead of
 leaving it hidden.
@@ -1397,13 +1396,26 @@ leaving it hidden.
 \begin{figure}[!ht]
 \centering
 \includegraphics{figures/fig6_wastewater_spf.pdf}
-\caption{Left: SARS-CoV-2 in wastewater (SUM'Eau), and confirmed cases and
-hospital admissions in France, as weekly means scaled to their maximum, from
-August 2022 to June 2023\rev{ (weeks ending on Sunday, 14~August 2022 to
-2~July 2023, none missing)}. Right: \rev{Pearson} correlation of cases and of admissions with
-the wastewater signal as a function of the lag\rev{, over the 43 to 47
-weeks each lag leaves paired}; a positive lag means that the
-series follows the wastewater signal.}
+\caption{\rev{Left: SARS-CoV-2 in wastewater (SUM'Eau, indicator of the 12 historical
+stations), and confirmed cases and hospital admissions in France
+(\texttt{spfnational}), as weekly means (Monday to Sunday) scaled to their
+maximum, over the 47 weeks from 8~August 2022 to 30~June 2023, the last one
+of five days, with no day missing. The isolated peak of admissions in
+February 2023 is a single day, 8~February (3,419 admissions, against about
+400 on the neighbouring Wednesdays), published as such by Santé publique
+France: discharges jumped alike in nearly every département that day while
+the number of inpatients did not move, most likely a batch of late records;
+it is left as published, and replacing it would raise each correlation by
+about 0.02 without changing their difference. Right: Pearson correlation of
+cases and of admissions with the wastewater signal as a function of the
+lag, over the 43 to 47 weeks each lag leaves paired; a positive lag means
+that the series follows the wastewater signal. 95\% intervals from a
+moving-block bootstrap (blocks of 5 weeks, 10,000 resamples of the paired
+weeks): admissions 0.85 [0.68, 0.92] at no lag and 0.91 [0.69, 0.97] one
+week later, difference 0.06 [$-$0.05, 0.13]; cases 0.85 [0.62, 0.97] at no
+lag. With blocks of 3 or 8 weeks, the difference stays within
+[$-$0.06, 0.15]. The script is example~6 of
+\texttt{examples/pyfiles/paper\_examples.py} in release~1.1.0.}}
 \label{fig:wastewater}
 \end{figure}
 
@@ -1465,7 +1477,8 @@ ADOCO à l'Institut Covid-19 Ad Memoriam ; pas de page publique trouvée.}
 % https://fetedelascience-scolaires.sorbonne-universite.fr/home/actions/VoirFicheAction/2749
 
 \textbf{Adoption.} Under its earlier name, PyCoA, the software was featured
-by the CNRS MODCOV19 modelling platform~\cite{modcov19}. Its data.gouv.fr
+by the \rev{modelling platform of the French National Centre for Scientific
+Research (CNRS), MODCOV19}\revdel{CNRS MODCOV19 modelling platform}~\cite{modcov19}. Its data.gouv.fr
 page, which lists pyvoa as a reuse of French public data, has been viewed
 more than 6\,000 times since July 2022~\cite{datagouv_pyvoa}.
 Since its first release on PyPI in December 2024\rev{ and up to
