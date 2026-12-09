@@ -580,7 +580,6 @@ provider only\revdel{, its publisher asking to be consulted before any republica
 the repository README lists the status and the licence of each}.
 \rev{A complete descriptor and its keys are given in Supplementary
 Material~S1.}
-\attn{Référence au README de la version 1.1.0 (A9.1).}
 \revnote{Catalogue et licences (A9.1, A9.2, A13.1 ; R2.2, R3.9, R4.5, R4.10) :
 le tableau~\ref{tab:catalogue} est la sortie de
 \texttt{pf.listwhom(detailed=True)}, écrite par \texttt{make -C paper
@@ -590,7 +589,7 @@ note la résolution temporelle, mesurée sur les fichiers sources (audit
 \texttt{resolution.py} : pas entre deux valeurs, et, pour un cumul, entre
 deux changements de valeur et jours de la semaine où ils tombent) ; la
 période reste dans le README, cité à la version
-publiée, et les indicateurs dans \texttt{listwhich()} (112 en tout, jusqu'à
+publiée (légende du tableau : archive Zenodo de la 1.1.0), et les indicateurs dans \texttt{listwhich()} (112 en tout, jusqu'à
 24 pour \texttt{spf} : une colonne les rendrait illisibles). La licence des données est distinguée de celle du logiciel.
 Terminologie (R2.12) : une \emph{data resource} est ce que le code appelle
 \emph{database}, faite d'un ou plusieurs \emph{datasets} (fichiers).
@@ -992,8 +991,9 @@ normalisation by population in 2022, and JSON descriptors in 2023, over some
 1900 commits recorded in the project's changelog. The same year it was
 renamed \emph{pyvoa}, Python Virus Open Analysis, as its scope widened beyond
 COVID-19. pyvoa was developed in a branch of the PyCoA repository until March
-2025, then in a repository of its own. Version 1.0.0 (November 2026),
-described here, is its first stable release.
+2025, then in a repository of its own. Version 1.0.0 (November 2026)\revdel{,
+described here, is}\rev{ was} its first stable release\rev{; version 1.1.0
+(December 2026) is the one described here}.
 
 \textbf{Quality assurance.} An offline test suite covers the parsing of the
 descriptors, the geographic layer and the visualisation layer; tests that
@@ -1093,7 +1093,7 @@ public record.
 \textbf{Use of generative AI.} Generative AI was used at two stages of the
 development. For release 0.3.1 (July 2025), the docstrings were drafted with
 large language model assistants (GitHub Copilot, Claude). In preparing
-release 1.0.0, the authors used Claude Code (Anthropic) to locate and fix
+\revdel{release 1.0.0}\rev{releases 1.0.0 and 1.1.0}, the authors used Claude Code (Anthropic) to locate and fix
 defects, write regression tests, check every data resource against its
 source files, maintain the metadata and package the software. Every change
 was reviewed by the authors before being committed\rev{, and had to pass the
