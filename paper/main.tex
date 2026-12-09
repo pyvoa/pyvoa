@@ -1058,8 +1058,12 @@ downloading from the archive, a time set by the network rather than by
 pyvoa; parsing the stored files again, 0.8 to 9~s; reading back the saved
 tables, under 0.5~s; a query, chart or map, 0.1 to 1.4~s; memory peaks at
 1~GB, while parsing (Supplementary Material~S4). Timing the tools of Table~\ref{tab:comparison}
-against pyvoa would compare different work: they read other resources, most
-reconcile no geography, and remote services time their own servers.}
+against pyvoa would mostly compare different work: on the one resource they
+share, the JHU CSSE series, \texttt{covid19.analytics} returns the raw
+tables in 0.45~s, pyvoa standardised ones in 9.7~s, then 0.6~s once
+saved (Supplementary Material~S4).}
+\attn{Mesure comparative du 9 décembre (D2) faite sur une machine chargée :
+à refaire au repos, puis ajouter la ligne de S4 et mettre ces chiffres à jour.}
 \revnote{Performance (A12.1, 8 décembre ; R1.2, R6.2, R6.8, E.1) : mesurée
 sur la 1.1.0 (roue de PyPI, \texttt{performance.py} d'une copie propre, machine au repos ; S4 sépare téléchargements et calcul ; charge, pression CPU et temps CPU de chaque étape dans son fichier de données),
 S4 produit (\texttt{paper/supplementary/S4-performance.md} et
