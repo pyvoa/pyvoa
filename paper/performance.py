@@ -512,7 +512,7 @@ def text(report):
             f"{m['system']}; {', '.join(state)}. Python {m['python']}, {packages}."), '',
            (f"Load average over 1, 5 and 15 minutes: {load(m['load_average'])} at the "
             f"start, {load(m.get('load_average_end'))} at the end; over 1 minute, before "
-            f"each process: {span(loads)}.")]
+            f"each process: {span(loads)} (the processes measured count in it too).")]
     if pressure:
         out.append(f"Share of the time some task of the system waited for a core, "
                    f"during each process (`/proc/pressure/cpu`): median "
