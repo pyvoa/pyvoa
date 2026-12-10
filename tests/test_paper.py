@@ -49,14 +49,14 @@ def body(tex: str) -> str:
     Annotations are French editorial notes wrapped in ``\\attn`` / ``\\attnpar``
     and, while the paper is revised, ``\\revnote``; text a revision removes is
     wrapped in ``\\revdel`` / ``\\revdelblock``, text cut to reach the word
-    limit in ``\\revcut`` / ``\\revcutblock``, and a figure it replaces in
+    limit in ``\\revcut`` / ``\\revcutblock`` / ``\\revcutfloat``, and a figure it replaces in
     ``\\revold``. None of it is part of the
     submitted text: it must not be searched for claims, nor counted in the
     word budget. ``\\rev``, added text, stays.
     """
     out = tex
     for macro in (r"\\attnpar", r"\\attn", r"\\revnote", r"\\revcutblock",
-                  r"\\revcut", r"\\revdelblock",
+                  r"\\revcutfloat", r"\\revcut", r"\\revdelblock",
                   r"\\revdel", r"\\revold"):
         out = _strip_macro(out, macro)
     return out

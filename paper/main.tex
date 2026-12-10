@@ -59,14 +59,15 @@
 %%  (Dropbox: Publications/2026 - DataPaper Pyvoa/Révision SOFTX-D-26-01624);
 %%  \attn{} / \attnpar{} a point still open; \revold{} a figure the revision
 %%  replaced, kept in the draft. \revcut{} / \revcutblock{} text removed to
-%%  bring the paper within 4000 words (action A0.5), in orange, kept apart
+%%  bring the paper within 4000 words (action A0.5), on an orange ground, apart
 %%  from \revdel so that a cut is not taken for a correction.
 %%  make final prints the revised text alone.
-%%  tests/test_paper.py leaves \revdel, \revdelblock, \revcut, \revcutblock,
+%%  tests/test_paper.py leaves \revdel, \revdelblock, \revcut, \revcutblock, \revcutfloat,
 %%  \revnote, \revold, \attn and \attnpar out of the claims it checks and of
 %%  the word count.
 %% ---------------------------------------------------------------------------
 \usepackage[normalem]{ulem}
+\usepackage[breakable]{tcolorbox}  % the cuts of A0.5, on an orange ground
 \providecommand{\paperfinal}{0}
 \newtoggle{draftmode}
 \ifdefstring{\paperfinal}{1}{\togglefalse{draftmode}}{\toggletrue{draftmode}}
@@ -76,12 +77,21 @@
 \newrobustcmd{\revdel}[1]{\iftoggle{draftmode}{\textcolor{red!75!black}{\sout{#1}}}{}}
 \newrobustcmd{\revdelblock}[1]{\iftoggle{draftmode}{\par\noindent
   {\color{red!75!black}\footnotesize\textbf{[Supprimé :]} #1}\par}{}}
-% cut to reach the word limit (A0.5), not corrected: orange, apart from \revdel
-% not struck through: \sout cannot break a line inside a group, and a cut
-% often holds \rev, \texttt or \cite
-\newrobustcmd{\revcut}[1]{\iftoggle{draftmode}{\textcolor{orange!85!black}{\footnotesize[\textbf{Coupé :} #1]}}{}}
-\newrobustcmd{\revcutblock}[1]{\iftoggle{draftmode}{\par\noindent
-  {\color{orange!85!black}\footnotesize\textbf{[Coupé :]} #1}\par}{}}
+% cut to reach the word limit (A0.5), not corrected: on an orange ground,
+% apart from \revdel; a box, since \sout or \hl cannot hold \rev, \texttt or
+% \cite. A cut inside a sentence or a caption is shown as a box too, after it.
+\newtcolorbox{revcutbox}{breakable, colback=orange!14, colframe=orange!75!black,
+  boxrule=0.5pt, arc=1pt, left=3pt, right=3pt, top=2pt, bottom=2pt,
+  before skip=3pt, after skip=3pt, fontupper=\footnotesize}
+\newrobustcmd{\revcutblock}[1]{\iftoggle{draftmode}{\par\begin{revcutbox}%
+  \textbf{\color{orange!75!black}Coupé :} #1\end{revcutbox}\par}{}}
+\newrobustcmd{\revcut}[1]{\revcutblock{#1}}
+% in a float or a minipage, where a box cannot break
+\newtcolorbox{revcutfloatbox}{colback=orange!14, colframe=orange!75!black,
+  boxrule=0.5pt, arc=1pt, left=3pt, right=3pt, top=2pt, bottom=2pt,
+  before skip=3pt, after skip=3pt, fontupper=\footnotesize}
+\newrobustcmd{\revcutfloat}[1]{\iftoggle{draftmode}{\par\begin{revcutfloatbox}%
+  \textbf{\color{orange!75!black}Coupé :} #1\end{revcutfloatbox}\par}{}}
 \newrobustcmd{\revcolor}{\iftoggle{draftmode}{\color{blue!70!black}}{}}
 % a figure of the submitted paper, kept in the draft as a reminder of what
 % the revision replaced; absent from make final
@@ -518,7 +528,17 @@ COVIDcast~\cite{reinhart2021}
 \bottomrule
 \end{tabular}}
 
-\caption{\revcut{Comparison of tools for accessing, analysing, and visualising pandemic
+\caption{\rev{Tools for accessing, analysing and visualising pandemic data. Dis.:
+diseases covered today. Res.: data resources that returned data through the
+tool in December 2026 ($^{*}$: sources merged into one
+database, counted by provider; $^{\dagger}$: service no longer reachable). Ext.:
+how a resource is added (Server: by its maintainers). Geo.: reconciliation of
+the geographic identifiers of different sources onto one geography
+($^{\ddagger}$: the world, and 14 countries below the national level). Viz.: built-in visualisation
+(Partial: for part of the data). Preservation: data or versions kept outside
+the original source. ``No'' marks a missing feature; otherwise the cell says
+how it is implemented.}}
+\revcutfloat{Comparison of tools for accessing, analysing, and visualising pandemic
 data. \rev{``Dis.'': diseases covered today, ``Many'': too many
 to count;} \revdel{``Resources''}\rev{``Res.''}: distinct data resources \revdel{accessible}\rev{that
 returned data} through the tool's interface\rev{ when we ran it in December
@@ -533,16 +553,7 @@ heterogeneous data sources}; ``Viz.'': built-in visualisation capabilities\rev{,
 optional, for part of the data};
 ``Preservation'': \rev{data or historical versions kept}\revdel{mechanisms for retaining data or historical versions} beyond
 direct retrieval from the original source. \rev{``No'' marks a missing
-feature; otherwise the cell says how the feature is implemented.}}\rev{Tools for accessing, analysing and visualising pandemic data. Dis.:
-diseases covered today. Res.: data resources that returned data through the
-tool in December 2026 ($^{*}$: sources merged into one
-database, counted by provider; $^{\dagger}$: service no longer reachable). Ext.:
-how a resource is added (Server: by its maintainers). Geo.: reconciliation of
-the geographic identifiers of different sources onto one geography
-($^{\ddagger}$: the world, and 14 countries below the national level). Viz.: built-in visualisation
-(Partial: for part of the data). Preservation: data or versions kept outside
-the original source. ``No'' marks a missing feature; otherwise the cell says
-how it is implemented.}}
+feature; otherwise the cell says how the feature is implemented.}}
 
 \label{tab:comparison}
 \end{table}
@@ -606,7 +617,14 @@ or tables: the user never handles a URL (web address).}
 \begin{figure}[!ht]
 \centering
 \includegraphics{figures/fig1_architecture.pdf}
-\caption{\revcut{Architecture of pyvoa\rev{, in four stages}. \revdel{Open data from
+\caption{\rev{Architecture of pyvoa, in four stages. Geographic references and most
+provider files are archived on Zenodo and cached; live mode reads the latter
+from their providers; the back end reads each resource through its JSON
+descriptor (\texttt{MetaInfo}, \texttt{DataParser}), maps its locations onto
+the geographic layer (\texttt{GeoManager}, \texttt{GeoRegion},
+\texttt{GeoCountry}) and joins both (\texttt{GPDBuilder}); the front end,
+\texttt{pyvoa.front}, returns tables and charts.}}
+\revcutfloat{Architecture of pyvoa\rev{, in four stages}. \revdel{Open data from
 the providers are in most cases archived on Zenodo. The preprocessing stage
 reads each data resource through its JSON descriptor and normalises it; the
 unified Python interface returns time series, histograms, maps and exported
@@ -617,12 +635,6 @@ reads each data resource through its JSON descriptor (\texttt{MetaInfo},
 \texttt{DataParser}), maps its locations onto the geographic layer
 (\texttt{GeoManager}, \texttt{GeoRegion}, \texttt{GeoCountry}) and joins both
 into one GeoDataFrame (\texttt{GPDBuilder}); the front end,
-\texttt{pyvoa.front}, returns tables and charts.}}\rev{Architecture of pyvoa, in four stages. Geographic references and most
-provider files are archived on Zenodo and cached; live mode reads the latter
-from their providers; the back end reads each resource through its JSON
-descriptor (\texttt{MetaInfo}, \texttt{DataParser}), maps its locations onto
-the geographic layer (\texttt{GeoManager}, \texttt{GeoRegion},
-\texttt{GeoCountry}) and joins both (\texttt{GPDBuilder}); the front end,
 \texttt{pyvoa.front}, returns tables and charts.}}
 \label{fig:architecture}
 \end{figure}
@@ -742,7 +754,7 @@ descriptor}, vérifié par \texttt{tests/test\_paper.py} (4 décembre).}
 
 \smallskip
 \begin{minipage}{\linewidth}
-\revcut{\rev{\textsuperscript{a}~ISO~3166-1 alpha-3 code of the territory, WLD for
+\revcutfloat{\rev{\textsuperscript{a}~ISO~3166-1 alpha-3 code of the territory, WLD for
 the world, and the finest geographic level of the data.
 \textsuperscript{b}~Archive only: \texttt{minciencia}, \texttt{moh} and
 \texttt{phe}, whose providers withdrew all or part of the files; live only:
@@ -770,13 +782,14 @@ modelling unit of the Institut National de Recherche Biomédicale; INSP:
 Institut National de Santé Publique; UKHSA: UK Health Security Agency;
 SUM'Eau: French wastewater surveillance network.}
 \end{minipage}
-\caption{\revcut{\rev{The data resources of pyvoa, as
+\caption{\rev{The data resources of pyvoa at release~1.1.0, as
+\texttt{pf.listwhom(detailed=True)} returns them; the repository README of the
+release gives the period each covers~\cite{pyvoa_github}.}}
+\revcutfloat{\rev{The data resources of pyvoa, as
 \texttt{pf.listwhom(detailed=True)} returns them at release~1.1.0; the
 repository README of the same release gives the period each
 covers~\cite{pyvoa_github}, and \texttt{pf.listwhich()} the indicators of
-the resource selected.}}\rev{The data resources of pyvoa at release~1.1.0, as
-\texttt{pf.listwhom(detailed=True)} returns them; the repository README of the
-release gives the period each covers~\cite{pyvoa_github}.}}
+the resource selected.}}
 \label{tab:catalogue}
 \end{sidewaystable}
 
@@ -1676,7 +1689,17 @@ the comparison brings out.}
 \begin{figure}[!ht]
 \centering
 \includegraphics{figures/fig6_wastewater_spf.pdf}
-\caption{\revcut{\rev{Left: SARS-CoV-2 in wastewater (SUM'Eau, indicator of the 12 historical
+\caption{\rev{Left: SARS-CoV-2 in wastewater (SUM'Eau, 12 historical stations), and
+confirmed cases and hospital admissions in France (\texttt{spfnational}), as
+weekly means scaled to their maximum, over the 47 weeks from 8~August 2022 to
+30~June 2023; the single-day peak of admissions on 8~February 2023 is left as
+published. Right: Pearson correlation of cases and of admissions with the
+wastewater signal as a function of the lag (positive: the series follows the
+wastewater signal), with 95\% intervals from a moving-block bootstrap:
+admissions 0.85 [0.68, 0.92] at no lag and 0.91 [0.69, 0.97] one week later,
+difference 0.06 [$-$0.05, 0.13]; cases 0.85 [0.62, 0.97] at no lag. Script:
+example~6 of \texttt{examples/pyfiles/paper\_examples.py}, release~1.1.0.}}
+\revcutfloat{\rev{Left: SARS-CoV-2 in wastewater (SUM'Eau, indicator of the 12 historical
 stations), and confirmed cases and hospital admissions in France
 (\texttt{spfnational}), as weekly means (Monday to Sunday) scaled to their
 maximum, over the 47 weeks from 8~August 2022 to 30~June 2023, the last one
@@ -1695,16 +1718,7 @@ weeks): admissions 0.85 [0.68, 0.92] at no lag and 0.91 [0.69, 0.97] one
 week later, difference 0.06 [$-$0.05, 0.13]; cases 0.85 [0.62, 0.97] at no
 lag. With blocks of 3 or 8 weeks, the difference stays within
 [$-$0.06, 0.15]. The script is example~6 of
-\texttt{examples/pyfiles/paper\_examples.py} in release~1.1.0.}}\rev{Left: SARS-CoV-2 in wastewater (SUM'Eau, 12 historical stations), and
-confirmed cases and hospital admissions in France (\texttt{spfnational}), as
-weekly means scaled to their maximum, over the 47 weeks from 8~August 2022 to
-30~June 2023; the single-day peak of admissions on 8~February 2023 is left as
-published. Right: Pearson correlation of cases and of admissions with the
-wastewater signal as a function of the lag (positive: the series follows the
-wastewater signal), with 95\% intervals from a moving-block bootstrap:
-admissions 0.85 [0.68, 0.92] at no lag and 0.91 [0.69, 0.97] one week later,
-difference 0.06 [$-$0.05, 0.13]; cases 0.85 [0.62, 0.97] at no lag. Script:
-example~6 of \texttt{examples/pyfiles/paper\_examples.py}, release~1.1.0.}}
+\texttt{examples/pyfiles/paper\_examples.py} in release~1.1.0.}}
 \label{fig:wastewater}
 \end{figure}
 
