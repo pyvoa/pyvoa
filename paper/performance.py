@@ -110,6 +110,7 @@ LOCATIONS = {'spf': ['Paris', 'Val-de-Marne', 'Hauts-de-Seine', 'Rhône', 'Nord'
              'europa': ['Spain', 'Ireland', 'Italy', 'Norway', 'Belgium'],
              'measles-usa': ['South Carolina', 'Texas', 'Pennsylvania', 'Utah', 'Arizona']}
 VIS = ['matplotlib', 'bokeh']
+COMPARISON = Path(__file__).resolve().parent / 'supplementary' / 'S4-comparison.json'
 CALLS = ['get'] + [f'{c}-{v}' for c in ('plot', 'hist', 'map') for v in VIS]
 STEPS = ['cold', 'parse', 'pickles'] + CALLS
 # a child that takes longer is stopped and recorded as failed
@@ -550,12 +551,55 @@ def text(report):
                    f"{fmt(s.get('parse', {}).get('s')).split(' ')[0]} | "
                    f"{fmt(s.get('pickles', {}).get('s')).split(' ')[0]} | {span(calls)} | "
                    f"{max(v for v in peaks if v is not None):.0f} |")
-    out += ['', '## Data file', '',
+    out += comparison_text()
+    out += ['', '## Data files', '',
             ('- `S4-performance.json`: every run of every step (time, memory, downloads, '
              'a second call in the same process, the writing of the figure, CPU time), '
              'with its minimum and maximum, the period of each resource, and the state '
-             'of the machine during each process (load, CPU pressure, power).'), '']
+             'of the machine during each process (load, CPU pressure, power).')]
+    if COMPARISON.exists():
+        out.append('- `S4-comparison.json`: every run of the comparison with covid19.analytics, '
+                   'with the state of the machine.')
+    out.append('')
     return '\n'.join(out)
+
+
+def comparison_text():
+    """Return the comparison with covid19.analytics on the JHU CSSE series, as Markdown lines."""
+    if not COMPARISON.exists():
+        return []
+    report = json.loads(COMPARISON.read_text(encoding='utf-8'))
+    by = {}
+    for r in report['runs']:
+        by.setdefault(r['step'], []).append(r)
+
+    def med(step, key='s'):
+        return statistics.median(r[key] for r in by[step])
+
+    def dl(step):
+        return statistics.median(r['downloads']['s'] for r in by[step])
+    rows = [('covid19.analytics: the two files from GitHub, as they are', 'ca-remote', None),
+            ('pandas alone: the same two files, read from GitHub', 'raw-pandas', None),
+            ('pyvoa: `setwhom(\'jhu\')` on an empty cache, from the archive', 'pv-cold', 'pv-cold'),
+            ('pyvoa: the same, from GitHub (`setlive(True)`)', 'pv-live-cold', 'pv-live-cold'),
+            ('pyvoa: parsing the stored files again', 'pv-parse', None),
+            ('pyvoa: reading back the saved tables', 'pv-pickles', None),
+            ('pyvoa: `get()` of the deaths of France', 'pv-get', None)]
+    r = report['run']
+    out = ['', '## Against another tool', '',
+           (f"Of the tools the paper compares, covid19.analytics alone reads files a pyvoa "
+            f"resource reads: the JHU CSSE global series of `jhu`. Measured on "
+            f"{r['date']} on the same machine, otherwise idle ({r['other']}; "
+            f"{r['repetitions']} runs each, medians, each in a fresh process). covid19.analytics "
+            "returns the files as they are, with no cache on disk; pyvoa sums the provinces, "
+            f"matches {by['pv-cold'][0]['locations']} locations with their codes and geometries, "
+            f"fills the missing days into a long table of {by['pv-cold'][0]['rows']:,} rows "
+            "and saves it."), '',
+           '| Step | Time (s) | Of which downloads (s) |', '|---|---:|---:|']
+    for label, step, d in rows:
+        out.append(f"| {label} | {med(step):.2f} | {dl(d):.2f} |" if d
+                   else f"| {label} | {med(step):.2f} | |")
+    return out
 
 
 def main(argv):

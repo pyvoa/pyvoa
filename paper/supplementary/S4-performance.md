@@ -30,6 +30,21 @@ A first load is set apart in its downloads, which depend on the network, and the
 | `owid` | 418,624 | 248 | 20 | 95.1 | 4.87 | 8.42 | 8.60 | 0.34 | 0.37–1.39 | 848 |
 | `spf` | 123,420 | 102 | 24 | 141.6 | 7.58 | 4.27 | 4.30 | 0.43 | 0.25–0.66 | 991 |
 
-## Data file
+## Against another tool
+
+Of the tools the paper compares, covid19.analytics alone reads files a pyvoa resource reads: the JHU CSSE global series of `jhu`. Measured on 2026-12-10 on the same machine, otherwise idle (covid19.analytics 2.1.3.3, R 4.3.3; 5 runs each, medians, each in a fresh process). covid19.analytics returns the files as they are, with no cache on disk; pyvoa sums the provinces, matches 248 locations with their codes and geometries, fills the missing days into a long table of 283,464 rows and saves it.
+
+| Step | Time (s) | Of which downloads (s) |
+|---|---:|---:|
+| covid19.analytics: the two files from GitHub, as they are | 0.27 | |
+| pandas alone: the same two files, read from GitHub | 0.24 | |
+| pyvoa: `setwhom('jhu')` on an empty cache, from the archive | 5.46 | 1.62 |
+| pyvoa: the same, from GitHub (`setlive(True)`) | 4.88 | 1.12 |
+| pyvoa: parsing the stored files again | 3.84 | |
+| pyvoa: reading back the saved tables | 0.32 | |
+| pyvoa: `get()` of the deaths of France | 0.30 | |
+
+## Data files
 
 - `S4-performance.json`: every run of every step (time, memory, downloads, a second call in the same process, the writing of the figure, CPU time), with its minimum and maximum, the period of each resource, and the state of the machine during each process (load, CPU pressure, power).
+- `S4-comparison.json`: every run of the comparison with covid19.analytics, with the state of the machine.

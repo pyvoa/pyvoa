@@ -1,0 +1,993 @@
+{
+ "run": {
+  "date": "2026-12-10",
+  "resource": "jhu",
+  "pyvoa": "1.1.0 (working copy identical to the tag for pyvoa/)",
+  "other": "covid19.analytics 2.1.3.3, R 4.3.3",
+  "repetitions": 5,
+  "protocol": "each step in a fresh process, one after the other, interleaved; pyvoa with a working HOME, empty or full",
+  "files": "JHU CSSE time_series_covid19_{confirmed,deaths}_global.csv (and recovered for pyvoa)"
+ },
+ "runs": [
+  {
+   "import_s": 0.9020057099987753,
+   "s": 5.463140982996265,
+   "cpu_s": 3.945726365,
+   "rows": 283464,
+   "locations": 248,
+   "columns": [
+    "date",
+    "where",
+    "code",
+    "from_db",
+    "tot_deaths",
+    "tot_confirmed",
+    "tot_recovered"
+   ],
+   "downloads": {
+    "n": 8,
+    "bytes": 5001609,
+    "s": 1.7243549710037769,
+    "hosts": [
+     "zenodo.org"
+    ]
+   },
+   "peak_mib": 306.87109375,
+   "step": "pv-cold",
+   "process_s": 6.7304347489989595,
+   "load1": 0.1015625,
+   "cpu_pressure": 0.004610697697444564,
+   "repetition": 0
+  },
+  {
+   "import_s": 0.9149478830004227,
+   "s": 3.617687312005728,
+   "cpu_s": 3.612921142,
+   "rows": 283464,
+   "locations": 248,
+   "columns": [
+    "date",
+    "where",
+    "code",
+    "from_db",
+    "tot_deaths",
+    "tot_confirmed",
+    "tot_recovered"
+   ],
+   "downloads": {
+    "n": 0,
+    "bytes": 0,
+    "s": 0.0,
+    "hosts": []
+   },
+   "peak_mib": 303.484375,
+   "step": "pv-parse",
+   "process_s": 4.838092006000807,
+   "load1": 0.3203125,
+   "cpu_pressure": 0.005448842222782978,
+   "repetition": 0
+  },
+  {
+   "import_s": 0.8652931609976804,
+   "s": 0.44827288999658776,
+   "cpu_s": 0.44820993499999995,
+   "rows": 283464,
+   "locations": 248,
+   "columns": [
+    "date",
+    "where",
+    "code",
+    "from_db",
+    "tot_deaths",
+    "tot_confirmed",
+    "tot_recovered"
+   ],
+   "downloads": {
+    "n": 0,
+    "bytes": 0,
+    "s": 0.0,
+    "hosts": []
+   },
+   "peak_mib": 227.7578125,
+   "step": "pv-pickles",
+   "process_s": 1.6472714210030972,
+   "load1": 0.3203125,
+   "cpu_pressure": 0.0056772671951730086,
+   "repetition": 0
+  },
+  {
+   "import_s": 0.9060526999965077,
+   "s": 0.30480687000090256,
+   "cpu_s": 0.3046866129999999,
+   "rows": 1143,
+   "downloads": {
+    "n": 0,
+    "bytes": 0,
+    "s": 0.0,
+    "hosts": []
+   },
+   "peak_mib": 249.71875,
+   "step": "pv-get",
+   "process_s": 1.8595931370000471,
+   "load1": 1.576171875,
+   "cpu_pressure": 0.008628769208018578,
+   "repetition": 0
+  },
+  {
+   "import_s": 0.9056705689945375,
+   "s": 6.476617587002693,
+   "cpu_s": 3.997799196,
+   "rows": 283464,
+   "locations": 248,
+   "columns": [
+    "date",
+    "where",
+    "code",
+    "from_db",
+    "tot_deaths",
+    "tot_confirmed",
+    "tot_recovered"
+   ],
+   "downloads": {
+    "n": 8,
+    "bytes": 5001609,
+    "s": 2.6694800760160433,
+    "hosts": [
+     "zenodo.org",
+     "raw.githubusercontent.com"
+    ]
+   },
+   "peak_mib": 306.9765625,
+   "step": "pv-live-cold",
+   "process_s": 7.691074416004994,
+   "load1": 1.576171875,
+   "cpu_pressure": 0.005433181079751526,
+   "repetition": 0
+  },
+  {
+   "import_s": 0.895,
+   "s": 0.285,
+   "cpu_s": 0.246,
+   "rows": 578,
+   "ncol": 1147,
+   "nrow": 289,
+   "last": "2023-03-09",
+   "step": "ca-remote",
+   "process_s": 1.3361777949976386,
+   "load1": 1.33349609375,
+   "cpu_pressure": 0.0032795036831159904,
+   "repetition": 0
+  },
+  {
+   "import_s": 0.906,
+   "s": 0.009,
+   "cpu_s": 0.008,
+   "rows": 546,
+   "ncol": 381,
+   "nrow": 273,
+   "last": "2021-02-01",
+   "step": "ca-local",
+   "process_s": 1.0659354390008957,
+   "load1": 1.33349609375,
+   "cpu_pressure": 0.00861872085668544,
+   "repetition": 0
+  },
+  {
+   "import_s": 0.873,
+   "s": 0.002,
+   "cpu_s": 0.002,
+   "rows": 377,
+   "ncol": 381,
+   "nrow": 273,
+   "last": "",
+   "step": "ca-get",
+   "process_s": 1.0306845660015824,
+   "load1": 1.33349609375,
+   "cpu_pressure": 0.009717813121878041,
+   "repetition": 0
+  },
+  {
+   "s": 0.17521698399650631,
+   "bytes": 3075162,
+   "step": "raw-curl",
+   "process_s": 0.17536362799728522,
+   "load1": 1.33349609375,
+   "cpu_pressure": 0.0031249353487233984,
+   "repetition": 0
+  },
+  {
+   "import_s": 0.1599353589990642,
+   "s": 0.22723486400354886,
+   "rows": 578,
+   "step": "raw-pandas",
+   "process_s": 0.44220231500366936,
+   "load1": 1.33349609375,
+   "cpu_pressure": 0.01644496139722843,
+   "repetition": 0
+  },
+  {
+   "import_s": 0.9044301899994025,
+   "s": 5.6724470849949284,
+   "cpu_s": 4.190451067,
+   "rows": 283464,
+   "locations": 248,
+   "columns": [
+    "date",
+    "where",
+    "code",
+    "from_db",
+    "tot_deaths",
+    "tot_confirmed",
+    "tot_recovered"
+   ],
+   "downloads": {
+    "n": 8,
+    "bytes": 5001609,
+    "s": 1.6737719029915752,
+    "hosts": [
+     "zenodo.org"
+    ]
+   },
+   "peak_mib": 306.48828125,
+   "step": "pv-cold",
+   "process_s": 6.883857057997375,
+   "load1": 1.2265625,
+   "cpu_pressure": 0.005465540565849476,
+   "repetition": 1
+  },
+  {
+   "import_s": 0.918377132002206,
+   "s": 3.8414301649972913,
+   "cpu_s": 3.8410366259999997,
+   "rows": 283464,
+   "locations": 248,
+   "columns": [
+    "date",
+    "where",
+    "code",
+    "from_db",
+    "tot_deaths",
+    "tot_confirmed",
+    "tot_recovered"
+   ],
+   "downloads": {
+    "n": 0,
+    "bytes": 0,
+    "s": 0.0,
+    "hosts": []
+   },
+   "peak_mib": 305.58203125,
+   "step": "pv-parse",
+   "process_s": 5.07530495699757,
+   "load1": 1.2080078125,
+   "cpu_pressure": 0.009465244040908977,
+   "repetition": 1
+  },
+  {
+   "import_s": 0.8923093720004545,
+   "s": 0.3210531410004478,
+   "cpu_s": 0.3210293580000001,
+   "rows": 283464,
+   "locations": 248,
+   "columns": [
+    "date",
+    "where",
+    "code",
+    "from_db",
+    "tot_deaths",
+    "tot_confirmed",
+    "tot_recovered"
+   ],
+   "downloads": {
+    "n": 0,
+    "bytes": 0,
+    "s": 0.0,
+    "hosts": []
+   },
+   "peak_mib": 227.71484375,
+   "step": "pv-pickles",
+   "process_s": 1.5476524870027788,
+   "load1": 1.19091796875,
+   "cpu_pressure": 0.008951621967028726,
+   "repetition": 1
+  },
+  {
+   "import_s": 0.8906841499992879,
+   "s": 0.2986344230012037,
+   "cpu_s": 0.298595132,
+   "rows": 1143,
+   "downloads": {
+    "n": 0,
+    "bytes": 0,
+    "s": 0.0,
+    "hosts": []
+   },
+   "peak_mib": 249.70703125,
+   "step": "pv-get",
+   "process_s": 1.8284063350001816,
+   "load1": 1.19091796875,
+   "cpu_pressure": 0.005130150678455251,
+   "repetition": 1
+  },
+  {
+   "import_s": 0.9337584860040806,
+   "s": 4.852196435000224,
+   "cpu_s": 3.9363136099999996,
+   "rows": 283464,
+   "locations": 248,
+   "columns": [
+    "date",
+    "where",
+    "code",
+    "from_db",
+    "tot_deaths",
+    "tot_confirmed",
+    "tot_recovered"
+   ],
+   "downloads": {
+    "n": 8,
+    "bytes": 5001609,
+    "s": 1.096302824000304,
+    "hosts": [
+     "zenodo.org",
+     "raw.githubusercontent.com"
+    ]
+   },
+   "peak_mib": 306.45703125,
+   "step": "pv-live-cold",
+   "process_s": 6.105616082997585,
+   "load1": 1.17529296875,
+   "cpu_pressure": 0.003826640863491033,
+   "repetition": 1
+  },
+  {
+   "import_s": 0.865,
+   "s": 0.534,
+   "cpu_s": 0.21,
+   "rows": 578,
+   "ncol": 1147,
+   "nrow": 289,
+   "last": "2023-03-09",
+   "step": "ca-remote",
+   "process_s": 1.5562127960001817,
+   "load1": 1.1611328125,
+   "cpu_pressure": 0.0025870497983039517,
+   "repetition": 1
+  },
+  {
+   "import_s": 0.898,
+   "s": 0.01,
+   "cpu_s": 0.01,
+   "rows": 546,
+   "ncol": 381,
+   "nrow": 273,
+   "last": "2021-02-01",
+   "step": "ca-local",
+   "process_s": 1.0625032060052035,
+   "load1": 1.1611328125,
+   "cpu_pressure": 0.007521859656357981,
+   "repetition": 1
+  },
+  {
+   "import_s": 0.909,
+   "s": 0.003,
+   "cpu_s": 0.002,
+   "rows": 377,
+   "ncol": 381,
+   "nrow": 273,
+   "last": "",
+   "step": "ca-get",
+   "process_s": 1.0699247400043532,
+   "load1": 1.1611328125,
+   "cpu_pressure": 0.007792136856259314,
+   "repetition": 1
+  },
+  {
+   "s": 0.19056028799968772,
+   "bytes": 3075162,
+   "step": "raw-curl",
+   "process_s": 0.1906659939995734,
+   "load1": 1.30859375,
+   "cpu_pressure": 0.0011800740933428707,
+   "repetition": 1
+  },
+  {
+   "import_s": 0.2451816110042273,
+   "s": 0.26052112100296654,
+   "rows": 578,
+   "step": "raw-pandas",
+   "process_s": 0.5781269599974621,
+   "load1": 1.30859375,
+   "cpu_pressure": 0.0672291774805877,
+   "repetition": 1
+  },
+  {
+   "import_s": 1.0726450000001932,
+   "s": 5.461326885997551,
+   "cpu_s": 4.053601677,
+   "rows": 283464,
+   "locations": 248,
+   "columns": [
+    "date",
+    "where",
+    "code",
+    "from_db",
+    "tot_deaths",
+    "tot_confirmed",
+    "tot_recovered"
+   ],
+   "downloads": {
+    "n": 8,
+    "bytes": 5001609,
+    "s": 1.620418366001104,
+    "hosts": [
+     "zenodo.org"
+    ]
+   },
+   "peak_mib": 307.5859375,
+   "step": "pv-cold",
+   "process_s": 6.835624580999138,
+   "load1": 1.30859375,
+   "cpu_pressure": 0.006257218999256649,
+   "repetition": 2
+  },
+  {
+   "import_s": 0.8743225049984176,
+   "s": 3.94369197999913,
+   "cpu_s": 3.942607159,
+   "rows": 283464,
+   "locations": 248,
+   "columns": [
+    "date",
+    "where",
+    "code",
+    "from_db",
+    "tot_deaths",
+    "tot_confirmed",
+    "tot_recovered"
+   ],
+   "downloads": {
+    "n": 0,
+    "bytes": 0,
+    "s": 0.0,
+    "hosts": []
+   },
+   "peak_mib": 303.5625,
+   "step": "pv-parse",
+   "process_s": 5.119841111998539,
+   "load1": 1.28369140625,
+   "cpu_pressure": 0.006564070889080917,
+   "repetition": 2
+  },
+  {
+   "import_s": 0.8895585919963196,
+   "s": 0.31667198699869914,
+   "cpu_s": 0.3166305229999997,
+   "rows": 283464,
+   "locations": 248,
+   "columns": [
+    "date",
+    "where",
+    "code",
+    "from_db",
+    "tot_deaths",
+    "tot_confirmed",
+    "tot_recovered"
+   ],
+   "downloads": {
+    "n": 0,
+    "bytes": 0,
+    "s": 0.0,
+    "hosts": []
+   },
+   "peak_mib": 228.40625,
+   "step": "pv-pickles",
+   "process_s": 1.4981515420004143,
+   "load1": 1.2607421875,
+   "cpu_pressure": 0.004052327037566299,
+   "repetition": 2
+  },
+  {
+   "import_s": 0.8814875880052568,
+   "s": 0.3013797239982523,
+   "cpu_s": 0.3013499040000003,
+   "rows": 1143,
+   "downloads": {
+    "n": 0,
+    "bytes": 0,
+    "s": 0.0,
+    "hosts": []
+   },
+   "peak_mib": 249.3671875,
+   "step": "pv-get",
+   "process_s": 1.7909891329982202,
+   "load1": 1.2607421875,
+   "cpu_pressure": 0.008049183400599234,
+   "repetition": 2
+  },
+  {
+   "import_s": 0.9061800029958249,
+   "s": 4.844317745999433,
+   "cpu_s": 3.976429288,
+   "rows": 283464,
+   "locations": 248,
+   "columns": [
+    "date",
+    "where",
+    "code",
+    "from_db",
+    "tot_deaths",
+    "tot_confirmed",
+    "tot_recovered"
+   ],
+   "downloads": {
+    "n": 8,
+    "bytes": 5001609,
+    "s": 1.0606229550030548,
+    "hosts": [
+     "zenodo.org",
+     "raw.githubusercontent.com"
+    ]
+   },
+   "peak_mib": 305.58203125,
+   "step": "pv-live-cold",
+   "process_s": 6.066204556002049,
+   "load1": 1.23974609375,
+   "cpu_pressure": 0.003782925515973317,
+   "repetition": 2
+  },
+  {
+   "import_s": 0.877,
+   "s": 0.264,
+   "cpu_s": 0.234,
+   "rows": 578,
+   "ncol": 1147,
+   "nrow": 289,
+   "last": "2023-03-09",
+   "step": "ca-remote",
+   "process_s": 1.3113863710022997,
+   "load1": 1.22021484375,
+   "cpu_pressure": 0.003953830933914767,
+   "repetition": 2
+  },
+  {
+   "import_s": 0.879,
+   "s": 0.009,
+   "cpu_s": 0.01,
+   "rows": 546,
+   "ncol": 381,
+   "nrow": 273,
+   "last": "2021-02-01",
+   "step": "ca-local",
+   "process_s": 1.0428245410003,
+   "load1": 1.22021484375,
+   "cpu_pressure": 0.0034627109911919795,
+   "repetition": 2
+  },
+  {
+   "import_s": 0.943,
+   "s": 0.003,
+   "cpu_s": 0.003,
+   "rows": 377,
+   "ncol": 381,
+   "nrow": 273,
+   "last": "",
+   "step": "ca-get",
+   "process_s": 1.1160051219994784,
+   "load1": 1.22021484375,
+   "cpu_pressure": 0.02030994262768784,
+   "repetition": 2
+  },
+  {
+   "s": 0.19148172499990324,
+   "bytes": 3075162,
+   "step": "raw-curl",
+   "process_s": 0.1918967759993393,
+   "load1": 1.36279296875,
+   "cpu_pressure": 0.004179330245735068,
+   "repetition": 2
+  },
+  {
+   "import_s": 0.22811827000259655,
+   "s": 0.2509241200023098,
+   "rows": 578,
+   "step": "raw-pandas",
+   "process_s": 0.5559829670019099,
+   "load1": 1.36279296875,
+   "cpu_pressure": 0.023434171140613556,
+   "repetition": 2
+  },
+  {
+   "import_s": 0.8977072670022608,
+   "s": 5.427824998994765,
+   "cpu_s": 4.031940167,
+   "rows": 283464,
+   "locations": 248,
+   "columns": [
+    "date",
+    "where",
+    "code",
+    "from_db",
+    "tot_deaths",
+    "tot_confirmed",
+    "tot_recovered"
+   ],
+   "downloads": {
+    "n": 8,
+    "bytes": 5001609,
+    "s": 1.5984662999981083,
+    "hosts": [
+     "zenodo.org"
+    ]
+   },
+   "peak_mib": 305.47265625,
+   "step": "pv-cold",
+   "process_s": 6.66929390799487,
+   "load1": 1.36279296875,
+   "cpu_pressure": 0.0032531179910939663,
+   "repetition": 3
+  },
+  {
+   "import_s": 0.8926934609989985,
+   "s": 3.8388369779931963,
+   "cpu_s": 3.8371747779999996,
+   "rows": 283464,
+   "locations": 248,
+   "columns": [
+    "date",
+    "where",
+    "code",
+    "from_db",
+    "tot_deaths",
+    "tot_confirmed",
+    "tot_recovered"
+   ],
+   "downloads": {
+    "n": 0,
+    "bytes": 0,
+    "s": 0.0,
+    "hosts": []
+   },
+   "peak_mib": 305.390625,
+   "step": "pv-parse",
+   "process_s": 5.0423082880006405,
+   "load1": 1.33349609375,
+   "cpu_pressure": 0.0029200911882044764,
+   "repetition": 3
+  },
+  {
+   "import_s": 0.8944635379957617,
+   "s": 0.31803424000099767,
+   "cpu_s": 0.3180200449999999,
+   "rows": 283464,
+   "locations": 248,
+   "columns": [
+    "date",
+    "where",
+    "code",
+    "from_db",
+    "tot_deaths",
+    "tot_confirmed",
+    "tot_recovered"
+   ],
+   "downloads": {
+    "n": 0,
+    "bytes": 0,
+    "s": 0.0,
+    "hosts": []
+   },
+   "peak_mib": 228.14453125,
+   "step": "pv-pickles",
+   "process_s": 1.5145564080012264,
+   "load1": 1.38720703125,
+   "cpu_pressure": 0.0051546445934733155,
+   "repetition": 3
+  },
+  {
+   "import_s": 0.9013742870010901,
+   "s": 0.30389047800417757,
+   "cpu_s": 0.3036823260000001,
+   "rows": 1143,
+   "downloads": {
+    "n": 0,
+    "bytes": 0,
+    "s": 0.0,
+    "hosts": []
+   },
+   "peak_mib": 249.8359375,
+   "step": "pv-get",
+   "process_s": 1.8147004959973856,
+   "load1": 1.38720703125,
+   "cpu_pressure": 0.004504875607862317,
+   "repetition": 3
+  },
+  {
+   "import_s": 0.8716960419988027,
+   "s": 4.877694440998312,
+   "cpu_s": 3.933846628,
+   "rows": 283464,
+   "locations": 248,
+   "columns": [
+    "date",
+    "where",
+    "code",
+    "from_db",
+    "tot_deaths",
+    "tot_confirmed",
+    "tot_recovered"
+   ],
+   "downloads": {
+    "n": 8,
+    "bytes": 5001609,
+    "s": 1.124566837999737,
+    "hosts": [
+     "zenodo.org",
+     "raw.githubusercontent.com"
+    ]
+   },
+   "peak_mib": 307.23046875,
+   "step": "pv-live-cold",
+   "process_s": 6.076654287993733,
+   "load1": 1.35595703125,
+   "cpu_pressure": 0.00307965520384527,
+   "repetition": 3
+  },
+  {
+   "import_s": 0.871,
+   "s": 0.268,
+   "cpu_s": 0.227,
+   "rows": 578,
+   "ncol": 1147,
+   "nrow": 289,
+   "last": "2023-03-09",
+   "step": "ca-remote",
+   "process_s": 1.303775816995767,
+   "load1": 1.3271484375,
+   "cpu_pressure": 0.004318227049930587,
+   "repetition": 3
+  },
+  {
+   "import_s": 0.884,
+   "s": 0.01,
+   "cpu_s": 0.009,
+   "rows": 546,
+   "ncol": 381,
+   "nrow": 273,
+   "last": "2021-02-01",
+   "step": "ca-local",
+   "process_s": 1.0574888159972033,
+   "load1": 1.3271484375,
+   "cpu_pressure": 0.0045267618225423335,
+   "repetition": 3
+  },
+  {
+   "import_s": 0.88,
+   "s": 0.003,
+   "cpu_s": 0.003,
+   "rows": 377,
+   "ncol": 381,
+   "nrow": 273,
+   "last": "",
+   "step": "ca-get",
+   "process_s": 1.0480839380034013,
+   "load1": 1.38134765625,
+   "cpu_pressure": 0.008853298541783542,
+   "repetition": 3
+  },
+  {
+   "s": 0.1869526950031286,
+   "bytes": 3075162,
+   "step": "raw-curl",
+   "process_s": 0.1870650420023594,
+   "load1": 1.38134765625,
+   "cpu_pressure": 0.0018656612495002185,
+   "repetition": 3
+  },
+  {
+   "import_s": 0.20492924899735954,
+   "s": 0.24097340899606934,
+   "rows": 578,
+   "step": "raw-pandas",
+   "process_s": 0.5092399589993875,
+   "load1": 1.38134765625,
+   "cpu_pressure": 0.03884809047361789,
+   "repetition": 3
+  },
+  {
+   "import_s": 0.9752946459993836,
+   "s": 5.472670299997844,
+   "cpu_s": 4.067715753,
+   "rows": 283464,
+   "locations": 248,
+   "columns": [
+    "date",
+    "where",
+    "code",
+    "from_db",
+    "tot_deaths",
+    "tot_confirmed",
+    "tot_recovered"
+   ],
+   "downloads": {
+    "n": 8,
+    "bytes": 5001609,
+    "s": 1.598928868996154,
+    "hosts": [
+     "zenodo.org"
+    ]
+   },
+   "peak_mib": 306.67578125,
+   "step": "pv-cold",
+   "process_s": 6.757964940996317,
+   "load1": 1.38134765625,
+   "cpu_pressure": 0.003407682667944272,
+   "repetition": 4
+  },
+  {
+   "import_s": 0.8907059490011306,
+   "s": 3.797675428999355,
+   "cpu_s": 3.797263091,
+   "rows": 283464,
+   "locations": 248,
+   "columns": [
+    "date",
+    "where",
+    "code",
+    "from_db",
+    "tot_deaths",
+    "tot_confirmed",
+    "tot_recovered"
+   ],
+   "downloads": {
+    "n": 0,
+    "bytes": 0,
+    "s": 0.0,
+    "hosts": []
+   },
+   "peak_mib": 305.81640625,
+   "step": "pv-parse",
+   "process_s": 4.987831755002844,
+   "load1": 1.43115234375,
+   "cpu_pressure": 0.002604538532593733,
+   "repetition": 4
+  },
+  {
+   "import_s": 0.8915342949985643,
+   "s": 0.32128338299662573,
+   "cpu_s": 0.3212763569999999,
+   "rows": 283464,
+   "locations": 248,
+   "columns": [
+    "date",
+    "where",
+    "code",
+    "from_db",
+    "tot_deaths",
+    "tot_confirmed",
+    "tot_recovered"
+   ],
+   "downloads": {
+    "n": 0,
+    "bytes": 0,
+    "s": 0.0,
+    "hosts": []
+   },
+   "peak_mib": 227.85546875,
+   "step": "pv-pickles",
+   "process_s": 1.511997492001683,
+   "load1": 1.396484375,
+   "cpu_pressure": 0.008189828399520935,
+   "repetition": 4
+  },
+  {
+   "import_s": 0.8949160409974866,
+   "s": 0.2908882240008097,
+   "cpu_s": 0.29088518100000016,
+   "rows": 1143,
+   "downloads": {
+    "n": 0,
+    "bytes": 0,
+    "s": 0.0,
+    "hosts": []
+   },
+   "peak_mib": 249.65625,
+   "step": "pv-get",
+   "process_s": 1.8126562059987918,
+   "load1": 1.3642578125,
+   "cpu_pressure": 0.006516403916474282,
+   "repetition": 4
+  },
+  {
+   "import_s": 0.910725175999687,
+   "s": 5.135178648000874,
+   "cpu_s": 3.998348612,
+   "rows": 283464,
+   "locations": 248,
+   "columns": [
+    "date",
+    "where",
+    "code",
+    "from_db",
+    "tot_deaths",
+    "tot_confirmed",
+    "tot_recovered"
+   ],
+   "downloads": {
+    "n": 8,
+    "bytes": 5001609,
+    "s": 1.3193026800072403,
+    "hosts": [
+     "zenodo.org",
+     "raw.githubusercontent.com"
+    ]
+   },
+   "peak_mib": 307.44921875,
+   "step": "pv-live-cold",
+   "process_s": 6.341236139996909,
+   "load1": 1.3642578125,
+   "cpu_pressure": 0.0031457588961525625,
+   "repetition": 4
+  },
+  {
+   "import_s": 0.87,
+   "s": 0.265,
+   "cpu_s": 0.225,
+   "rows": 578,
+   "ncol": 1147,
+   "nrow": 289,
+   "last": "2023-03-09",
+   "step": "ca-remote",
+   "process_s": 1.287112732999958,
+   "load1": 1.3349609375,
+   "cpu_pressure": 0.004092881582891706,
+   "repetition": 4
+  },
+  {
+   "import_s": 0.869,
+   "s": 0.01,
+   "cpu_s": 0.009,
+   "rows": 546,
+   "ncol": 381,
+   "nrow": 273,
+   "last": "2021-02-01",
+   "step": "ca-local",
+   "process_s": 1.0470211639985791,
+   "load1": 1.3349609375,
+   "cpu_pressure": 0.0038748022862533107,
+   "repetition": 4
+  },
+  {
+   "import_s": 0.912,
+   "s": 0.003,
+   "cpu_s": 0.003,
+   "rows": 377,
+   "ncol": 381,
+   "nrow": 273,
+   "last": "",
+   "step": "ca-get",
+   "process_s": 1.0652824429998873,
+   "load1": 1.30810546875,
+   "cpu_pressure": 0.01180250372339628,
+   "repetition": 4
+  },
+  {
+   "s": 0.18744713500200305,
+   "bytes": 3075162,
+   "step": "raw-curl",
+   "process_s": 0.18762069700460415,
+   "load1": 1.30810546875,
+   "cpu_pressure": 0.003571034596451124,
+   "repetition": 4
+  },
+  {
+   "import_s": 0.2005267329950584,
+   "s": 0.22807259899855126,
+   "rows": 578,
+   "step": "raw-pandas",
+   "process_s": 0.4928306820002035,
+   "load1": 1.30810546875,
+   "cpu_pressure": 0.04316289706979244,
+   "repetition": 4
+  }
+ ]
+}
