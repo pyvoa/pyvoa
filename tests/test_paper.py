@@ -477,10 +477,13 @@ def test_the_matching_the_paper_states_is_that_of_s3(body: str) -> None:
         (f"the {t['identifiers_in_files']:,} location identifiers of the source files "
          f"become {t['identifiers']:,} under the rules"),
         f"{t['matched']:,} match a unit of the geography",
-        f"mpox was reported in {res['mpoxgh']['units_covered']} countries",
-        (f"reached {res['ebolardc']['units_covered']} of the {res['ebolardc']['units']} "
-         "health zones"),
     ]
+    # examples the cut to 4000 words may leave out (A0.5): checked when given
+    if "mpox was reported in" in text:
+        claims.append(f"mpox was reported in {res['mpoxgh']['units_covered']} countries")
+    if "Ebola outbreak reached" in text:
+        claims.append(f"reached {res['ebolardc']['units_covered']} of the "
+                      f"{res['ebolardc']['units']} health zones")
     for claim in claims:
         claim = claim.replace(",", "\\,")
         assert claim in text, f"the manuscript does not say {claim!r}, as S3 does"
