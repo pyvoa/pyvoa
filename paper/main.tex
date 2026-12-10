@@ -58,9 +58,13 @@
 %%  French, with the number of the action in the analysis of the reports
 %%  (Dropbox: Publications/2026 - DataPaper Pyvoa/Révision SOFTX-D-26-01624);
 %%  \attn{} / \attnpar{} a point still open; \revold{} a figure the revision
-%%  replaced, kept in the draft. make final prints the revised text alone.
-%%  tests/test_paper.py leaves \revdel, \revdelblock, \revnote, \revold,
-%%  \attn and \attnpar out of the claims it checks and of the word count.
+%%  replaced, kept in the draft. \revcut{} / \revcutblock{} text removed to
+%%  bring the paper within 4000 words (action A0.5), in orange, kept apart
+%%  from \revdel so that a cut is not taken for a correction.
+%%  make final prints the revised text alone.
+%%  tests/test_paper.py leaves \revdel, \revdelblock, \revcut, \revcutblock,
+%%  \revnote, \revold, \attn and \attnpar out of the claims it checks and of
+%%  the word count.
 %% ---------------------------------------------------------------------------
 \usepackage[normalem]{ulem}
 \providecommand{\paperfinal}{0}
@@ -72,6 +76,12 @@
 \newrobustcmd{\revdel}[1]{\iftoggle{draftmode}{\textcolor{red!75!black}{\sout{#1}}}{}}
 \newrobustcmd{\revdelblock}[1]{\iftoggle{draftmode}{\par\noindent
   {\color{red!75!black}\footnotesize\textbf{[Supprimé :]} #1}\par}{}}
+% cut to reach the word limit (A0.5), not corrected: orange, apart from \revdel
+% not struck through: \sout cannot break a line inside a group, and a cut
+% often holds \rev, \texttt or \cite
+\newrobustcmd{\revcut}[1]{\iftoggle{draftmode}{\textcolor{orange!85!black}{\footnotesize[\textbf{Coupé :} #1]}}{}}
+\newrobustcmd{\revcutblock}[1]{\iftoggle{draftmode}{\par\noindent
+  {\color{orange!85!black}\footnotesize\textbf{[Coupé :]} #1}\par}{}}
 \newrobustcmd{\revcolor}{\iftoggle{draftmode}{\color{blue!70!black}}{}}
 % a figure of the submitted paper, kept in the draft as a reminder of what
 % the revision replaced; absent from make final
@@ -272,9 +282,9 @@ actions traitées (A0.5).}
 The COVID-19 pandemic produced open epidemiological data at an unprecedented
 scale. Global aggregators such as the Johns Hopkins University Center for
 Systems Science and Engineering (JHU CSSE)~\cite{dong2020,dong2022} and Our
-World in Data (OWID)~\cite{mathieu2021}, as well as national agencies such as
+World in Data (OWID)~\cite{mathieu2021}, as well as national agencies\revcut{ such as
 Santé publique France, the German Robert Koch-Institut\rev{ (RKI)}, and the Italian
-Dipartimento della Protezione Civile, published frequently updated series
+Dipartimento della Protezione Civile}, published frequently updated series
 online. These data, however, were released using heterogeneous file formats,
 column vocabularies, temporal granularities and, above all, incompatible
 geographic identifiers.
@@ -284,7 +294,7 @@ impermanence.
 
 \bigskip
 
-\textbf{Heterogeneity.} Datasets from different providers cannot generally be
+\revcutblock{\textbf{Heterogeneity.} Datasets from different providers cannot generally be
 compared directly. Equivalent indicators carry different column names from one
 source to another, dates follow different formats, daily and cumulative
 quantities appear under similar labels, country names vary
@@ -311,13 +321,25 @@ lecture finale (budget de mots, A0.5) : \texttt{badker2021} d'abord ;
 Heterogeneity also raises the
 technical barrier for audiences to whom these data are particularly valuable:
 secondary-school and university students, science journalists, and researchers
-from other disciplines.
+from other disciplines.}
+\textbf{Heterogeneity.} \rev{Datasets from different providers cannot generally be
+compared directly. Equivalent indicators carry different column names, dates
+follow different formats, daily and cumulative quantities appear under similar
+labels, and country names vary (\texttt{United States} / \texttt{US} /
+\texttt{USA}). Comparative analysis therefore requires source-specific
+reconciliation, often implemented separately for each study. The JHU CSSE
+team itself called for open standards for public health
+data~\cite{gardner2021}; the pitfalls of compiling disparate sources have been
+catalogued~\cite{badker2021}, and official datasets showed growing systematic
+measurement errors as the pandemic spread~\cite{ashofteh2020}. Heterogeneity
+also raises the technical barrier for students, science journalists and
+researchers from other disciplines.}
 
 
 
 \bigskip
 
-\textbf{Impermanence.} Open data are not necessarily permanent data. The JHU
+\revcutblock{\textbf{Impermanence.} Open data are not necessarily permanent data. The JHU
 CSSE team documented the substantial effort required to maintain access to
 pandemic data~\cite{dong2022}: web scrapers were developed for more than four
 hundred sources, each requiring maintenance whenever a provider changed the
@@ -334,11 +356,22 @@ with the FAIR principles for data~\cite{wilkinson2016} and for research
 software~\cite{barker2022}}.
 \revnote{Proposition (A12.3 ; R2.14) : reproductibilité et principes FAIR.
 À trier à la lecture finale : \texttt{sandve2013} et \texttt{wilkinson2016}
-d'abord.}
+d'abord.}}
+\textbf{Impermanence.} \rev{Open data are not necessarily permanent data.
+Maintaining access to them took substantial effort: the JHU CSSE team
+maintained web scrapers for more than four hundred sources~\cite{dong2022}.
+Some providers reduced the geographic resolution or the frequency of their
+reporting, and some datasets disappeared: the COVID-19 repository of the
+Chilean Ministry of Science is no longer publicly
+accessible~\cite{minciencia}. Analyses that rest on such data cannot always
+be checked by a reviewer, and long-term data accessibility has become a key
+requirement for reproducibility~\cite{sandve2013}, in line with the FAIR
+principles for data~\cite{wilkinson2016} and for research
+software~\cite{barker2022}.}
 
 \bigskip
 
-Dashboards were an early response to the demand for accessible pandemic
+\revcutblock{Dashboards were an early response to the demand for accessible pandemic
 information. A survey conducted in 2020 initially identified 265 public
 web-based COVID-19 dashboards, of which 158 were ultimately included in its
 comparative assessment~\cite{ivankovic2021}. Dashboards, however, are primarily
@@ -346,11 +379,11 @@ designed to display information rather than to provide reusable data. Their
 choice of indicators, geographic coverage, and temporal scope is determined by
 their authors; the underlying datasets may not be available for download; and
 the displayed information cannot be readily recombined with data
-from other sources.
+from other sources.}
 
 \bigskip
 
-Several software tools have also been developed to facilitate access to pandemic data. \texttt{covid}~\cite{covid_pypi} and
+\revcutblock{Several software tools have also been developed to facilitate access to pandemic data. \texttt{covid}~\cite{covid_pypi} and
 \texttt{COVID19Py}~\cite{covid19py} provide lightweight interfaces to a small
 number of original data sources, but offer limited support for analysis and
 visualisation. The COVIDcast Epidata API \rev{(application programming interface)}~\cite{reinhart2021} offers a
@@ -412,10 +445,26 @@ neuf n'a pas (il a fallu setuptools~$<$~81) ; PANDEM-Source déclare
 \texttt{tweepy} sans version et lit \texttt{tweepy.Stream}, présent dans
 la 4.12.1, absent de la 4.14, puis bute lui aussi sur
 \texttt{pkg\_resources}. Côté \texttt{pyvoa}, les jobs \emph{test} et
-\emph{minimum} de la CI.}
+\emph{minimum} de la CI.}}
+\rev{Several software tools give access to pandemic data
+(Table~\ref{tab:comparison}). \texttt{covid}~\cite{covid_pypi} and
+\texttt{COVID19Py}~\cite{covid19py} provide lightweight interfaces to a few
+sources. The COVIDcast Epidata API (application programming
+interface)~\cite{reinhart2021} offers a well-documented collection of signals,
+with their revisions tracked, focused on the United States.
+\texttt{covid19.analytics}~\cite{ponce2021} gives access within R to global
+COVID-19 data, with analysis and visualisation tools and a GitHub backup of its
+sources. COVID-19 Data Hub~\cite{guidotti2020,guidotti2022} compiles the
+counts of 44 providers, each read by R code of its own, into one database with
+worldwide identifiers, of which it kept daily snapshots from April 2020 to
+October 2024. PANDEM-Source~\cite{orchard2024} describes each source by a
+JSON schema, as pyvoa does, but for Europe, gathering the data into a local
+database; it has not been updated since 2023. The recent Python library
+\texttt{epidatasets}~\cite{coelho2026} reads 43 sources, each through a
+module of its own, with a cache but no archive.}
 
 
-\texttt{pyvoa} was designed to combine data access, geographic reconciliation,
+\revcutblock{\texttt{pyvoa} was designed to combine data access, geographic reconciliation,
 visualisation, and data preservation within a single Python framework\rev{,
 for four diseases so far, its archive tied to each release and citable by
 its DOI (digital object identifier), and its continuous integration installs it afresh on every pull
@@ -423,7 +472,13 @@ request, with the oldest and the newest versions of its dependencies it
 allows (Section~\ref{sec:history}). A new data resource, or a new disease, takes in most cases one JSON
 descriptor and no code (Section~\ref{sec:architecture})}.
 Table~\ref{tab:comparison} summarises the main differences between
-\texttt{pyvoa} and the tools discussed above.
+\texttt{pyvoa} and the tools discussed above.}
+\rev{pyvoa combines data access, geographic reconciliation, visualisation and
+data preservation within a single Python framework, for four diseases so far:
+COVID-19, mpox~\cite{owid_mpox}, measles~\cite{ahmadi2025} and
+Ebola~\cite{bdbv2026}. A new data resource, or a new disease, takes in most
+cases one JSON descriptor and no code, and the archive of each release is
+citable by its DOI (digital object identifier).}
 
 \begin{table}[!ht]
 \centering
@@ -457,7 +512,7 @@ COVIDcast~\cite{reinhart2021}
 \bottomrule
 \end{tabular}}
 
-\caption{Comparison of tools for accessing, analysing, and visualising pandemic
+\caption{\revcut{Comparison of tools for accessing, analysing, and visualising pandemic
 data. \rev{``Dis.'': diseases covered today, ``Many'': too many
 to count;} \revdel{``Resources''}\rev{``Res.''}: distinct data resources \revdel{accessible}\rev{that
 returned data} through the tool's interface\rev{ when we ran it in December
@@ -472,7 +527,18 @@ heterogeneous data sources}; ``Viz.'': built-in visualisation capabilities\rev{,
 optional, for part of the data};
 ``Preservation'': \rev{data or historical versions kept}\revdel{mechanisms for retaining data or historical versions} beyond
 direct retrieval from the original source. \rev{``No'' marks a missing
-feature; otherwise the cell says how the feature is implemented.}}
+feature; otherwise the cell says how the feature is implemented.}}\rev{Comparison of tools for accessing, analysing and visualising
+pandemic data. ``Dis.'': diseases covered today (``Many'': too many to count);
+``Res.'': data resources that returned data through the tool's interface when
+we ran it in December 2026 ($^{*}$: sources merged into one database, counted
+by provider; $^{\dagger}$: service no longer reachable; $^{\ddagger}$: the
+world, and 14 countries below the national level); ``Ext.'': how a resource is
+added (a JSON file, code, or only the maintainers of the service); ``Geo.'':
+reconciliation of the geographic identifiers of different sources onto one
+geography; ``Viz.'': built-in visualisation (``Partial'': for part of the
+data); ``Preservation'': data or historical versions kept beyond the original
+source. ``No'' marks a missing feature; otherwise the cell says how it is
+implemented.}}
 
 \label{tab:comparison}
 \end{table}
@@ -497,14 +563,14 @@ Section~\ref{sec:description}.
 
 \bigskip
 
-This architecture is not specific to COVID-19. The catalogue has progressively
+\revcutblock{This architecture is not specific to COVID-19. The catalogue has progressively
 been extended to other infectious diseases and surveillance systems, including
 mpox~\cite{owid_mpox}, measles cases in the United
 States~\cite{ahmadi2025}, and the 2026 Bundibugyo ebolavirus outbreak in the
 Democratic Republic of the Congo~\cite{bdbv2026}. These resources are described using the same JSON-based mechanism as their
 COVID-19 counterparts. New resources can therefore be added without modifying
 the core library\rev{ when the format of their files and their geography are
-already supported (Section~\ref{sec:limitations})}.
+already supported (Section~\ref{sec:limitations})}.}
 
 
 %% ============================================================================

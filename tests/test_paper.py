@@ -48,13 +48,15 @@ def body(tex: str) -> str:
 
     Annotations are French editorial notes wrapped in ``\\attn`` / ``\\attnpar``
     and, while the paper is revised, ``\\revnote``; text a revision removes is
-    wrapped in ``\\revdel`` / ``\\revdelblock``, and a figure it replaces in
+    wrapped in ``\\revdel`` / ``\\revdelblock``, text cut to reach the word
+    limit in ``\\revcut`` / ``\\revcutblock``, and a figure it replaces in
     ``\\revold``. None of it is part of the
     submitted text: it must not be searched for claims, nor counted in the
     word budget. ``\\rev``, added text, stays.
     """
     out = tex
-    for macro in (r"\\attnpar", r"\\attn", r"\\revnote", r"\\revdelblock",
+    for macro in (r"\\attnpar", r"\\attn", r"\\revnote", r"\\revcutblock",
+                  r"\\revcut", r"\\revdelblock",
                   r"\\revdel", r"\\revold"):
         out = _strip_macro(out, macro)
     return out
@@ -765,9 +767,16 @@ def test_every_citation_resolves(body: str, tex: str) -> None:
     defined = set(_bib_entries())
 
     assert not (cited - defined), f"cited but not in the bibliography: {sorted(cited - defined)}"
-    assert not (defined - cited), (
+    # A reference cited only in text the revision removes stays in
+    # references.bib for the draft, where that text is shown; bibtex leaves it
+    # out of the final bibliography by itself.
+    removed = set()
+    for m in re.finditer(r"\\cite\{([^}]*)\}", tex):
+        removed |= {k.strip() for k in m.group(1).split(",")}
+    uncited = defined - cited - removed
+    assert not uncited, (
         f"in the bibliography but never cited (SoftwareX does not accept "
-        f"uncited references): {sorted(defined - cited)}"
+        f"uncited references): {sorted(uncited)}"
     )
 
 
