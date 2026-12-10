@@ -48,13 +48,15 @@ def body(tex: str) -> str:
 
     Annotations are French editorial notes wrapped in ``\\attn`` / ``\\attnpar``
     and, while the paper is revised, ``\\revnote``; text a revision removes is
-    wrapped in ``\\revdel`` / ``\\revdelblock``, and a figure it replaces in
+    wrapped in ``\\revdel`` / ``\\revdelblock``, text cut to reach the word
+    limit in ``\\revcut`` / ``\\revcutblock`` / ``\\revcutfloat``, and a figure it replaces in
     ``\\revold``. None of it is part of the
     submitted text: it must not be searched for claims, nor counted in the
     word budget. ``\\rev``, added text, stays.
     """
     out = tex
-    for macro in (r"\\attnpar", r"\\attn", r"\\revnote", r"\\revdelblock",
+    for macro in (r"\\attnpar", r"\\attn", r"\\revnote", r"\\revcutblock",
+                  r"\\revcutfloat", r"\\revcut", r"\\revdelblock",
                   r"\\revdel", r"\\revold"):
         out = _strip_macro(out, macro)
     return out
@@ -300,6 +302,57 @@ def test_s4_is_written_from_its_report() -> None:
     )
 
 
+def _tests_report():
+    """Import ``paper/tests_report.py``, the writer of Supplementary Material S5."""
+    sys.path.insert(0, str(ROOT / "paper"))
+    try:
+        import tests_report
+    finally:
+        sys.path.remove(str(ROOT / "paper"))
+    return tests_report
+
+
+def test_s5_is_written_from_its_report() -> None:
+    """Supplementary Material S5 is the JSON ``paper/tests_report.py`` keeps.
+
+    Reviewers ask for the results of the tests of the release, in a report
+    that outlives the CI (R1.5, R2.1, R3.5, R4.6, R6.8). ``make -C paper
+    tests RUN=<id>`` reads the run of the CI on the commit of the release
+    and keeps what its logs say; the test fails when the Markdown was edited
+    by hand, or no longer follows the JSON, or when the run is not that of
+    the release the paper describes.
+    """
+    import json
+
+    tests_report = _tests_report()
+    report = json.loads(tests_report.REPORT.read_text(encoding="utf-8"))
+    assert tests_report.SORTIE.read_text(encoding="utf-8") == tests_report.text(report), (
+        "S5 differs from its JSON: run python paper/tests_report.py --md"
+    )
+    source = (ROOT / "pyvoa" / "__version__.py").read_text(encoding="utf-8")
+    version = re.search(r"__version__\s*=\s*['\"]([^'\"]+)", source).group(1)
+    assert report["run"]["tag"] == f"v{version}", (
+        f"S5 reports the CI of {report['run']['tag']}, not of v{version}: run make -C paper tests"
+    )
+    assert report["run"]["conclusion"] == "success"
+
+
+def test_the_tests_the_paper_states_are_those_of_s5(body: str) -> None:
+    """The figures section 3 gives for the tests of the release are those of S5."""
+    import json
+
+    tests_report = _tests_report()
+    t = tests_report.totals(json.loads(tests_report.REPORT.read_text(encoding="utf-8")))
+    assert t["coverage_min"] == t["coverage_max"], "the coverage differs between Python versions"
+    text = " ".join(body.split())
+    for claim in (
+        f"{t['offline_passed']} offline tests pass on {t['configurations']} configurations",
+        f"line coverage of {t['coverage_min']}\\%",
+        f"{t['network_passed']} network tests",
+    ):
+        assert claim in text, f"the manuscript does not say {claim!r}, as S5 does"
+
+
 def _agreement():
     """Import ``paper/agreement.py``, the writer of Supplementary Material S3."""
     sys.path.insert(0, str(ROOT / "paper"))
@@ -338,6 +391,15 @@ def test_s3_is_written_from_its_report() -> None:
     )
 
 
+def _places_claims(agreement):
+    """Return what the paper says of the comparison place by place, from S3."""
+    p = agreement.places_totals()
+    if p is None:
+        return ()
+    assert p["identical"] == p["pairs"], "a pair differs place by place: the paper says none"
+    return (f"all {p['pairs']:,} pairs agree over their {p['values'] / 1e6:.1f} million dated values",)
+
+
 def test_the_agreement_the_paper_states_is_that_of_s3(body: str) -> None:
     """The figures section 3 gives for the agreement with the sources are those of S3.
 
@@ -351,11 +413,11 @@ def test_the_agreement_the_paper_states_is_that_of_s3(body: str) -> None:
     text = " ".join(body.split())
     mantissa, exponent = f"{t['gap']:.0e}".split("e")
     for claim in (
-        f"The {t['resources']} resources agree with their sources",
+        f"The {t['resources']} resources agree with this reading",
         f"{t['date_totals']:,} dates compared over their {t['indicators']} indicators",
         f"each of the {t['last_values']:,} pairs of a place and an indicator",
         f"${mantissa}\\times10^{{{int(exponent)}}}$",
-    ):
+    ) + _places_claims(agreement):
         claim = claim.replace(",", "\\,")
         assert claim in text, f"the manuscript does not say {claim!r}, as S3 does"
 
@@ -415,10 +477,13 @@ def test_the_matching_the_paper_states_is_that_of_s3(body: str) -> None:
         (f"the {t['identifiers_in_files']:,} location identifiers of the source files "
          f"become {t['identifiers']:,} under the rules"),
         f"{t['matched']:,} match a unit of the geography",
-        f"mpox was reported in {res['mpoxgh']['units_covered']} countries",
-        (f"reached {res['ebolardc']['units_covered']} of the {res['ebolardc']['units']} "
-         "health zones"),
     ]
+    # examples the cut to 4000 words may leave out (A0.5): checked when given
+    if "mpox was reported in" in text:
+        claims.append(f"mpox was reported in {res['mpoxgh']['units_covered']} countries")
+    if "Ebola outbreak reached" in text:
+        claims.append(f"reached {res['ebolardc']['units_covered']} of the "
+                      f"{res['ebolardc']['units']} health zones")
     for claim in claims:
         claim = claim.replace(",", "\\,")
         assert claim in text, f"the manuscript does not say {claim!r}, as S3 does"
@@ -681,12 +746,6 @@ def test_within_softwarex_limits(body: str) -> None:
     assert n_kw <= 7, f"SoftwareX allows 7 keywords, the manuscript has {n_kw}"
 
 
-# The revision adds text before it cuts: the manuscript stays over 4000 words
-# until the final cut of the SoftwareX revision (action A0.5), and this test
-# alone failed every pytest job meanwhile. Strict: once the cut brings the
-# manuscript under the limit, the test passes, the xfail fails the run, and
-# the marker is to be removed then.
-@pytest.mark.xfail(strict=True, reason="over 4000 words until the final cut of the revision (A0.5)")
 def test_within_softwarex_word_limit(body: str) -> None:
     """Check the word count against the 4000 words of the guide for authors.
 
@@ -705,9 +764,16 @@ def test_every_citation_resolves(body: str, tex: str) -> None:
     defined = set(_bib_entries())
 
     assert not (cited - defined), f"cited but not in the bibliography: {sorted(cited - defined)}"
-    assert not (defined - cited), (
+    # A reference cited only in text the revision removes stays in
+    # references.bib for the draft, where that text is shown; bibtex leaves it
+    # out of the final bibliography by itself.
+    removed = set()
+    for m in re.finditer(r"\\cite\{([^}]*)\}", tex):
+        removed |= {k.strip() for k in m.group(1).split(",")}
+    uncited = defined - cited - removed
+    assert not uncited, (
         f"in the bibliography but never cited (SoftwareX does not accept "
-        f"uncited references): {sorted(defined - cited)}"
+        f"uncited references): {sorted(uncited)}"
     )
 
 

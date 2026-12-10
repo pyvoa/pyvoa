@@ -50,6 +50,13 @@ written from the repository, never by hand (but for two tables of S3, below):
                       to a map (performance.py; network, about twenty
                       minutes; never touches the user's cache; --md writes
                       the Markdown again from the JSON)
+    make tests        S5-tests.json and .md: the tests of the release, from
+                      the run of the CI on its commit (RUN=<run id>; the
+                      logs need GITHUB_TOKEN, and GitHub deletes them after
+                      90 days) and from a checkout of the tag (CHECKOUT=<dir>):
+                      outcome of every job, platforms and versions, tests
+                      and coverage module by module (tests_report.py; --md
+                      writes the Markdown again from the JSON)
 
 Two tables of S3 are kept by hand, each row with its evidence:
 `S3-vintages.csv`, the source and vintage of every geographic reference, and
@@ -60,8 +67,9 @@ Two tables of S3 are kept by hand, each row with its evidence:
 descriptor, when S2 misses a file a descriptor reads or differs from
 `pyvoa/archive.json`, when S3 no longer follows its report or the
 manuscript gives other figures than it, when its vintages miss a
-geographic file of S2 or its groupings one that `where` takes, and when S4
-no longer follows its JSON.
+geographic file of S2 or its groupings one that `where` takes, when S4
+no longer follows its JSON, and when S5 no longer follows its JSON or the
+manuscript gives other test figures than it.
 
 ## Why the manuscript is in this repository
 
@@ -79,8 +87,8 @@ offline job and adds no dependency and no CI configuration. It skips itself when
 failing checkout.
 
 The second reason is ordinary: the manuscript then has the same history, the
-same review path and the same tags as the software it describes. `v1.0.0` and
-the text that describes `v1.0.0` are one commit away from each other.
+same review path and the same tags as the software it describes: `v1.1.0` and
+the text that describes it sit in one history, a few commits apart.
 
 What `tests/test_paper.py` cannot check is the archives: that the Zenodo
 record of the version and its Software Heritage identifier exist and hold

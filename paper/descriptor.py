@@ -31,14 +31,14 @@ SORTIE = ICI / 'supplementary' / 'S1-json-descriptor.md'
 HEADING = '### The JSON descriptor'
 TITLE = 'Supplementary Material S1: the JSON descriptor of a data resource'
 INTRO = (
-    'pyvoa describes each data resource (a *database* in the code and below) '
-    'by one JSON file, its descriptor, shipped in `pyvoa/data/`: adding a '
-    'resource needs no Python code in most cases. This supplement gives a '
-    'complete descriptor, that of `measles-usa` as pyvoa ships it, then every '
-    'key the parser reads, the order in which its rules apply, how a '
-    'descriptor is validated, and the limits of the mechanism. It is section 6 '
-    'of `CONTRIBUTING.md` in the repository, *The JSON descriptor*, written '
-    'here by `paper/descriptor.py`; a test fails when the two differ.')
+    'For R4.5, R6.3 and R6.4. pyvoa describes each data resource (a *database* '
+    'in the code and below) by one JSON file, its descriptor, shipped in '
+    '`pyvoa/data/`: adding a resource needs no Python code in most cases. This '
+    'supplement gives a complete descriptor, that of `measles-usa`, a source of '
+    'measles counts by county, as pyvoa ships it, then every key the parser '
+    'reads, the order in which its rules apply, how a descriptor is validated, '
+    'and the limits of the mechanism. It is section 6 of `CONTRIBUTING.md` in '
+    'the repository, *The JSON descriptor*.')
 # long lines of code are wrapped in the PDF, not cut at the margin, even
 # within a string, which the highlighting puts in a group of its own
 WRAP = r"""\usepackage{fvextra}

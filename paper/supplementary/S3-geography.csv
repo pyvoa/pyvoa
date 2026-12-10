@@ -17,7 +17,7 @@ moh,subregion,name,16,15,15,0,0,0,15,15,0,0
 mpoxgh,country,code,143,141,141,0,0,0,248,141,2,105
 owid,country,code,237,229,229,0,0,0,248,229,8,11
 phe,subregion,code,380,380,380,0,0,0,382,380,0,2
-rki,subregion,code,415,401,401,0,0,0,401,401,0,0
+rki,subregion,code,415,400,400,0,0,0,401,400,0,1
 sciensano,region,name,12,11,11,0,0,0,11,11,0,0
 spf,subregion,code,104,102,102,0,0,0,102,102,0,0
 spfnational,country,code,1,1,1,0,0,0,1,1,0,0
