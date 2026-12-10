@@ -191,15 +191,15 @@ provides geometries.  Data are read by default from the project's Zenodo archive
 remain accessible after providers stop publishing, or directly from live
 sources for ongoing outbreaks. Charts and maps can be produced in a few lines of Python. pyvoa is MIT-licensed and available from \rev{the Python Package Index (}PyPI\rev{)}.}
 \rev{pyvoa (Python Virus Open Analysis) is an open-source Python library giving
-access, through one query of five keywords, to 23 epidemiological data
+access, through one five-keyword query, to 23 epidemiological data
 resources on COVID-19, mpox, measles and Ebola, from global aggregators to
 national agencies. Each resource is described by a JSON (JavaScript Object
 Notation) file rather than by code, so that the catalogue can grow without
-modifying the library, and is standardised into a common pandas DataFrame on a
-geographic layer that reconciles location identifiers and provides
+modifying the library. It is standardised into a common pandas DataFrame, and a
+geographic layer reconciles location identifiers and provides
 geometries. Data are read by default from the project's Zenodo archive, so
-that series outlive their providers, or from live sources for ongoing
-outbreaks. Charts and maps take a few lines. pyvoa is MIT-licensed and
+that withdrawn series remain accessible, or from live sources for ongoing
+outbreaks. Charts and maps take a few lines of code. pyvoa is MIT-licensed and
 available from the Python Package Index (PyPI).}
 
 \end{abstract}
@@ -286,9 +286,10 @@ sigles restants définis (PyPI, URL, NUTS, INSEE, HTTPS, RKI ; ceux du
 Tableau~3 dans sa note ; DOI dès sa première occurrence), HTML retiré, CSV
 retiré de la Fig.~1 ; \emph{geographic layer} partout ; 23 en chiffres
 (sauf en section~4, repris à part) ; réf.~G20 : la révision Wikipédia dont
-pyvoa tient les membres (S3), non plus l'OCDE. Le texte dépasse pour l'instant les 4000
-mots (résumé et sections 1 à 5) : il sera réduit une fois toutes les
-actions traitées (A0.5).}
+pyvoa tient les membres (S3), non plus l'OCDE. Réduction à 4000 mots
+(A0.5, 10 décembre) : 6\,671 mots ramenés à moins de 4000 (résumé, sections 1
+à 5 et légendes) ; le texte coupé est en orange (\texttt{\textbackslash
+revcut}), distinct des suppressions des corrections (en rouge).}
 
 The COVID-19 pandemic produced open epidemiological data at an unprecedented
 scale. Global aggregators such as the Johns Hopkins University Center for
@@ -335,11 +336,11 @@ secondary-school and university students, science journalists, and researchers
 from other disciplines.}
 \textbf{Heterogeneity.} \rev{Datasets from different providers cannot generally
 be compared directly: column names, date formats and the labels of daily and
-cumulative quantities differ, and so do country names (\texttt{United States}
-/ \texttt{US} / \texttt{USA}), so that each study must reconcile its sources
+cumulative quantities differ, as do country names (\texttt{United States}
+/ \texttt{US} / \texttt{USA}); each study must therefore reconcile its sources
 itself. The JHU CSSE team called for open standards for public health
 data~\cite{gardner2021}, the pitfalls of compiling disparate sources have been
-catalogued~\cite{badker2021}, and official datasets showed growing systematic
+catalogued~\cite{badker2021}, and official datasets accumulated systematic
 measurement errors~\cite{ashofteh2020}. Heterogeneity also raises the
 technical barrier for students, science journalists and researchers from
 other disciplines.}
@@ -367,8 +368,8 @@ software~\cite{barker2022}}.
 À trier à la lecture finale : \texttt{sandve2013} et \texttt{wilkinson2016}
 d'abord.}}
 \textbf{Impermanence.} \rev{Open data are not necessarily permanent data. The
-JHU CSSE team maintained web scrapers for more than four hundred
-sources~\cite{dong2022}; providers reduced the resolution or the frequency of
+JHU CSSE team maintained web scrapers for more than four hundred changing
+sources~\cite{dong2022}; providers reduced the resolution or frequency of
 their reporting, and some datasets disappeared, such as the COVID-19
 repository of the Chilean Ministry of Science~\cite{minciencia}. Long-term
 data accessibility has thus become a key requirement for
@@ -454,16 +455,16 @@ la 4.12.1, absent de la 4.14, puis bute lui aussi sur
 \emph{minimum} de la CI.}}
 \rev{Several software tools give access to pandemic data
 (Table~\ref{tab:comparison}). \texttt{covid}~\cite{covid_pypi} and
-\texttt{COVID19Py}~\cite{covid19py} give access to a few sources. The COVIDcast
+\texttt{COVID19Py}~\cite{covid19py} query a few sources. The COVIDcast
 Epidata API (application programming interface)~\cite{reinhart2021} offers
 well-documented US-focused signals whose revisions are tracked.
-\texttt{covid19.analytics}~\cite{ponce2021} gives access within R to global
-COVID-19 data, with analysis tools and a GitHub backup. COVID-19 Data
-Hub~\cite{guidotti2020,guidotti2022} compiles 44 providers, each read by R code
-of its own, into one database with worldwide identifiers, with daily snapshots
-from April 2020 to October 2024. PANDEM-Source~\cite{orchard2024} describes
-each source by a JSON schema, as pyvoa does, covers Europe and gathers the
-data into a local database; it has not been updated since 2023.
+\texttt{covid19.analytics}~\cite{ponce2021} serves global COVID-19 data in
+R, with analysis tools and a GitHub backup. COVID-19 Data
+Hub~\cite{guidotti2020,guidotti2022} compiles data from 44 providers, each read
+by its own R code, into one database with worldwide identifiers and daily
+snapshots from April 2020 to October 2024. PANDEM-Source~\cite{orchard2024} describes
+each source by a JSON schema, as pyvoa does; it covers Europe, gathers the
+data into a local database and has not been updated since 2023.
 \texttt{epidatasets}~\cite{coelho2026} lists 43 sources, each read by a module
 of its own, with a cache but no archive.}
 
@@ -477,9 +478,10 @@ allows (Section~\ref{sec:history}). A new data resource, or a new disease, takes
 descriptor and no code (Section~\ref{sec:architecture})}.
 Table~\ref{tab:comparison} summarises the main differences between
 \texttt{pyvoa} and the tools discussed above.}
-\rev{pyvoa combines data access, geographic reconciliation, visualisation and
-data preservation in one Python library, for four diseases so far:
-COVID-19, mpox~\cite{owid_mpox}, measles~\cite{ahmadi2025} and
+\rev{pyvoa addresses both challenges by combining data access, geographic
+reconciliation, visualisation and
+data preservation in one Python library, for four diseases:
+COVID-19, mpox~\cite{owid_mpox}, US measles~\cite{ahmadi2025} and
 Ebola~\cite{bdbv2026}. A new data resource, or a new disease, takes in most
 cases one JSON descriptor and no code, and each release's Zenodo archive is
 citable by its DOI (digital object identifier).}
@@ -533,11 +535,11 @@ optional, for part of the data};
 direct retrieval from the original source. \rev{``No'' marks a missing
 feature; otherwise the cell says how the feature is implemented.}}\rev{Tools for accessing, analysing and visualising pandemic data. Dis.:
 diseases covered today. Res.: data resources that returned data through the
-tool when we ran it in December 2026 ($^{*}$: sources merged into one
-database, counted by provider; $^{\dagger}$: service no longer reachable;
-$^{\ddagger}$: the world, and 14 countries below the national level). Ext.:
-how a resource is added. Geo.: reconciliation of the geographic identifiers of
-different sources onto one geography. Viz.: built-in visualisation
+tool in December 2026 ($^{*}$: sources merged into one
+database, counted by provider; $^{\dagger}$: service no longer reachable). Ext.:
+how a resource is added (Server: by its maintainers). Geo.: reconciliation of
+the geographic identifiers of different sources onto one geography
+($^{\ddagger}$: the world, and 14 countries below the national level). Viz.: built-in visualisation
 (Partial: for part of the data). Preservation: data or versions kept outside
 the original source. ``No'' marks a missing feature; otherwise the cell says
 how it is implemented.}}
@@ -559,8 +561,8 @@ PANDEM-Source 6, acquisition seule (MediSys, Eurostat en panne ; Twitter à
 clé ; OCDE copie du paquet) ; \texttt{pyvoa} 23, depuis l'archive (audit
 d'accord du 4 décembre). Détail : analyse, action A12.3.}
 
-pyvoa addresses both challenges within a single architecture, described in
-Section~\ref{sec:description}.
+\revcut{pyvoa addresses both challenges within a single architecture, described in
+Section~\ref{sec:description}.}
 
 
 \revcutblock{\bigskip}
@@ -1392,7 +1394,7 @@ composition au 1er janvier 2021 (vérifiée par un sous-agent et recoupée) ;
 les contours restent ceux des fichiers, leurs millésimes sont en S3,
 revérifiés le 5 décembre sur les copies archivées ; les seize révisions
 Wikipédia des groupements sont bien celles en vigueur au 1er janvier 2021
-(API), et pyvoa rend exactement leurs membres.} A descriptor covers tabular files served at a stable
+(API), et pyvoa rend exactement leurs membres.}A descriptor covers tabular files served at a stable
 address; a source behind an authentication, a paginated API or nested JSON
 needs Python code\rev{, and so does a country whose sub-national geography
 pyvoa does not hold yet}. Finally, pyvoa is a data infrastructure, not a modelling
@@ -1419,9 +1421,9 @@ Section~\ref{sec:impact} gives an analysis combining two providers
 (Fig.~\ref{fig:wastewater}).}}
 \rev{The four examples below come from the scripts of the repository
 (\texttt{examples/}) at release 1.1.0: run after \texttt{pip install
-pyvoa==1.1.0}, from the import and the \texttt{setvis()} call of the first,
-each produces the output shown. They illustrate the interface;
-Section~\ref{sec:impact} gives an analysis.}
+pyvoa==1.1.0} and the import and \texttt{setvis()} call of the first, each
+produces the output shown. They illustrate the interface;
+Section~\ref{sec:impact} combines two providers.}
 \revnote{Version figée et dépendances entre exemples (A11.1 ; R2.13, R4.10).}
 
 \subsection{Comparing countries through time series}
@@ -1446,8 +1448,8 @@ artefacts common in national series} (Fig.~\ref{fig:timeseries}).}
 nine states of this United Nations M49 subregion~\cite{geoscheme};
 \texttt{what='daily'} takes the day-to-day difference of the cumulative
 series; and \texttt{option='smooth7'}, a seven-day rolling mean
-(Eq.~\ref{eq:derived}), spreads over the week the counts this source
-publishes once a week (Fig.~\ref{fig:timeseries}).}
+(Eq.~\ref{eq:derived}), spreads out the counts this source
+publishes weekly (Fig.~\ref{fig:timeseries}).}
 
 \begin{figure}[!ht]
 \centering
@@ -1483,11 +1485,11 @@ given, each country is shown with the value its source publishes, here the
 cumulative number of confirmed cases. This series is no longer updated, the
 upstream collection having ended in March~2023, but it remains available
 from its Zenodo mirror, which is where pyvoa reads it (Fig.~\ref{fig:map}).}
-\rev{\texttt{where} names a grouping again, the nineteen member countries of
+\rev{\texttt{where} again names a grouping, the nineteen member countries of
 the G20~\cite{g20}, whose geometries the geographic layer supplies. Without a
-\texttt{what} keyword, each country shows the value its source publishes, here
-the cumulative confirmed cases of a series that ended in March~2023 and that
-pyvoa reads from its Zenodo mirror (Fig.~\ref{fig:map}).}
+\texttt{what} keyword, each country is coloured by the value its source
+publishes, here the cumulative confirmed cases of a series that ended in
+March~2023, read from its Zenodo mirror (Fig.~\ref{fig:map}).}
 
 \begin{figure}[!ht]
 \centering
@@ -1515,10 +1517,10 @@ inhabitants, so that \emph{départements} of very different sizes can be
 compared. By default, \texttt{hist()} ranks the bars by value and draws the
 twelve highest (Fig.~\ref{fig:hist}).}
 \rev{The same grammar addresses a French source at \emph{département}
-granularity. \texttt{option='normalize:pop1M'} divides the count by the
-population the geographic layer carries, here the legal populations the
-French statistical institute (INSEE) published for 2018, in force in 2021, so
-that \emph{départements} of very different sizes can be compared;
+granularity. \texttt{option='normalize:pop1M'} gives a rate per million
+inhabitants of the populations the geographic layer carries, here the legal
+populations the French statistical institute (INSEE) published for 2018, in
+force in 2021, so that \emph{départements} of different sizes can be compared;
 \texttt{hist()} draws the twelve highest rates (Fig.~\ref{fig:hist}).}
 
 \begin{figure}[!ht]
@@ -1545,7 +1547,7 @@ frame~\cite{mckinney2010} with a geometry column. pyvoa is thus meant to be
 the starting point of an analysis, not its boundary.}
 \rev{Called with the same keywords, \texttt{pf.get()} returns the data
 themselves: a \texttt{GeoDataFrame}~\cite{geopandas}, that is, a pandas
-frame~\cite{mckinney2010} with a geometry column, with one row per date and
+frame~\cite{mckinney2010} with a geometry column and one row per date and
 location, sorted by decreasing value.}
 
 \begin{lstlisting}[style=python]
@@ -1559,7 +1561,7 @@ value, and five columns: the date, the location, its code, the requested
 indicator, and the geometry. The name of the indicator column records the
 transformation applied, \texttt{cur\_hosp normalize:pop1M}; the code and the
 geometry make the frame ready for mapping or for a spatial join:}
-\noindent\rev{The name of the indicator column records the transformation applied:}
+\noindent\rev{Its five columns include the indicator, named after the transformation:}
 
 \begin{lstlisting}[style=pyout]
 >>> type(pdf)
@@ -1612,11 +1614,11 @@ the Institut could still change the values.}
 \rev{Moving to another disease requires no new syntax: only the resource
 changes. The Institut National de Santé Publique of the Democratic Republic of
 the Congo reports the Bundibugyo ebolavirus outbreak by health zone, a
-geography the geographic layer resolves like French \emph{départements}. With
+unit the geographic layer resolves like French \emph{départements}. With
 \texttt{typeofhist='pie'}, \texttt{hist()} shows a composition, gathering the
 smaller zones into one slice (Fig.~\ref{fig:beyond}). These data are not
-archived, the Institut asking to be consulted before any republication: pyvoa
-reads them from the provider, whose revisions could change the values.}
+archived, as the Institut asks to be consulted before any republication: pyvoa
+reads them from the provider, whose revisions may change them.}
 
 \begin{figure}[!ht]
 \centering
@@ -1667,9 +1669,9 @@ cases and hospital admissions of Santé publique France
 (\texttt{spfnational}), using five pyvoa calls and a few lines of pandas. The
 cases move with the wastewater signal; the admissions correlate with it best
 one week later, consistent with the lead SUM'Eau reports over emergency
-visits~\cite{jourdain2025}, but not significantly more than with no lag. This
+visits~\cite{jourdain2025}, but not significantly better than with no lag. This
 association is exploratory and supports no causal or predictive claim. The
-fall of the cases in 2023, as testing declines, is a reporting artefact that
+fall of the cases in 2023, as testing declined, is a reporting artefact that
 the comparison brings out.}
 
 \begin{figure}[!ht]
@@ -1725,10 +1727,10 @@ same numbers when it is run again years later\rev{ with the same release}
 \textbf{Data archive and reproducibility.} \rev{Series whose providers have
 stopped publishing remain available: the JHU series of
 Section~\ref{sec:ex-map} and the Chilean data of Section~\ref{sec:motivation}
-are each retrieved in one line, and a script run again years later with the
-same release returns the same numbers.}
+are each retrieved in one line, and an archived resource read again years
+later by the same release gives the same numbers.}
 
-\rev{\textbf{Downstream use.} pyvoa supplies data, not models: standardised
+\rev{\textbf{Downstream use.} Standardised
 and archived series are what forecasting and nowcasting efforts build on and
 are evaluated against~\cite{cramer2022hub,sherratt2023}, while reporting
 delays and later revisions remain for such models to
@@ -1751,12 +1753,12 @@ features make pyvoa accessible to the general public, to science journalists
 and to researchers from other disciplines. It was presented in Paris, under its earlier name PyCoA, at the Salon Culture et Jeux Mathématiques\rev{, whose stand about ten secondary-school classes visited in 2023,} and at the Fête de la Science from 2021 to 2023\rev{, and in a master class for secondary-school students at the Institut Henri-Poincaré in April 2023}.}
 \textbf{Teaching and outreach.} \rev{pyvoa has been used since 2020 in a
 master's teacher-training course in physics and data analysis at Université
-Paris Cité, and was designed for it: a figure takes a few lines, every
+Paris Cité, and was designed for teaching: a figure takes a few lines, every
 accepted value but the dates can be listed at run time, and students work
 with real, incomplete data before moving on to an analysis of their own in
 pandas. It was presented, as PyCoA, at the Salon Culture et Jeux
-Mathématiques, at the Fête de la Science from 2021 to 2023 and in a master
-class for secondary-school students at the Institut Henri-Poincaré in April
+Mathématiques, at the Fête de la Science from 2021 to 2023, and in a master
+class for secondary-school students at the Institut Henri Poincaré in April
 2023.}
 \revnote{Médiation (A15.1 ; R6.12) : la master-class (Master Class lycéennes
 2023 de l'association Séphora Berrebi, 18 avril 2023) et la dizaine de
@@ -1794,8 +1796,8 @@ released in 2020, recorded about 1\,600 such installations.}}
 modelling platform of the French National Centre for Scientific Research
 (CNRS)~\cite{modcov19}, and its data.gouv.fr page has been viewed more than
 6\,000 times since July 2022~\cite{datagouv_pyvoa}. From December 2024 to
-12~November 2026, pyvoa was installed about 420 times from PyPI outside
-continuous integration, mirrors and other automated clients excluded; this is
+12~November 2026, pyvoa was installed about 420 times from PyPI by pip or uv
+outside continuous integration; this is
 a lower bound, installations from GitHub being unrecorded.}
 \revnote{Installations (A15.1 ; R6.12), recomptées le 5 décembre sur la copie
 publique des mêmes journaux par ClickHouse (ClickPy, sans compte ;
@@ -1836,9 +1838,9 @@ the repository~\cite{pyvoa_github}, which documents the procedure.}
 \rev{pyvoa brings 23 epidemiological data resources under one Python
 interface, standardised into a common table on a shared geography, so that
 series from different providers can be put side by side without
-source-specific code; those with a Zenodo mirror outlive their providers.
-Future work follows: further diseases, boundaries and groupings that follow
-their changes over time, and new resources archived before they disappear.
+source-specific code; those with a Zenodo mirror remain available once withdrawn.
+Future work includes further diseases, time-varying boundaries and groupings,
+and new resources archived before they disappear.
 Contributions, in particular new descriptors, are welcome through the
 repository~\cite{pyvoa_github}, which documents the procedure.}
 %% ============================================================================
