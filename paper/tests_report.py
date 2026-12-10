@@ -49,6 +49,8 @@ from pathlib import Path
 ICI = Path(__file__).resolve().parent
 REPORT = ICI / 'supplementary' / 'S5-tests.json'
 SORTIE = ICI / 'supplementary' / 'S5-tests.md'
+# the offline and network suites measured together, once, on a local machine
+NETWORK = ICI / 'supplementary' / 'S5-coverage-network.json'
 API = 'https://api.github.com/repos/pyvoa/pyvoa'
 # the packages whose version each job installed is reported
 PACKAGES = ['pandas', 'geopandas', 'numpy']
@@ -334,6 +336,7 @@ def text(report):
         line pytest ended it on are in the JSON it names.
     """
     r, t = report['run'], totals(report)
+    net = network_coverage()
     release = (f"pyvoa {r['tag'].lstrip('v')} (tag `{r['tag']}`)" if r['tag']
                else f"commit `{r['commit'][:7]}`")
     coverage = (f"{t['coverage_min']} %" if t['coverage_min'] == t['coverage_max']
@@ -347,7 +350,10 @@ def text(report):
            (f"- **Offline suite**: {t['offline_passed']} tests pass on each of "
             f"{t['configurations']} configurations (Linux, macOS, Windows, conda, Python 3.10 "
             f"to 3.14, the lowest declared dependencies), with a line coverage of {coverage} "
-            "where it is measured. Network access is refused to these tests."),
+            "where it is measured"
+            + (f" ({network_total(net)} % with the network tests, measured once on a local "
+               "machine)" if net else '')
+            + ". Network access is refused to these tests."),
            (f"- **Network tests**: {t['network_passed']} tests pass in each of "
             f"{t['network_jobs']} jobs, with the newest and the lowest declared "
             "dependencies: they build the geography and check every resource against its "
@@ -398,22 +404,51 @@ def text(report):
         cols = names[-1:] if same else names
         heads = ([f'Lines run (%), Python {pythons[0]} to {pythons[-1]}'] if same
                  else [f'Python {p}' for p in pythons])
+        if net:
+            heads.append('With the network tests (%)')
         out += ['', '## Coverage, module by module', '',
                 ('Lines of `pyvoa/` the offline suite runs, from the coverage report of each '
                  'Linux job' + (', the same on every version of Python' if same else '')
                  + '. The geographic layer and the parsing of whole resources run mostly in '
-                 'the network tests, whose coverage is not measured.'), '',
+                 'the network tests, whose coverage the continuous integration does not measure.'), '',
                 '| Module | Statements | ' + ' | '.join(heads) + ' |',
-                '|---|---:|' + '---:|' * len(cols)]
+                '|---|---:|' + '---:|' * len(heads)]
         last = report['coverage'][names[-1]]
         for f in files:
+            cells = [pct(report['coverage'][x].get(f)) for x in cols]
+            if net:
+                cells.append(pct(net['coverage'].get(f)))
             out.append(f"| `{f}` | {last.get(f, {}).get('statements', '–')} | "
-                       + ' | '.join(pct(report['coverage'][x].get(f)) for x in cols) + ' |')
+                       + ' | '.join(cells) + ' |')
+        if net:
+            n = net['run']
+            out += ['', (f"The last column was measured once on a local machine, not by the "
+                         f"continuous integration, on tag `{n['tag']}` ({n['date']}; Python "
+                         f"{n['python']}, pandas {n['pandas']}, geopandas {n['geopandas']}, numpy "
+                         f"{n['numpy']}): the offline suite and the network tests together, "
+                         f"{n['passed']['offline']} and {n['passed']['network']} tests passing, "
+                         f"run {network_total(net)} % of the lines of `pyvoa/`.")]
     out += ['', '## Data file', '',
             ('- `S5-tests.json`: the run, and for each job its runner, the versions of Python, '
              'pandas, geopandas and numpy, the line pytest ended it on, its duration and its '
-             'coverage, module by module.'), '']
+             'coverage, module by module.')]
+    if net:
+        out.append('- `S5-coverage-network.json`: the local measure with the network tests, '
+                   'module by module, with its versions.')
+    out.append('')
     return '\n'.join(out)
+
+
+def network_coverage():
+    """Return the coverage measured with the network tests, or None without its file."""
+    return json.loads(NETWORK.read_text(encoding='utf-8')) if NETWORK.exists() else None
+
+
+def network_total(net):
+    """Return the line coverage of the whole package in ``net``, in whole percent."""
+    c = net['coverage'].values()
+    st = sum(e['statements'] for e in c)
+    return round(100 * (st - sum(e['missed'] for e in c)) / st)
 
 
 def main(argv):

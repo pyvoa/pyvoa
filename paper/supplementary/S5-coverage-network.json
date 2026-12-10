@@ -1,0 +1,76 @@
+{
+ "run": {
+  "tag": "v1.1.0",
+  "commit": "7767d19",
+  "where": "a local machine, not the continuous integration",
+  "date": "2026-12-09",
+  "python": "3.12.3",
+  "pandas": "3.0.2",
+  "geopandas": "1.1.3",
+  "numpy": "2.4.4",
+  "coverage": "7.13.5",
+  "selection": "the offline suite and pytest -m network, combined",
+  "passed": {
+   "offline": 637,
+   "network": 163
+  }
+ },
+ "coverage": {
+  "__init__.py": {
+   "statements": 0,
+   "missed": 0
+  },
+  "__version__.py": {
+   "statements": 4,
+   "missed": 0
+  },
+  "_banner.py": {
+   "statements": 125,
+   "missed": 3
+  },
+  "front.py": {
+   "statements": 655,
+   "missed": 183
+  },
+  "geo.py": {
+   "statements": 935,
+   "missed": 186
+  },
+  "geopd_builder.py": {
+   "statements": 556,
+   "missed": 92
+  },
+  "help.py": {
+   "statements": 56,
+   "missed": 43
+  },
+  "jsondb_parser.py": {
+   "statements": 477,
+   "missed": 18
+  },
+  "kwargs_options.py": {
+   "statements": 31,
+   "missed": 5
+  },
+  "tools.py": {
+   "statements": 638,
+   "missed": 25
+  },
+  "visu_bokeh.py": {
+   "statements": 745,
+   "missed": 40
+  },
+  "visu_folium.py": {
+   "statements": 37,
+   "missed": 37
+  },
+  "visu_matplotlib.py": {
+   "statements": 310,
+   "missed": 38
+  },
+  "visualizer.py": {
+   "statements": 250,
+   "missed": 30
+  }
+ }
+}

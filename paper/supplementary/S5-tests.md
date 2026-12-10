@@ -4,7 +4,7 @@
 
 For R1.5, R2.1, R3.5, R4.6, R6.8 and E.1: the continuous integration of pyvoa 1.1.0 (tag `v1.1.0`), run [48074837010](https://github.com/pyvoa/pyvoa/actions/runs/48074837010) on its commit, 2026-12-08; 18 of its 18 jobs succeeded. GitHub deletes the logs of a run after 90 days: this page keeps what they say.
 
-- **Offline suite**: 637 tests pass on each of 12 configurations (Linux, macOS, Windows, conda, Python 3.10 to 3.14, the lowest declared dependencies), with a line coverage of 68 % where it is measured. Network access is refused to these tests.
+- **Offline suite**: 637 tests pass on each of 12 configurations (Linux, macOS, Windows, conda, Python 3.10 to 3.14, the lowest declared dependencies), with a line coverage of 68 % where it is measured (85 % with the network tests, measured once on a local machine). Network access is refused to these tests.
 - **Network tests**: 163 tests pass in each of 2 jobs, with the newest and the lowest declared dependencies: they build the geography and check every resource against its source files (Supplementary Material S3).
 - **Live sources**: the same comparison on the providers' current files. **Checks**: lint, consistency of the paper with the code, known vulnerabilities of the dependencies.
 
@@ -63,26 +63,29 @@ The jobs run with the newest releases of the dependencies, except the *oldest* o
 
 ## Coverage, module by module
 
-Lines of `pyvoa/` the offline suite runs, from the coverage report of each Linux job, the same on every version of Python. The geographic layer and the parsing of whole resources run mostly in the network tests, whose coverage is not measured.
+Lines of `pyvoa/` the offline suite runs, from the coverage report of each Linux job, the same on every version of Python. The geographic layer and the parsing of whole resources run mostly in the network tests, whose coverage the continuous integration does not measure.
 
-| Module | Statements | Lines run (%), Python 3.10 to 3.14 |
-|---|---:|---:|
-| `__init__.py` | 2 | 100 |
-| `__version__.py` | 4 | 100 |
-| `_banner.py` | 125 | 98 |
-| `data/__init__.py` | 0 | – |
-| `front.py` | 655 | 68 |
-| `geo.py` | 935 | 23 |
-| `geopd_builder.py` | 556 | 45 |
-| `help.py` | 56 | 23 |
-| `jsondb_parser.py` | 477 | 82 |
-| `kwargs_options.py` | 31 | 84 |
-| `tools.py` | 638 | 96 |
-| `visu_bokeh.py` | 745 | 95 |
-| `visu_folium.py` | 37 | 0 |
-| `visu_matplotlib.py` | 310 | 88 |
-| `visualizer.py` | 250 | 86 |
+| Module | Statements | Lines run (%), Python 3.10 to 3.14 | With the network tests (%) |
+|---|---:|---:|---:|
+| `__init__.py` | 2 | 100 | – |
+| `__version__.py` | 4 | 100 | 100 |
+| `_banner.py` | 125 | 98 | 98 |
+| `data/__init__.py` | 0 | – | – |
+| `front.py` | 655 | 68 | 72 |
+| `geo.py` | 935 | 23 | 80 |
+| `geopd_builder.py` | 556 | 45 | 83 |
+| `help.py` | 56 | 23 | 23 |
+| `jsondb_parser.py` | 477 | 82 | 96 |
+| `kwargs_options.py` | 31 | 84 | 84 |
+| `tools.py` | 638 | 96 | 96 |
+| `visu_bokeh.py` | 745 | 95 | 95 |
+| `visu_folium.py` | 37 | 0 | 0 |
+| `visu_matplotlib.py` | 310 | 88 | 88 |
+| `visualizer.py` | 250 | 86 | 88 |
+
+The last column was measured once on a local machine, not by the continuous integration, on tag `v1.1.0` (2026-12-09; Python 3.12.3, pandas 3.0.2, geopandas 1.1.3, numpy 2.4.4): the offline suite and the network tests together, 637 and 163 tests passing, run 85 % of the lines of `pyvoa/`.
 
 ## Data file
 
 - `S5-tests.json`: the run, and for each job its runner, the versions of Python, pandas, geopandas and numpy, the line pytest ended it on, its duration and its coverage, module by module.
+- `S5-coverage-network.json`: the local measure with the network tests, module by module, with its versions.
