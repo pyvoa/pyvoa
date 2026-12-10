@@ -906,7 +906,20 @@ ci-dessous).}
 \centering
 \footnotesize
 \setlength{\tabcolsep}{3pt}
-\rev{\begin{tabular}{>{\raggedright\arraybackslash}p{3.3cm}>{\raggedright\arraybackslash}p{2.3cm}>{\raggedright\arraybackslash}p{3.8cm}>{\raggedright\arraybackslash}p{2.1cm}}
+\rev{\begin{tabular}{>{\raggedright\arraybackslash}p{5.0cm}>{\raggedright\arraybackslash}p{5.6cm}>{\raggedright\arraybackslash}p{2.4cm}}
+\toprule
+\textbf{Name in the source} & \textbf{In pyvoa} & \textbf{Rule} \\
+\midrule
+\texttt{Korea, South} (\texttt{jhu}), \texttt{South Korea} (\texttt{owid}) & South Korea (KOR) & alias \\
+\texttt{Congo} (\texttt{where}) & Republic of the Congo (COG), not DR Congo (COD) & alias, as in ISO~3166 \\
+\texttt{Kosovo} (\texttt{jhu}, \texttt{europa}, \texttt{mpoxgh}) & left out, refused in \texttt{where}: no ISO~3166 code & \texttt{drop} \\
+\texttt{Telangana} (2014), \texttt{Ladakh} (2019) (\texttt{covid19india}) & summed into their units of an older geometry & \texttt{replace} \\
+\bottomrule
+\end{tabular}}
+\caption{\rev{Examples of geographic reconciliation: names that differ
+between sources, are ambiguous, lack a code or postdate the geometry, and the
+rule that settles them.}}
+\revcutfloat{\rev{\begin{tabular}{>{\raggedright\arraybackslash}p{3.3cm}>{\raggedright\arraybackslash}p{2.3cm}>{\raggedright\arraybackslash}p{3.8cm}>{\raggedright\arraybackslash}p{2.1cm}}
 \toprule
 \textbf{Name in the source} & \textbf{Resource} & \textbf{In pyvoa} & \textbf{Rule} \\
 \midrule
@@ -922,7 +935,8 @@ ci-dessous).}
 \texttt{GLP}, \texttt{MTQ}, \texttt{GUF}, \texttt{REU}, \texttt{MYT}, \texttt{PYF} & \texttt{owid}, \texttt{europa}, \texttt{mpoxgh} & France, rates averaged by population & \texttt{merge} \\
 \bottomrule
 \end{tabular}}
-\caption{\rev{Examples of geographic reconciliation: names that differ from
+
+\rev{Examples of geographic reconciliation: names that differ from
 one source to another, that are ambiguous or that follow a change of
 boundaries, and the rule of the descriptor or of the geographic layer that
 settles them.}}
