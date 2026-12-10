@@ -596,8 +596,8 @@ resource into a common internal representation. A unified Python interface
 finally returns time series, histograms, maps or exported tables. Preprocessing
 forms the back end and the interface the front end; the user only ever calls
 the front end and never handles a URL\rev{ (web address)}.}
-\rev{The data follow a single path (Fig.~\ref{fig:architecture}). The files
-served by providers are in most cases deposited on Zenodo, a citable,
+\rev{Data follow a single path through pyvoa (Fig.~\ref{fig:architecture}).
+Provider files are in most cases deposited on Zenodo, a citable,
 long-term archive hosted at CERN, the European Organization for Nuclear
 Research. The back end turns each data resource into a common representation,
 and the front end, a Python interface, returns time series, histograms, maps
@@ -617,9 +617,9 @@ reads each data resource through its JSON descriptor (\texttt{MetaInfo},
 \texttt{DataParser}), maps its locations onto the geographic layer
 (\texttt{GeoManager}, \texttt{GeoRegion}, \texttt{GeoCountry}) and joins both
 into one GeoDataFrame (\texttt{GPDBuilder}); the front end,
-\texttt{pyvoa.front}, returns tables and charts.}}\rev{Architecture of pyvoa, in four stages. Provider files and geographic
-references are archived on Zenodo and cached locally, or read from the
-providers in live mode; the back end reads each resource through its JSON
+\texttt{pyvoa.front}, returns tables and charts.}}\rev{Architecture of pyvoa, in four stages. Geographic references and most
+provider files are archived on Zenodo and cached; live mode reads the latter
+from their providers; the back end reads each resource through its JSON
 descriptor (\texttt{MetaInfo}, \texttt{DataParser}), maps its locations onto
 the geographic layer (\texttt{GeoManager}, \texttt{GeoRegion},
 \texttt{GeoCountry}) and joins both (\texttt{GPDBuilder}); the front end,
@@ -676,12 +676,12 @@ most cases: its files can be deposited in the pyvoa community on
 Zenodo~\cite{zenodo_pyvoa}, and the resource is described in a JSON file that
 gives the Zenodo mirror (\texttt{urldata}) and the provider's live URL
 (\texttt{urlparent}), how to read the files, how the provider's columns map
-onto pyvoa's vocabulary, and the geographic granularity and International
-Organization for Standardization (ISO)~3166-1 alpha-3 code of the territory
+onto pyvoa's vocabulary, and the territory's geographic granularity and
+International Organization for Standardization (ISO)~3166-1 alpha-3 code
 (Supplementary Material~S1). It also declares the disease, the provider and
-the licence of the data, which, not pyvoa's MIT licence, governs their reuse.
-Table~\ref{tab:catalogue} is what \texttt{pf.listwhom(detailed=True)} returns:
-of the 23 data resources, 19 can currently be read from both locations, 3 from
+the licence governing the reuse of the data, distinct from pyvoa's MIT licence.
+Table~\ref{tab:catalogue}, the output of \texttt{pf.listwhom(detailed=True)},
+lists the 23 data resources: 19 can currently be read from both locations, 3 from
 the archive only and 1 from its provider only.}
 \revnote{Catalogue et licences (A9.1, A9.2, A13.1 ; R2.2, R3.9, R4.5, R4.10) :
 le tableau~\ref{tab:catalogue} est la sortie de
@@ -758,11 +758,11 @@ DGS: Direção-Geral da Saúde; DSSG: Data Science for Social Good;
 INRB/UMIE: modelling unit of the Institut National de
 Recherche Biomédicale; INSP: Institut National de Santé Publique;
 UKHSA: UK Health Security Agency; SUM'Eau: French wastewater
-surveillance network.}}\rev{\textsuperscript{a}~ISO~3166-1 alpha-3 code (WLD: the world) and finest
-level. \textsuperscript{b}~Archive only: files withdrawn; live only:
+surveillance network.}}\rev{\textsuperscript{a}~ISO~3166-1 alpha-3 code (WLD: world) and finest
+geographic level. \textsuperscript{b}~Archive only: files withdrawn; live only:
 republication needs the publisher's consent.\\
 Records are daily, except weekly (\texttt{dgs}, \texttt{mpoxgh},
-\texttt{sumeau}, tests of \texttt{spf}, cases, deaths and excess mortality of
+\texttt{sumeau}; tests of \texttt{spf}; cases, deaths and excess mortality of
 \texttt{owid}) and irregular ones (\texttt{measles-usa} and the reproduction
 number of \texttt{spf}, about weekly; \texttt{minciencia}, twice a week).\\
 DGS: Direção-Geral da Saúde; DSSG: Data Science for Social Good; INRB/UMIE:
@@ -846,29 +846,29 @@ Chilean ones of \texttt{minciencia}: a sum over sub-national units then falls
 short of the national figure by as much.}}
 \textbf{Preprocessing (automatic).} \rev{When a data resource is loaded,
 \texttt{MetaInfo} and \texttt{DataParser} read its descriptor, fetch the data
-and reshape them into a standardised table, summing sub-units such as
-provinces. The data are read from the Zenodo mirror when one exists, and from
+and reshape them into a standardised table, summing sub-units (provinces,
+age classes) and keeping once a record given twice. The data are read from the Zenodo mirror when one exists, and from
 the provider otherwise; the geographic references always come from Zenodo.
-Archived data are therefore reproducible: a given release, reading the
-archived files it names by Zenodo record and checksum and checks before use
+Archived data are therefore reproducible: a given release, reading the same
+archived files, identified by Zenodo record and checksum and verified before use
 (Supplementary Material~S2), returns the same numbers with the same versions
-of its dependencies, though a chart may render differently with another
-plotting library. Locations are mapped onto the geographic layer: the United
-Nations M49 standard~\cite{geoscheme} for countries, resolved with
-pycountry~\cite{pycountry} after an alias table for provider-specific
-spellings, and each country's administrative nomenclature below them.
+of its dependencies, though rendering may vary with the plotting library's
+version. Locations are mapped onto the geographic layer: the United
+Nations M49 standard~\cite{geoscheme} for countries, resolved by
+\texttt{GeoManager} with pycountry~\cite{pycountry} after provider-specific
+aliases, and each country's administrative nomenclature below them.
 \texttt{GeoRegion} resolves groupings (M49 regions, European Union, G20,
-Organisation for Economic Co-operation and Development (OECD)\ldots), each
+Organisation for Economic Co-operation and Development\ldots), each
 standing for its members on 1~January 2021; \texttt{GeoCountry} provides
-sub-national geometries and populations, whose sources and vintages
-Supplementary Material~S3 gives; \texttt{GPDBuilder} joins them to the data in
+sub-national geometries and populations (sources and vintages:
+Supplementary Material~S3); \texttt{GPDBuilder} joins them to the data in
 one geopandas \texttt{GeoDataFrame}~\cite{geopandas}.
 Table~\ref{tab:geoexamples} shows how names that differ, collide or follow a
 change of boundaries are settled. Across the 23 data resources, the 2\,946
 location identifiers of the source files become 2\,506 under the rules of the
 descriptors: 2\,493 match a unit of the geography, the others are left out on
 purpose (national totals listed among regions, cruise ships), and none is left
-unmatched (Supplementary Material~S3); one that matched none would be listed
+unmatched (Supplementary Material~S3); one matching none would be listed
 in verbose mode and fail the weekly test of Section~\ref{sec:history}. Rows
 without a location are left out with a warning stating their share (1.4\% of
 the Belgian cases of \texttt{sciensano}).}
@@ -910,7 +910,7 @@ ci-dessous).}
 \bottomrule
 \end{tabular}}
 \caption{\rev{Examples of geographic reconciliation: names that differ from
-one source to another, that are ambiguous, or that follow a change of
+one source to another, that are ambiguous or that follow a change of
 boundaries, and the rule of the descriptor or of the geographic layer that
 settles them.}}
 \label{tab:geoexamples}
@@ -954,9 +954,9 @@ earlier calls for its data; the verbosity and the chart options stored with
 \texttt{setkwargsvisu()} last for the session. pyvoa is meant for interactive and sequential use, not for
 concurrent queries}.}
 \rev{The user calls the functions of one module, \texttt{pyvoa.front},
-imported as \texttt{pf}, without creating any object. They share the state of
-the session (resource, archive or live mode, chart backend), which
-\texttt{setwhom()}, \texttt{setlive()} and \texttt{setvis()} set explicitly;
+imported as \texttt{pf}, without creating any object. They share the session's state (resource, archive or live mode, chart
+backend), which a script fixes with \texttt{setwhom()}, \texttt{setlive()} and
+\texttt{setvis()};
 the verbosity and the chart options of \texttt{setkwargsvisu()} last for the
 session. pyvoa is meant for interactive and sequential use, not for
 concurrent queries.}
@@ -986,10 +986,10 @@ the provider}.}
 \textbf{Selecting data.} \rev{\texttt{pf.setwhom()} selects one of the 23 data
 resources, read by default from the Zenodo archive; for an epidemic under way,
 \texttt{pf.setlive(True)} reads them from the providers, giving the latest
-figures at the expense of reproducibility. Downloaded files are cached,
-archived and live copies apart: an archived file is downloaded once, a live
+figures at the expense of reproducibility. Downloaded files are cached
+separately by mode: an archived file is downloaded once, a live
 one again after about three hours. The parsed resource is cached too, and
-\texttt{setwhom(reload=False)} reads it back without downloading or parsing.}
+\texttt{pf.setwhom(reload=False)} reads it back without downloading or parsing.}
 
 \textbf{One query grammar.} Four functions take the same five keywords:
 \texttt{get()} returns the data, while \texttt{plot()}, \texttt{hist()} and
@@ -1041,7 +1041,7 @@ option & a seven-day rolling mean (\texttt{'smooth7'}), the sum over the
   & \texttt{listoption()} \\
 \bottomrule
 \end{tabular}}
-\caption{\rev{The five keywords of a query, and the function that lists the
+\caption{\rev{The five keywords of a query, and the functions that list the
 values each accepts for the selected resource.}}
 \label{tab:keywords}
 \end{table}
@@ -1092,9 +1092,8 @@ a warning, to the nearest date that has one.}}
 cumulative series $C_t$ a provider publishes for one location on day $t$. A
 gap of up to 31 days is interpolated linearly; beyond, the last value is
 carried forward, so that the whole change falls on the day publication
-resumes. A source of increments has the
-days it skips counted as zero (Supplementary Material~S1), other quantities
-keep their last value, and nothing is filled before the first value. Then}
+resumes. Days skipped by a source of increments count as zero
+(Supplementary Material~S1); other quantities keep their last value, and nothing is filled before the first value. Then}
 \begin{equation}
 \revcolor d_t = C_t - C_{t-1}, \quad w_t = C_t - C_{t-7}, \quad
 \bar{C}_t = \frac{1}{7}\sum_{k=0}^{6} C_{t-k}, \quad
@@ -1102,23 +1101,23 @@ r_t = 10^{6}\,\frac{\sum_i x_{i,t}}{\sum_i P_i},
 \label{eq:derived}
 \end{equation}
 \rev{give \texttt{'daily'}, \texttt{'weekly'}, \texttt{'smooth7'} and
-\texttt{'normalize:pop1M'}, for a value $x$ summed over the selected locations
+\texttt{'normalize:pop1M'} for a value $x$ summed, with \texttt{'sumall'}, over the selected locations
 $i$ of population $P_i$: the rate of a group is its count over its population,
 not a sum of rates; a location without a known population is left out of both,
-with a warning, and one named twice counts once. $P_i$ is one population per
-location, at every date: for a country, Worldometer's 2026 figure, from the
-World Population Prospects 2024~\cite{wpp2024}; below it, a census of 2001 to
-2020, or an estimate of unstated year (Supplementary Material~S3). A rate for
+with a warning, and one named twice counts once. $P_i$ is one fixed population per
+location: for a country, Worldometer's 2026 figure, from the
+World Population Prospects 2024~\cite{wpp2024}; below it, where known, a census of 2001 to
+2020 or an estimate of unstated year (Supplementary Material~S3). A rate for
 2021 thus uses a population about 5\% off that year's in the median country,
-and up to a fifth off where it changes fastest, and the rates of one country
+and up to a fifth off where it changes fastest; the rates of one country
 at two levels may rest on populations of different years (France: 2026 in
-\texttt{spfnational}, 2018 in \texttt{spf}). \texttt{'smooth7'} is taken
+\texttt{spfnational}, 2018 in \texttt{spf}). \texttt{'smooth7'} is applied
 before any difference: \texttt{what='daily', option='smooth7'} gives $w_t/7$.
 A value needing days before the first is left undefined. Negative
 differences, from corrections of past counts, are kept; \texttt{'nonneg'}
 redistributes them over the preceding days, keeping the total. \texttt{when}
-is applied last, so that a value does not depend on the period requested; an
-empty date moves, with a warning, to the nearest one with values.}
+is applied last, so that no value depends on the period requested; an
+empty date is replaced, with a warning, by the nearest with values.}
 
 \revnote{Grandeurs dérivées (A4.1, A4.2 ; R2.4, R3.4, R4.3, R6.5) :
 définitions, ordre des opérations, jours manquants, bords de série, valeurs
@@ -1174,13 +1173,13 @@ Table~\ref{tab:keywords}, \texttt{listwhom()} lists the resources and
 consulting the documentation, which matters for teaching
 (Section~\ref{sec:impact}).}
 \textbf{\rev{Outputs and charts.}} \rev{\texttt{get()} returns a geopandas
-\texttt{GeoDataFrame}, or a plain pandas \texttt{DataFrame}, with one row per
+\texttt{GeoDataFrame}, or a pandas \texttt{DataFrame}, with one row per
 date and location. Charts are drawn with matplotlib~\cite{hunter2007} or
 bokeh~\cite{bokeh}: series against time with \texttt{plot()}, bar charts,
 histograms or pie charts with \texttt{hist()}, choropleth maps with
 \texttt{map()}; with bokeh, \texttt{pf.savefig()} writes an interactive web
 page. With the functions of Table~\ref{tab:keywords}, \texttt{listwhom()} and
-\texttt{whattodo()} list what can be asked for, which matters for teaching
+\texttt{whattodo()} let a user explore a resource unaided, which matters for teaching
 (Section~\ref{sec:impact}).}
 
 
@@ -1202,9 +1201,9 @@ COVID-19. pyvoa was developed in a branch of the PyCoA repository until March
 2025, then in a repository of its own. Version 1.0.0 (November 2026)\revdel{,
 described here, is}\rev{ was} its first stable release\rev{; version 1.1.0
 (December 2026) is the one described here}.}
-\textbf{History.} \rev{pyvoa began as \emph{CoCoA} at the Data Against
-COVID-19 hackathon of April 2020, led by the same three authors ever since,
-with the aim it still has: unified access to pandemic data for people who are
+\textbf{History.} \rev{pyvoa, led by the same three authors throughout, began
+as \emph{CoCoA} at the Data Against COVID-19 hackathon of April 2020, with the
+aim it still has: unified access to pandemic data for people who are
 not data specialists. It became \emph{PyCoA} in November 2020, then
 \emph{pyvoa} in 2023, as its scope widened beyond COVID-19; release 1.0.0
 (November 2026) was its first stable one, and 1.1.0 is described here.}
@@ -1238,23 +1237,23 @@ well, each location's series against the raw rows matched to it apart from
 the parser, all 11\,693 pairs agree over their 9.9 million dated values,
 and swapping two identifiers makes their pairs fail}.}
 \textbf{Quality assurance.} \rev{Continuous integration runs an offline test
-suite on Linux, macOS and Windows, with the newest and the oldest declared
-dependencies, and checks this manuscript against the code. A weekly job runs the network
+suite on Linux, macOS and Windows, with dependencies at their newest and
+lowest declared versions, and checks this manuscript against the code. A weekly job runs the network
 tests, which compare every data resource, as parsed by pyvoa, with an
 independent reading of its source files that applies the rules of the
-descriptor with plain pandas, so that it checks the parser against its
+descriptor with plain pandas. It thus checks the parser against the
 descriptor, not the descriptor against the provider's documentation: summed
 over locations, every indicator must equal the source date by date, to a
 relative tolerance of $10^{-6}$, once the rows deliberately left out are set
 aside. For release 1.1.0, 637 offline tests pass on 12 configurations, with a
 line coverage of 68\% (85\% with the network tests, measured once on the
-tag), and 163 network tests pass (Supplementary Material~S5). The 23 resources
+release), and 163 network tests pass (Supplementary Material~S5). The 23 resources
 agree with this reading at each of the 112\,926 dates compared over their 123
 indicators, and \texttt{get()} returns the last parsed value for each of the
-11\,693 pairs of a place and an indicator, the largest relative difference,
-$2\times10^{-16}$, being floating-point rounding (Supplementary Material~S3).
-Compared place by place as well, against the raw rows matched to each
-location apart from the parser, all 11\,693 pairs agree over their 9.9
+11\,693 pairs of a place and an indicator; the largest relative difference,
+$2\times10^{-16}$, is floating-point rounding (Supplementary Material~S3).
+Compared place by place too, against the raw rows matched to each
+location independently of the parser, all 11\,693 pairs agree over their 9.9
 million dated values, and swapping two identifiers makes their pairs fail.}
 \revnote{Tests et accord avec les sources (A1.1, A2.1, 8 décembre) :
 chiffres de la 1.1.0, relevés par la CI complète sur le commit du tag
@@ -1287,10 +1286,10 @@ share, the JHU CSSE series, \texttt{covid19.analytics} returns the raw
 tables in 0.3~s, pyvoa standardised ones in 5.5~s, then 0.3~s once
 saved (Supplementary Material~S4).}}
 \rev{\textbf{Performance.} On an idle laptop, a first \texttt{setwhom()} on an
-empty cache takes 2 to 13~s for the five resources measured, mostly
-downloading; reading back the saved tables takes under 0.5~s, and a query,
-chart or map 0.1 to 1.4~s (Supplementary Material~S4). On the JHU CSSE series,
-the one resource it shares with pyvoa, \texttt{covid19.analytics} returns the
+empty cache takes 2 to 13~s for five resources, 1 to 8~s downloading; reading back the saved tables takes under 0.5~s, and a query,
+chart or map 0.1 to 1.4~s, memory peaking at 1~GB (Supplementary Material~S4).
+On the JHU CSSE series, the one resource \texttt{covid19.analytics} shares with
+pyvoa, it returns the
 raw tables in 0.3~s, and pyvoa standardised ones in 5.5~s, then 0.3~s once
 saved.}
 \revnote{Performance (A12.1, 8 décembre ; R1.2, R6.2, R6.8, E.1) : mesurée
@@ -1318,8 +1317,8 @@ dependencies against published vulnerabilities (pip-audit), which finds none
 at release 1.1.0.}}
 \rev{\textbf{Robustness and security.} A download gives up after 30~s without
 a connection or 300~s without data, one refused by an overloaded server is
-tried twice more, and neither an error page nor a truncated file is ever
-cached. When a provider cannot be reached, the stored copy is used, with a
+tried twice more, neither an error page nor a truncated file is ever cached,
+and the provider replaces the archive only for a file the archive lacks. When a provider cannot be reached, the stored copy is used, with a
 warning giving its date; a source whose format has changed stops the parsing
 with an error naming the file and the missing column. pyvoa runs no
 downloaded content, unpickles only what it has written, and reads fixed
@@ -1395,7 +1394,7 @@ les contours restent ceux des fichiers, leurs millésimes sont en S3,
 revérifiés le 5 décembre sur les copies archivées ; les seize révisions
 Wikipédia des groupements sont bien celles en vigueur au 1er janvier 2021
 (API), et pyvoa rend exactement leurs membres.}A descriptor covers tabular files served at a stable
-address; a source behind an authentication, a paginated API or nested JSON
+address; a source behind authentication, a paginated API or nested JSON
 needs Python code\rev{, and so does a country whose sub-national geography
 pyvoa does not hold yet}. Finally, pyvoa is a data infrastructure, not a modelling
 tool: inference and forecasting are left to the libraries that read its
