@@ -275,21 +275,6 @@ epidemiological data  \sep geospatial data \sep open data \sep reproducible rese
 \section{Motivation and significance}
 \label{sec:motivation}
 
-\revnote{Vocabulaire et sigles (A11.1, R2.12) : sigles définis à leur
-première occurrence (JSON, ISO, OECD, CERN, DOI, API) ; CSV et XLSX
-n'apparaissent pas dans le texte. \emph{Standardised} désigne désormais la
-mise en forme commune des données, \emph{normalisation} la seule division
-par la population ; \emph{data resource} reste le terme du texte, la note de
-la section~2.1.1 le relie à \emph{database} (le code) et \emph{dataset}
-(les fichiers d'un fournisseur). Relecture de forme du 9 décembre (étape~18) :
-sigles restants définis (PyPI, URL, NUTS, INSEE, HTTPS, RKI ; ceux des
-fournisseurs dans S2, avec le catalogue, depuis le 11 décembre ; DOI dès sa première occurrence), HTML retiré, CSV
-retiré de la Fig.~1 ; \emph{geographic layer} partout ; 23 en chiffres
-(sauf en section~4, repris à part) ; réf.~G20 : la révision Wikipédia dont
-pyvoa tient les membres (S3), non plus l'OCDE. Réduction à 4000 mots
-(A0.5, 10 décembre) : 6\,671 mots ramenés à moins de 4000 (résumé, sections 1
-à 5 et légendes) ; le texte coupé est en orange (\texttt{\textbackslash
-revcut}), distinct des suppressions des corrections (en rouge).}
 
 The COVID-19 pandemic produced open epidemiological data at an unprecedented
 scale. Global aggregators such as the Johns Hopkins University Center for
@@ -970,11 +955,14 @@ schema, users can combine series without writing source-specific parsers.
 Comparing the SARS-CoV-2 signal in French wastewater (\texttt{sumeau})
 with reported COVID-19 cases and hospital admissions
 (\texttt{spfnational}) takes just five pyvoa calls and a few lines of
-pandas (Fig.~\ref{fig:wastewater}). Reported cases track the wastewater
-signal. Its correlation with hospital admissions is strongest when
-admissions lag the signal by one week, although the difference from the
-zero-lag correlation is not statistically significant. This exploratory
-comparison establishes neither causality nor predictive value.
+pandas (Fig.~\ref{fig:wastewater}). 
+
+Reported cases track the wastewater signal, and the correlation between
+wastewater and hospital admissions is strongest when admissions lag
+by one week. This correlation is not significantly higher than at zero
+lag. The comparison is exploratory and establishes neither causality
+nor predictive value.
+
 
 
 \begin{figure}[H]
@@ -1079,34 +1067,42 @@ in this paper.
 \label{sec:acknowledgements}
 
 
-The project originated at the Data Against COVID-19 hackathon (April 2020).
-The authors thank the CNRS MODCOV19 platform, and CNRS/\allowbreak IN2P3, Université Paris
-Cité and Sorbonne Université for institutional support.
+The project began at the Data Against COVID-19 hackathon in April 2020.
+The authors thank the CNRS MODCOV19 platform, CNRS/\allowbreak IN2P3,
+Université Paris Cité and Sorbonne Université for their institutional
+support.
 
 
-Funding: This work was supported by the ``Institut Covid-19 Ad Memoriam''
-of Université Paris Cité, through credits from the
-IdEx ``Université Paris Cité 2022'', funded by the French State under the
-``Investissements d'avenir'' programme [grant number ANR-18-IDEX-0001], for the ADOCO project
-(Analysing COVID-19 data), whose aims were to consolidate the software and
-its documentation, to preserve the open data it reads, to prepare teaching
-material for the public, and to publish this work. The funders had no role in the design of the
-software, the writing of the article or the decision to submit it for
-publication.
+
+\textbf{Funding.} The ``Institut Covid-19 Ad Memoriam'' of Université
+Paris Cité supported this work through the ADOCO project (Analysing
+COVID-19 data). Funding came from the IdEx ``Université Paris Cité
+2022'', funded by the French State under the ``Investissements
+d'avenir'' programme (grant ANR-18-IDEX-0001). ADOCO aimed to
+consolidate pyvoa and its documentation, preserve the open data it uses,
+develop teaching materials for the public and publish this work.
+The funders had no role in designing the software, writing the article
+or deciding to submit it for publication.
+
+
 
 \section*{Declaration of generative AI and AI-assisted technologies in the manuscript preparation process}
 
-During the preparation of this work the authors used Claude Code (Anthropic) in order to check the consistency of the manuscript with
-the software it describes (counts of data resources, code listings and the output they
-produce, metadata), to compile the Supplementary Materials (the scripts
-that compute the comparisons with the sources, the matching of locations,
-the timings and the test reports, and the inventories of resources,
-archived files, geographic vintages and groupings), which the tests check
-against the code and the data, and to edit parts of the text, and ChatGPT (OpenAI) in order
-to improve the English phrasing. After using these tools, the authors reviewed
-and edited the content as needed and take full responsibility for the content
-of the published article. The use of generative AI in developing the software
-is described in Section~\ref{sec:history}.
+The authors used Claude Code (Anthropic) to edit parts of the manuscript
+and to check resource counts, metadata, code listings and their outputs
+against the software. They also used it to prepare the Supplementary
+Materials, including scripts for comparing parsed data with source files,
+checking location matches, measuring execution times and compiling test
+reports, as well as inventories of data resources, archived files,
+geographic reference years and groupings. Automated tests check these
+materials against the code and data. The authors used ChatGPT (OpenAI)
+to improve the English phrasing.
+
+The authors reviewed and edited the resulting text and materials and
+take full responsibility for the content of the published article.
+Section~\ref{sec:history} describes the use of generative AI in software
+development.
+
 
 
 %% ============================================================================
