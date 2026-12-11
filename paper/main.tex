@@ -26,6 +26,7 @@
 \usepackage{listings}
 \usepackage{xcolor}
 \usepackage{booktabs}
+\usepackage{float}        % [H]: Fig. 1 stays where it is called, cuts shown or not
 \usepackage{rotating}     % sidewaystable: the catalogue of the data resources
 \usepackage{array}        % ragged-right paragraph columns of the metadata tables
 \usepackage{xurl}         % a URL may break anywhere, so it never sticks out of a line
@@ -426,20 +427,22 @@ and the front end, a Python interface, returns time series, histograms, maps
 or tables: the user never handles a URL (web address).
 
 
-\begin{figure}[!ht]
+\begin{figure}[H]
 \centering
 \includegraphics{figures/fig1_architecture.pdf}
 \caption{
 \rev{Architecture of pyvoa in four stages: acquisition, storage
   (Zenodo archive, local cache; live mode reads the providers), back end and
-  front end, with the components of Section~\ref{sec:architecture}.}
-\revcut{Architecture of pyvoa, in four stages. Geographic references and most
+  front end, with the components of Section~\ref{sec:architecture}.}}
+\label{fig:architecture}
+\end{figure}
+\revcutfloat{Architecture of pyvoa, in four stages. Geographic references and most
 provider files are archived on Zenodo and cached; live mode reads the latter
 from their providers; the back end reads each resource through its JSON
 descriptor (\texttt{MetaInfo}, \texttt{DataParser}), maps its locations onto
 the geographic layer (\texttt{GeoManager}, \texttt{GeoRegion},
 \texttt{GeoCountry}) and joins both (\texttt{GPDBuilder}); the front end,
-\texttt{pyvoa.front}, returns tables and charts.}}
+\texttt{pyvoa.front}, returns tables and charts.}
 \revcutfloat{Architecture of pyvoa\rev{, in four stages}. \revdel{Open data from
 the providers are in most cases archived on Zenodo. The preprocessing stage
 reads each data resource through its JSON descriptor and normalises it; the
@@ -452,8 +455,6 @@ reads each data resource through its JSON descriptor (\texttt{MetaInfo},
 (\texttt{GeoManager}, \texttt{GeoRegion}, \texttt{GeoCountry}) and joins both
 into one GeoDataFrame (\texttt{GPDBuilder}); the front end,
 \texttt{pyvoa.front}, returns tables and charts.}}
-\label{fig:architecture}
-\end{figure}`
 
 
 
@@ -699,10 +700,9 @@ location identifiers of the source files become 2\,506 under the rules of the
 descriptors: 2\,493 match a unit of the geography, the others are left out on
 purpose (national totals listed among regions, cruise ships), and none is left
 unmatched (Supplementary Material~S3); 
-an identifier matching no unit would be listed in verbose mode and would fail the weekly test of Section~\ref{sec:history}. 
-Rows
-without a location are left out with a warning stating their share (1.4\% of
-the Belgian cases of \texttt{sciensano}).}
+an identifier matching no unit would be listed in verbose mode and would fail the weekly test of Section~\ref{sec:history}.\revcut{
+Rows without a location are left out with a warning stating their share
+(1.4\% of the Belgian cases of \texttt{sciensano}).}}
 \revnote{Couverture (A3.1, 1er décembre ; sur la 1.1.0, 8 décembre) : les
 672 unités restées sans donnée ont été classées une à une dans les sources ;
 52 sont rangées dans une autre unité, 620 absentes de la source (Eisenach
@@ -1226,9 +1226,9 @@ resolved by the compiler of the data~\cite{badker2021}}}. Reproducibility holds 
 resources read by the same release: data read from a provider, in live mode
 or for \texttt{ebolardc}, can be revised by it. The filling of gaps
 (Section~\ref{sec:functionalities}) is a convention, not an estimate of the
-missing values\rev{, and rows that give no location are left out, with a
-
-warning (Section~\ref{sec:architecture})}\rev{. Boundaries are those of each
+missing values\rev{, and rows that give no location are left out with a warning stating their share
+(1.4\% of the Belgian cases of \texttt{sciensano}), so that a sum over
+sub-national units falls short of the national figure by as much}\rev{. Boundaries are those of each
 geographic file, some older than the data\revcut{ (the world's date from 2008,
 India's precede 2014)}: a unit created since is merged into its predecessor
 (Table~\ref{tab:geoexamples}), and groupings keep their 2021 membership
