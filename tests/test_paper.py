@@ -709,7 +709,7 @@ def test_the_caption_of_fig5_states_what_sumothers_gathers(body: str) -> None:
 
     The slice was the second of the pie chart and read as one health zone
     (Tristan, final reading): the caption says how many zones with confirmed
-    cases it gathers and the largest share among them. ``ebolardc`` is read
+    cases it gathers, and Section 3.4 the rule that gathers them. ``ebolardc`` is read
     from its provider, so the figure holds on its date only:
     ``examples/pyfiles/paper_examples.py`` writes ``fig5_ebola_drc.json``
     beside the PDF, from the same call, and this test ties the caption, the
@@ -725,12 +725,15 @@ def test_the_caption_of_fig5_states_what_sumothers_gathers(body: str) -> None:
     caption = re.search(r"\\caption\{(.*?)\}\s*\\label\{fig:beyond\}", body, re.DOTALL)
     assert caption, "no caption for fig:beyond"
     text = " ".join(caption.group(1).split())
-    expected = (f"gathers the {others['locations']} other health zones with confirmed "
-                f"cases, none above {others['largest']['share']}\\% of the total")
+    expected = f"(\\texttt{{SumOthers}}) combines {others['locations']} health zones"
     assert expected in text, (
         f"the caption of Fig. 5 should say: {expected!r}; "
         "run examples/pyfiles/paper_examples.py --example 4 and update it"
     )
+    # the largest share it gathers, when the caption gives it
+    if "none above" in text:
+        largest = f"none above {others['largest']['share']}\\% of the total"
+        assert largest in text, f"the caption of Fig. 5 should say: {largest!r}"
     assert f"when='{composition['when']}'" in body, (
         f"the listing of Section 3.4 is not the call of fig5_ebola_drc.json ({composition['when']})"
     )
@@ -747,8 +750,8 @@ def test_the_caption_of_fig5_states_what_sumothers_gathers(body: str) -> None:
     minshare = float(re.search(r"^PIE_MINSHARE\s*=\s*([\d.]+)", tools, re.MULTILINE).group(1))
     keep = int(re.search(r"'maxcountrydisplayed'\s*:\s*(\d+)", options).group(1))
     numbers = {12: "twelve"}
-    rule = (f"gathering into one slice the zones beyond the {numbers.get(keep, keep)} "
-            f"largest or under {minshare * 100:g}\\% of the total")
+    rule = (f"Zones outside the top {numbers.get(keep, keep)} by case count or with "
+            f"less than {minshare * 100:g}\\% of the total are grouped into a single slice")
     assert rule in " ".join(body.split()), (
         f"Section 3.4 should state the rule pyvoa applies: {rule!r}"
     )
