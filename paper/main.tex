@@ -431,106 +431,37 @@ or tables: the user never handles a URL (web address).
 \centering
 \includegraphics{figures/fig1_architecture.pdf}
 \caption{
-\rev{Architecture of pyvoa in four stages: acquisition, storage
+Architecture of pyvoa in four stages: acquisition, storage
   (Zenodo archive, local cache; live mode reads the providers), back end and
-  front end, with the components of Section~\ref{sec:architecture}.}}
+  front end, with the components of Section~\ref{sec:architecture}.}
 \label{fig:architecture}
 \end{figure}
-\revcutfloat{Architecture of pyvoa, in four stages. Geographic references and most
-provider files are archived on Zenodo and cached; live mode reads the latter
-from their providers; the back end reads each resource through its JSON
-descriptor (\texttt{MetaInfo}, \texttt{DataParser}), maps its locations onto
-the geographic layer (\texttt{GeoManager}, \texttt{GeoRegion},
-\texttt{GeoCountry}) and joins both (\texttt{GPDBuilder}); the front end,
-\texttt{pyvoa.front}, returns tables and charts.}
-\revcutfloat{Architecture of pyvoa\rev{, in four stages}. \revdel{Open data from
-the providers are in most cases archived on Zenodo. The preprocessing stage
-reads each data resource through its JSON descriptor and normalises it; the
-unified Python interface returns time series, histograms, maps and exported
-tables.}\rev{The files of the providers and the geographic reference
-sources are in most cases archived on Zenodo, from which pyvoa downloads
-them into a local cache, or from the providers in live mode. The back end
-reads each data resource through its JSON descriptor (\texttt{MetaInfo},
-\texttt{DataParser}), maps its locations onto the geographic layer
-(\texttt{GeoManager}, \texttt{GeoRegion}, \texttt{GeoCountry}) and joins both
-into one GeoDataFrame (\texttt{GPDBuilder}); the front end,
-\texttt{pyvoa.front}, returns tables and charts.}}
 
 
-
-\revold{\begin{figure}[!ht]
-\centering
-\includegraphics[width=0.4\linewidth]{figures/schema_PYVOA_vertical.pdf}
-\par\smallskip
-{\color{red!75!black}\footnotesize\textbf{[Remplacée :]} la Fig.~1 soumise,
-gardée pour rappel dans la version annotée seulement (A10.3).}
-\end{figure}}
-
-\revnote{Fig.~1 (A10.3 ; R2.9) : redessinée en TikZ
-(\texttt{figures/fig1\_architecture.tex}, \texttt{make -C paper
-architecture}), à la taille d'impression et dans la police des Fig.~2 à 6 :
-les quatre étapes (acquisition, stockage, prétraitement, sortie) en bandes
-alternées, et les composants de la section~2.1 (descripteurs JSON,
-\texttt{MetaInfo}, \texttt{DataParser}, \texttt{GeoManager},
-\texttt{GeoRegion}, \texttt{GeoCountry}, \texttt{GPDBuilder},
-\texttt{pyvoa.front}), avec le cache local et le mode direct ; peu de texte,
-des pictogrammes vectoriels comme dans l'ancienne figure (bases, archive,
-tableau, courbe, histogramme, carte). L'ancienne figure suit, pour rappel,
-dans la version annotée seulement.}
 
 \subsubsection{Back end}
 
-\revcutblock{\textbf{Curation (manual).} Adding a data resource takes two steps, neither of
-which involves writing Python\rev{ in most cases}. First, the content served at the provider's URL
-can be deposited in the pyvoa community on Zenodo~\cite{zenodo_pyvoa}. Second, the resource is described in a JSON file stored
-in \texttt{pyvoa/data/}, in the GitHub repository. This descriptor gives the
-two locations of the data: the Zenodo mirror, if there is one (\texttt{urldata}), and the
-provider's live URL (\texttt{urlparent}). It also gives the separator and
-decimal conventions, the columns to drop and the rows to select. It maps each
-of the provider's column names onto pyvoa's own vocabulary. Lastly, it gives the geographic granularity
-(\texttt{country}, \texttt{region} or \texttt{subregion}) and the
-\rev{International Organization for Standardization (}ISO\rev{)}~3166-1
-alpha-3 code of the territory covered. \rev{It also declares the disease, the
-provider and the licence of the data; that licence, not pyvoa's MIT licence,
-governs their reuse. Table~\ref{tab:catalogue} is what
-\texttt{pf.listwhom(detailed=True)} returns from the descriptors, without a
-network connection, and \texttt{pf.setwhom()} recalls an entry on selecting
-the resource.} Of the 23
-data resources, 19 can currently be read from both locations, 3 from the
-archive only\revdel{, their provider having withdrawn the files,} and 1 from its
-provider only\revdel{, its publisher asking to be consulted before any republication;
-the repository README lists the status and the licence of each}.
-\rev{A complete descriptor and its keys are given in Supplementary
-Material~S1.}}
-\textbf{Curation (manual).} \rev{Adding a data resource involves no Python in
-most cases: its files can be deposited in the pyvoa community on
-Zenodo~\cite{zenodo_pyvoa}, and the resource is described in a JSON file that
-gives the Zenodo mirror (\texttt{urldata}) and the provider's live URL
-(\texttt{urlparent}), how to read the files, how the provider's columns map
-onto pyvoa's vocabulary, and the territory's geographic granularity and
-International Organization for Standardization (ISO)~3166-1 alpha-3 code
-(Supplementary Material~S1). It also declares the disease, the provider and
+
+\textbf{Curation (manual).} Anyone can add a data resource locally by
+writing a JSON descriptor without writing any Python code.
+For data security, only the pyvoa maintainers can add data files to the
+project's official Zenodo archive~[22].
+
+The descriptor specifies where to find the archived files
+(\texttt{urldata}) or the provider's live data (\texttt{urlparent}),
+how to read them and how to map the provider's column names to pyvoa's
+vocabulary. It also records the geographic resolution, the territory's
+ISO~3166-1 alpha-3 code, the disease, the provider and the licence
+governing data reuse (Supplementary Material~S1). The software itself
+is distributed under the MIT licence. Of the 23 resources in Table~3,
+19 can be read from both Zenodo and the provider, three only from Zenodo
+and one only from its provider.
+
+It also declares the disease, the provider and
 the licence governing the reuse of the data, distinct from pyvoa's MIT licence.
 Table~\ref{tab:catalogue} lists the 23 data resources: 19 can currently be read from both locations, 3 from
-the archive only and 1 from its provider only.}
-\revnote{Catalogue et licences (A9.1, A9.2, A13.1 ; R2.2, R3.9, R4.5, R4.10) :
-le tableau~\ref{tab:catalogue} est la sortie de
-\texttt{pf.listwhom(detailed=True)}, écrite par \texttt{make -C paper
-catalogue} et vérifiée par \texttt{tests/test\_paper.py} ; il donne le
-fournisseur, la maladie, la licence et la disponibilité (R2.2, R4.10), la
-note la résolution temporelle, mesurée sur les fichiers sources (audit
-\texttt{resolution.py} : pas entre deux valeurs, et, pour un cumul, entre
-deux changements de valeur et jours de la semaine où ils tombent) ; la
-période reste dans le README, cité à la version
-publiée (légende du tableau : archive Zenodo de la 1.1.0), et les indicateurs dans \texttt{listwhich()} (112 en tout, jusqu'à
-24 pour \texttt{spf} : une colonne les rendrait illisibles). La licence des données est distinguée de celle du logiciel.
-Terminologie (R2.12) : une \emph{data resource} est ce que le code appelle
-\emph{database}, faite d'un ou plusieurs \emph{datasets} (fichiers).
-Descripteur (A13.1 ; R4.5, R6.3, R6.4) : S1
-(\texttt{paper/supplementary/S1-json-descriptor.md} et \texttt{.pdf}) est
-la section 6 de \texttt{CONTRIBUTING.md}, avec le descripteur complet de
-\texttt{measles-usa} tel que livré ; écrit par \texttt{make -C paper
-descriptor}, vérifié par \texttt{tests/test\_paper.py} (4 décembre).}
+the archive only and 1 from its provider only.
+
 
 \begin{sidewaystable}
 \centering
