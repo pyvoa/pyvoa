@@ -596,6 +596,8 @@ def test_funding_acknowledgement_is_present(body: str) -> None:
     verbatim in any publication. It is the one string that must not drift.
     """
     authors = (ROOT / "AUTHORS").read_text(encoding="utf-8")
+    # a line break inside a fragment is a space once typeset
+    text = " ".join(body.split())
     for fragment in (
         "IdEx",
         "Université Paris Cité 2022",
@@ -604,7 +606,7 @@ def test_funding_acknowledgement_is_present(body: str) -> None:
         "Institut Covid-19 Ad Memoriam",
     ):
         assert fragment in authors, f"AUTHORS no longer contains {fragment!r}"
-        assert fragment in body, (
+        assert fragment in text, (
             f"the manuscript omits {fragment!r}, required by AUTHORS "
             "as a condition of the funding"
         )
