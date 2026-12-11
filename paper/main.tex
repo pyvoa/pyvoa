@@ -742,9 +742,15 @@ required it to pass the test suite described above.
 \label{sec:limitations}
 
 pyvoa provides data infrastructure for accessing, standardising and
-visualising epidemiological data. Its pandas output serves as input
+visualising epidemiological data. \revcut{Its pandas output serves as input
 to specialised tools for statistical inference, machine learning,
-forecasting and epidemiological surveillance.
+forecasting and epidemiological surveillance.}
+\rev{Its pandas output serves as input
+to specialised tools for statistical inference, machine learning,
+forecasting~\cite{cramer2022hub,sherratt2023} and epidemiological
+surveillance. These tools, not pyvoa, correct reporting delays and
+revisions~\cite{wolffram2023,reinhart2021}.}
+
 
 With 20 of its 23 resources covering COVID-19, the catalogue reflects pyvoa's origins in the pandemic. Users can add resources
 for other diseases with a JSON descriptor when providers supply
@@ -783,9 +789,7 @@ comparison.
 
 \section{Illustrative examples}
 \label{sec:examples}
-
-The following four examples use scripts from the \texttt{examples/} directory
-of release~1.1.0. To reproduce the outputs, install pyvoa with
+The following four examples reproduce calls of the scripts in the examples/ directory of release 1.1.0. To reproduce the outputs, install pyvoa with
 \texttt{pip install pyvoa==1.1.0} and run the setup below once per
 session. The examples can then be run in any order.
 
@@ -817,7 +821,7 @@ a seven-day rolling average of reported daily deaths for each country
 \includegraphics{figures/fig2_timeseries_weu.pdf}
 \caption{Reported COVID-19 deaths per day in the nine countries of
 Western Europe (UN M49), shown as seven-day rolling averages.
-Source : Our World in Data archived on Zenodo.}
+Data from Our World in Data~\cite{mathieu2021}.}
 \label{fig:timeseries}
 \end{figure}
 
@@ -842,7 +846,7 @@ outside the group remain uncoloured.
 \centering
 \includegraphics{figures/fig3_map_g20.pdf}
 \caption{Cumulative confirmed COVID-19 cases by G20 member country
-on 31~December 2021. Source: Johns Hopkins CSSE data archived on Zenodo.
+on 31~December 2021. Data from Johns Hopkins CSSE~\cite{dong2020}.
 Map lines delineate study areas and do not necessarily depict accepted
 national boundaries.}
 \label{fig:map}
@@ -860,9 +864,7 @@ pf.hist(which='cur_hosp', when='31/12/2021',
 Santé publique France reports the number of patients in hospital with
 COVID-19 in each \emph{département} on the selected date. To compare
 \emph{départements} of different sizes, \texttt{option='normalize:pop1M'}
-expresses each count per million inhabitants. The geographic layer
-supplies the denominators using the 2018 legal populations published
-by the French statistical institute (INSEE) and in force in 2021.
+expresses each count per million inhabitants. The geographic layer uses the official 2018 population figures from France's National Institute of Statistics and Economic Studies (INSEE), which were in effect in 2021.
 By default, \texttt{hist()} displays the twelve highest values as a
 ranked bar chart (Fig.~\ref{fig:hist}).
 
@@ -870,17 +872,16 @@ ranked bar chart (Fig.~\ref{fig:hist}).
 \begin{figure}[!ht]
 \centering
 \includegraphics{figures/fig4_hist_spf.pdf}
-\caption{Patients hospitalised for COVID-19 per million inhabitants on
-31~December 2021, in the twelve French \emph{départements} with the highest
-rate, from Santé publique France.}
+\caption{Patients in hospital with COVID-19 per million inhabitants on
+31~December 2021 in the twelve French \emph{départements} with the
+highest rates. Figures are based on hospital counts from Santé publique
+France and official 2018 population figures from INSEE.}
 \label{fig:hist}
 \end{figure}
 
 
-
 With the same query arguments, \texttt{pf.get()} returns the full table
 underlying the bar chart, including locations beyond the twelve shown.
-
 
 \begin{lstlisting}[style=python]
 pf.setwhom('spf')    # Santé publique France
@@ -924,10 +925,6 @@ normalisation applied:
 
 
 
-
-
-
-
 \subsection{Beyond COVID-19}
 \label{sec:ex-beyond}
 
@@ -936,48 +933,31 @@ pf.setwhom('ebolardc')
 pf.hist(which='tot_confirmed', typeofhist='pie', when='01/10/2026')
 \end{lstlisting}
 
+The same query syntax applies to other diseases. During the 2026
+Bundibugyo ebolavirus outbreak, the Institut National de Santé Publique
+(INSP) of the Democratic Republic of the Congo reported cases by health
+zone~\cite{bdbv2026}. The geographic layer resolves these zones in the
+same way as French \emph{départements}. With \texttt{typeofhist='pie'},
+the chart shows each zone's share of cumulative confirmed cases
+(Fig.~\ref{fig:beyond}). Zones outside the top twelve by case count or
+with less than 2\% of the total are grouped into a single slice.
 
-\revcutblock{Moving to another disease requires no new syntax: only the resource changes.
-The Institut National de Santé Publique of the Democratic Republic of the
-Congo indexes its situation reports on the Bundibugyo ebolavirus outbreak by
-\emph{zone de santé} (health zone), a geography that the \revdel{geolocation}\rev{geographic} layer
-resolves just as it resolves French \emph{départements} or US states. With
-\texttt{typeofhist='pie'}, \texttt{hist()} shows a composition rather than a
-ranking, and gathers the smaller zones into a single slice instead of
-discarding them (Fig.~\ref{fig:beyond}). Unlike the other examples, these
-data are not archived: the Institut asks to be consulted before any
-republication, so pyvoa always reads them from the provider. The
-\texttt{when} keyword sets the date shown, but a revision of past reports by
-the Institut could still change the values.}
-\rev{Moving to another disease requires no new syntax: only the resource
-changes. The Institut National de Santé Publique of the Democratic Republic of
-the Congo reports the Bundibugyo ebolavirus outbreak by health zone, a
-unit the geographic layer resolves like French \emph{départements}. With
-\texttt{typeofhist='pie'}, \texttt{hist()} shows a composition, gathering
-into one slice the zones beyond the twelve largest or under 2\% of the total
-(Fig.~\ref{fig:beyond}). These data are not
-archived, as the Institut asks to be consulted before any republication: pyvoa
-reads them from the provider, whose revisions may change them.}
+Because the INSP asks to be consulted before republication, pyvoa reads
+these data directly from the provider. The date selected by \texttt{when}
+therefore fixes the reporting date, but later revisions may change the
+counts shown for that date.
 
-\begin{figure}[!ht]
+
+\begin{figure}[H]
 \centering
 \includegraphics{figures/fig5_ebola_drc.pdf}
-\caption{Confirmed cases of the 2026 Bundibugyo
-ebolavirus outbreak by health zone of the Democratic Republic of the Congo,
-from the situation reports of the Institut National de Santé Publique, on
-1~October 2026. On that date, the white slice, SumOthers, gathers the 51 other
-health zones with confirmed cases, none above 1.8\% of the total.}
+\caption{Cumulative confirmed cases in the 2026 Bundibugyo ebolavirus
+outbreak by health zone in the Democratic Republic of the Congo as of
+1~October 2026. Data from INSP situation reports~\cite{bdbv2026}.
+The white slice (\texttt{SumOthers}) combines 51 health zones.}
 \label{fig:beyond}
 \end{figure}
 
-\revnote{Fig.~5 (A10.1 ; R3.10) : le camembert est gardé, décision de
-Tristan (1er décembre) : il illustre une possibilité de pyvoa, et la Fig.~4
-montre déjà des barres. Sa lisibilité est reprise dans pyvoa : couleurs
-distinctes pour chaque part (deux zones partageaient le même gris),
-pourcentage écrit sur les parts d'au moins 5~\% seulement, tous les
-pourcentages dans la légende, écrits plus loin du centre, où les parts sont
-plus larges (les étiquettes de 8,4 et 6,8~\% se touchaient). Régénérée le
-4 décembre.}
 
 %% ============================================================================
 %%  4. IMPACT
@@ -986,103 +966,46 @@ plus larges (les étiquettes de 8,4 et 6,8~\% se touchaient). Régénérée le
 \section{Impact}
 \label{sec:impact}
 
-\revcutblock{\textbf{Cross-source comparison.} Because the \revdel{twenty-three}\rev{23} data resources
-share one schema, series from unrelated providers can be put side by side
-without any source-specific parsing\rev{; whether they measure comparable
-quantities is for the user to judge (Section~\ref{sec:limitations})}. Fig.~\ref{fig:wastewater} compares the
-SARS-CoV-2 signal in French wastewater (\texttt{sumeau}) with the confirmed
-cases and hospital admissions reported by Santé publique France
-(\texttt{spfnational}), using five pyvoa calls and a few lines of pandas. \rev{The cases move with the wastewater signal; the admissions correlate with
-it best one week later, but the difference with no lag is within the
-uncertainty (Fig.~\ref{fig:wastewater}), though consistent with the lead
-SUM'Eau reports over emergency visits~\cite{jourdain2025}. This association
-is exploratory and supports no causal or
-predictive claim}. In 2023 the cases fall away as testing
-declines: the comparison brings out this reporting artefact instead of
-leaving it hidden.}
-\textbf{Cross-source comparison.} \rev{Because the 23 data resources share one
-schema, series from unrelated providers can be put side by side without
-source-specific parsing; whether they measure comparable quantities is for the
-user to judge (Section~\ref{sec:limitations}). Fig.~\ref{fig:wastewater}
-compares the SARS-CoV-2 signal in French wastewater (\texttt{sumeau}) with the
-cases and hospital admissions of Santé publique France
-(\texttt{spfnational}), using five pyvoa calls and a few lines of pandas. The
-cases move with the wastewater signal; the admissions correlate with it best
-one week later, consistent with the lead SUM'Eau reports over emergency
-visits~\cite{jourdain2025}, but not significantly better than with no lag. This
-association is exploratory and supports no causal or predictive claim. The
-fall of the cases in 2023, as testing declined, is a reporting artefact that
-the comparison brings out.}
 
-\begin{figure}[!ht]
+
+\textbf{Cross-source comparison.} Because all 23 resources share a common
+schema, users can combine series without writing source-specific parsers.
+Comparing the SARS-CoV-2 signal in French wastewater (\texttt{sumeau})
+with reported COVID-19 cases and hospital admissions
+(\texttt{spfnational}) takes just five pyvoa calls and a few lines of
+pandas (Fig.~\ref{fig:wastewater}). Reported cases track the wastewater
+signal. Its correlation with hospital admissions is strongest when
+admissions lag the signal by one week, although the difference from the
+zero-lag correlation is not statistically significant. This exploratory
+comparison establishes neither causality nor predictive value.
+
+
+\begin{figure}[H]
 \centering
 \includegraphics{figures/fig6_wastewater_spf.pdf}
-\caption{\rev{Left: SARS-CoV-2 in wastewater (SUM'Eau, 12 historical stations), and
-confirmed cases and hospital admissions in France (\texttt{spfnational}), as
-weekly means scaled to their maximum, over the 47 weeks from 8~August 2022 to
-30~June 2023; the single-day peak of admissions on 8~February 2023 is left as
-published. Right: Pearson correlation, over 43 to 47 paired weeks, of cases
-and of admissions with the wastewater signal as a function of the lag
-(positive: the series follows the
-wastewater signal), with 95\% intervals from a moving-block bootstrap:
-admissions 0.85 [0.68, 0.92] at no lag and 0.91 [0.69, 0.97] one week later,
-difference 0.06 [$-$0.05, 0.13]; cases 0.85 [0.62, 0.97] at no lag. Script:
-example~6 of \texttt{examples/pyfiles/paper\_examples.py}, release~1.1.0.}}
-\revcutfloat{\rev{Left: SARS-CoV-2 in wastewater (SUM'Eau, indicator of the 12 historical
-stations), and confirmed cases and hospital admissions in France
-(\texttt{spfnational}), as weekly means (Monday to Sunday) scaled to their
-maximum, over the 47 weeks from 8~August 2022 to 30~June 2023, the last one
-of five days, with no day missing. The isolated peak of admissions in
-February 2023 is a single day, 8~February (3,419 admissions, against about
-400 on the neighbouring Wednesdays), published as such by Santé publique
-France: discharges jumped alike in nearly every département that day while
-the number of inpatients did not move, most likely a batch of late records;
-it is left as published, and replacing it would raise each correlation by
-about 0.02 without changing their difference. Right: Pearson correlation of
-cases and of admissions with the wastewater signal as a function of the
-lag, over the 43 to 47 weeks each lag leaves paired; a positive lag means
-that the series follows the wastewater signal. 95\% intervals from a
-moving-block bootstrap (blocks of 5 weeks, 10,000 resamples of the paired
-weeks): admissions 0.85 [0.68, 0.92] at no lag and 0.91 [0.69, 0.97] one
-week later, difference 0.06 [$-$0.05, 0.13]; cases 0.85 [0.62, 0.97] at no
-lag. With blocks of 3 or 8 weeks, the difference stays within
-[$-$0.06, 0.15]. The script is example~6 of
-\texttt{examples/pyfiles/paper\_examples.py} in release~1.1.0.}}
+\caption{Left: SARS-CoV-2 in French wastewater (SUM'Eau, 12 stations),
+confirmed COVID-19 cases and hospital admissions, 8~August 2022 to
+30~June 2023. Weekly means are scaled to each series' own maximum.
+Right: Pearson correlations between the wastewater signal and each
+clinical series. For example, the orange point at $+1$ pairs each week's
+wastewater signal with hospital admissions one week later.}
 \label{fig:wastewater}
 \end{figure}
 
-\revnote{Fig.~6 (A8.1 ; R2.8, R3.6, R4.8, R6.11) : statistique, nombre de
-semaines, alignement et caractère exploratoire, calculés le 30 novembre avec
-le script de la figure. Le script complet est dans
-\texttt{examples/pyfiles/paper\_examples.py} (exemple~6), cité par sa
-version dans la réponse.}
 
-\revcutblock{\textbf{Data archive and reproducibility.} pyvoa makes retrospective work
-possible on series whose providers have stopped publishing. The JHU series of
-Section~\ref{sec:ex-map} is no longer updated, and the Chilean data cited in
-Section~\ref{sec:motivation} are no longer available from their provider at
-all; both are still retrieved in one line, with \texttt{pf.setwhom('jhu')}
-and \texttt{pf.setwhom('minciencia')}. The archive also makes analyses reproducible: a pyvoa script records every
-choice made in a few short calls, and, for archived resources, returns the
-same numbers when it is run again years later\rev{ with the same release}
-(Section~\ref{sec:architecture}).}
-\textbf{Data archive and reproducibility.} \rev{Series whose providers have
-stopped publishing remain available: the JHU series of
-Section~\ref{sec:ex-map} and the Chilean data of Section~\ref{sec:motivation}
-are each retrieved in one line, and an archived resource read again years
-later by the same release gives the same numbers.}
 
-\rev{\textbf{Downstream use.} Standardised
-and archived series are what forecasting and nowcasting efforts build on and
-are evaluated against~\cite{cramer2022hub,sherratt2023}, while reporting
-delays and later revisions remain for such models to
-correct~\cite{wolffram2023,reinhart2021}.}
-\revnote{Proposition (A12.3 ; R4.9) : usages en aval, l'infrastructure de
-données distinguée des modèles qu'elle alimente. À trier à la lecture
-finale ; \texttt{cramer2022eval} (PNAS 2022) en réserve à la place de
-\texttt{cramer2022hub} si une seule référence américaine reste. Variante
-plus courte : ces citations à la dernière phrase des limites (« inference
-and forecasting are left to\ldots »).}
+\textbf{Data archive and reproducibility.} The JHU series
+(Section~\ref{sec:ex-map}) and the Chilean data
+(Section~\ref{sec:motivation}) are no longer available from their
+providers. Both remain accessible from the Zenodo archive with a single call
+to \texttt{pf.setwhom('jhu')} or \texttt{pf.setwhom('minciencia')},
+respectively. Rerunning the same query on the same archived files with
+the same pyvoa release and dependency versions reproduces the numerical
+results (Section~\ref{sec:architecture}).
+
+
+% \rev{\textbf{Downstream use.} Standardised and archived series are what forecasting and nowcasting efforts build on and are evaluated against~\cite{cramer2022hub,sherratt2023}, while reporting delays and later revisions remain for such models to correct~\cite{wolffram2023,reinhart2021}.}
+
 
 \revcutblock{\textbf{Teaching and outreach.} pyvoa has been used since 2020 in a\rev{ master's teacher-training course in} physics
 and data analysis\revdel{ course} at Université Paris Cité, and was designed with this
@@ -1093,19 +1016,19 @@ set. Since \texttt{get()} returns a pandas frame, they can then move from a
 first figure to an analysis of their own without changing tool. The same
 features make pyvoa accessible to the general public, to science journalists
 and to researchers from other disciplines. It was presented in Paris, under its earlier name PyCoA, at the Salon Culture et Jeux Mathématiques\rev{, whose stand about ten secondary-school classes visited in 2023,} and at the Fête de la Science from 2021 to 2023\rev{, and in a master class for secondary-school students at the Institut Henri-Poincaré in April 2023}.}
-\textbf{Teaching and outreach.} \rev{pyvoa has been used since 2022 in a
-master's teacher-training course in physics and data analysis at Université
-Paris Cité, and was designed for teaching: a figure takes a few lines, every
-accepted value but the dates can be listed at run time, and students work
-with real, incomplete data before moving on to an analysis of their own in
-pandas. It was presented, as PyCoA, at the Salon Culture et Jeux
-Mathématiques, at the Fête de la Science from 2021 to 2023, and in a master
-class for secondary-school students at the Institut Henri Poincaré in April
-2023.}
-\revnote{Médiation (A15.1 ; R6.12) : la master-class (Master Class lycéennes
-2023 de l'association Séphora Berrebi, 18 avril 2023) et la dizaine de
-classes reçues au Salon (25--28 mai 2023) viennent du rapport final du projet
-ADOCO à l'Institut Covid-19 Ad Memoriam ; pas de page publique trouvée.}
+
+
+\textbf{Teaching and outreach.} Since 2022, students in a master's
+teacher-training course in physics and data analysis at Université Paris
+Cité have used pyvoa to explore real, incomplete datasets from their
+first session. They can list the available query values (except dates)
+and produce a figure in a few lines of code.
+
+Under its earlier name, PyCoA, the project was presented at the Salon
+Culture et Jeux Mathématiques, where about ten secondary-school classes
+visited the stand in 2023. It also featured at the Fête de la Science
+from 2021 to 2023 and in a masterclass for secondary-school students at
+the Institut Henri Poincaré in April 2023.
 
 
 % https://2021.salon-math.fr/listes-des-exposants/
@@ -1141,17 +1064,16 @@ modelling platform of the French National Centre for Scientific Research
 12~November 2026, pyvoa was installed about 420 times from PyPI by pip or uv
 outside continuous integration; this is
 a lower bound, installations from GitHub being unrecorded.}
-\revnote{Installations (A15.1 ; R6.12), recomptées le 5 décembre sur la copie
-publique des mêmes journaux par ClickHouse (ClickPy, sans compte ;
-\texttt{suivi/audits/pypi-installations.md}) : du 19 décembre 2024 au
-12 novembre 2026, \texttt{pyvoa} 10\,132 téléchargements, 504 par pip ou
-uv, dont 426 hors CI ; COVID19Py 1\,649. Le 10\,122 soumis venait d'une
-requête BigQuery du 12 novembre, sans doute sur une journée incomplète.}
 
-\revcutblock{\textbf{Licence and commercial status.} pyvoa is distributed under the MIT
-licence, so that anyone can use, modify and redistribute it freely; it has no
-commercial version and is not exploited commercially.}
-
+\textbf{Adoption.} As PyCoA, the software was
+featured by MODCOV19, the modelling platform of the French National
+Centre for Scientific Research (CNRS)~\cite{modcov19}. Its data.gouv.fr
+page, which lists pyvoa as a reuse of French public data, has received
+over 6\,000 views since July~2022~\cite{datagouv_pyvoa}. Between the
+first PyPI release in December~2024 and 12~November~2026, PyPI logs
+recorded about 420 downloads via pip or uv outside continuous
+integration. This count excludes downloads from mirrors and
+installations directly from GitHub.
 
 %% ============================================================================
 %%  5. CONCLUSIONS
