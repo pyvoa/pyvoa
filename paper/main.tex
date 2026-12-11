@@ -650,191 +650,93 @@ warning.
 \subsection{Development history and quality assurance}
 \label{sec:history}
 
-\revcutblock{\textbf{History.} pyvoa is the third name of one continuous project, led
-throughout by the same three authors. It began as \emph{CoCoA} (Covid
-Collaborative Analysis) during the first COVID-19 lockdown in France, at the
-Data Against COVID-19 hackathon of April 2020, with the aim it still has:
-unified access to pandemic data for people who are not data specialists.
-Renamed \emph{PyCoA} (Python Covid Analysis) in November 2020, it acquired
-support for several \revdel{databases}\rev{data resources} and sub-national geography in 2021,
-normalisation by population in 2022, and JSON descriptors in 2023, over some
-\rev{1\,900 commits of the PyCoA repository, counted in the project's
-changelog}\revdel{1900 commits recorded in the project's changelog}. The same year it was
-renamed \emph{pyvoa}, Python Virus Open Analysis, as its scope widened beyond
-COVID-19. pyvoa was developed in a branch of the PyCoA repository until March
-2025, then in a repository of its own. Version 1.0.0 (November 2026)\revdel{,
-described here, is}\rev{ was} its first stable release\rev{; version 1.1.0
-(December 2026) is the one described here}.}
+
+\textbf{History.} The three authors began the project as
+\emph{CoCoA} (Covid Collaborative Analysis) at the Data Against COVID-19
+hackathon in April 2020. Their aim was to give non-specialists a common
+way to access pandemic data. In November 2020, they renamed the project
+\emph{PyCoA} (Python Covid Analysis). In 2021, they added support for
+multiple data resources and subnational geography, followed by population
+normalisation in 2022 and JSON descriptors in 2023. As the project
+expanded beyond COVID-19 in 2023, they renamed it \emph{pyvoa}
+(Python Virus Open Analysis). Development continued on a branch of the
+PyCoA repository until March 2025, when pyvoa moved to its own
+repository. The first stable release, version~1.0.0, appeared in
+November 2026. This article describes version~1.1.0, released in
+December 2026.
 
 
-\textbf{History.} \rev{pyvoa, led by the same three authors throughout, began
-as \emph{CoCoA} at the Data Against COVID-19 hackathon of April 2020, with the
-aim it still has: unified access to pandemic data for people who are
-not data specialists. It became \emph{PyCoA} in November 2020, then
-\emph{pyvoa} in 2023, as its scope widened beyond COVID-19; release 1.0.0
-(November 2026) was its first stable one, and 1.1.0 is described here.}
+\textbf{Quality assurance.} Continuous integration runs the offline test
+suite on Linux, macOS and Windows. The test configurations include both
+the latest dependency versions and the declared minimum versions. The
+checks also verify the numerical results reported in this article
+against the code.
 
-\revcutblock{\textbf{Quality assurance.} An offline test suite covers the parsing of the
-descriptors, the geographic layer and the visualisation layer; tests that
-need a network connection are marked and excluded from it. Continuous
-integration on GitHub Actions runs this suite on Linux with Python 3.10 to
-3.14, on macOS and Windows with the oldest and the newest of these versions,
-and with every dependency at the minimum version declared in
-Table~\ref{codeMetadata}. It also checks the code style, the documentation
-build, and the consistency of this manuscript with the code. A weekly job
-runs the network tests, which compare every data resource, as parsed by
-pyvoa, with an independent reading of its source files\rev{, which applies the
-rules of the descriptor with plain pandas, so that it checks the parser
-against its descriptor, not the descriptor against the provider's
-documentation: summed over
-locations, every indicator must equal the source date by date, to a relative
-tolerance of $10^{-6}$, once the rows deliberately left out (such as a
-national total listed among regions) are set aside. For release 1.1.0,
-637 offline tests pass on 12 configurations (Python 3.10 to 3.14 on Linux,
-macOS and Windows, conda, and the lowest declared dependencies), with a line
-coverage of 68\% (85\% with the network tests, measured once on the tag), and 163 network tests at the newest and the lowest
-declared dependencies (Supplementary Material~S5). The 23 resources agree with this reading at each of
-the 112\,926 dates compared over their 123 indicators, and \texttt{get()}
-returns the last parsed value for each of the 11\,693 pairs of a place and
-an indicator; the largest relative difference, $2\times10^{-16}$, is
-floating-point rounding (Supplementary Material~S3, which gives per resource
-the period compared and the rows set aside). Compared place by place as
-well, each location's series against the raw rows matched to it apart from
-the parser, all 11\,693 pairs agree over their 9.9 million dated values,
-and swapping two identifiers makes their pairs fail}.}
-\textbf{Quality assurance.} \rev{Continuous integration runs an offline test
-suite on Linux, macOS and Windows, with dependencies at their newest and
-lowest declared versions, and checks this manuscript against the code. A weekly job runs the network
-tests, which compare every data resource, as parsed by pyvoa, with an
-independent reading of its source files that applies the rules of the
-descriptor with plain pandas. It thus checks the parser against the
-descriptor, not the descriptor against the provider's documentation: summed
-over locations, every indicator must equal the source date by date, to a
-relative tolerance of $10^{-6}$, once the rows deliberately left out are set
-aside. For release 1.1.0, 637 offline tests pass on 12 configurations, with a
-line coverage of 68\% (85\% with the network tests, measured once on the
-release), and 163 network tests pass (Supplementary Material~S5). 
-The 23 resources
-  agree with this reading at each of the 112\,926 dates compared over their 123
-  indicators, within floating-point rounding (largest relative difference
-  $2\times10^{-16}$). Compared with the raw rows matched to each place
-  independently of the parser, for each of the 11\,693 pairs of a place and an
-  indicator, all 11\,693 pairs agree over their 9.9 million dated values,
-  including the last value \texttt{get()} returns; swapping two places'
-  identifiers makes the comparison fail
-  (Supplementary Material~S3).}
-\revnote{Tests et accord avec les sources (A1.1, A2.1, 8 décembre) :
-chiffres de la 1.1.0, relevés par la CI complète sur le commit du tag
-(exécution 48074837010 : les 18 jobs passent ; couverture de la suite hors
-ligne, les tests réseau n'étant pas mesurés) ; S3 vient du rapport
-de son job réseau (dépendances récentes). S3 est produit (5 décembre, \texttt{paper/supplementary/S3-agreement.md},
-\texttt{.csv} et \texttt{.json}, écrit par \texttt{make -C paper agreement}
-depuis ce rapport) : méthode, tableau par ressource, lieux écartés, lignes
-sans lieu, doublons rassemblés ; \texttt{test\_paper} échoue si ces chiffres
-et ceux de S3 divergent. Le rattachement des identifiants, les millésimes
-et les groupements y sont versés (5 décembre, \texttt{make -C paper
-geography}) ; \texttt{test\_paper} vérifie aussi les chiffres du
-rattachement donnés en section~2.}
+Weekly network tests compare pyvoa's output for each resource with an
+independent reading of the source files in pandas. Both implementations
+follow the same JSON descriptor, so the comparison checks how the parser
+applies its rules. The descriptor's consistency with the provider's
+documentation is outside the scope of this test. After the exclusions
+specified in the descriptor, the total for each indicator across locations
+must agree on each date to a relative tolerance of $10^{-6}$.
 
-\revnote{Résultats des tests (A1.1, A2.1 ; R1.1, R1.5, R2.1, R2.3, R3.1,
-R3.5, R4.6, R6.8, E.1) : méthode de comparaison aux sources décrite,
-résultats chiffrés de la version publiée ; rapport de la CI de la 1.1.0
-archivé en S5 (\texttt{make -C paper tests}, 9 décembre), dont
-\texttt{test\_paper} vérifie les chiffres de cette phrase.}
+For release~1.1.0, all 637 offline tests pass across 12 configurations.
+These tests execute 68\% of pyvoa's executable lines of code. All 163
+network tests also pass. In a single local run on this release, the
+offline and network tests together executed 85\% of the executable
+lines (Supplementary Material~S5).
 
-\revcutblock{\rev{\textbf{Performance.} On an otherwise idle laptop (Intel Core Ultra~7,
-32~GB, on mains power), a first \texttt{setwhom()} on an empty cache takes
-2 to 13~s for the five resources measured, of which 1 to 8~s are spent
-downloading from the archive, a time set by the network rather than by
-pyvoa; parsing the stored files again, 0.8 to 9~s; reading back the saved
-tables, under 0.5~s; a query, chart or map, 0.1 to 1.4~s; memory peaks at
-1~GB, while parsing (Supplementary Material~S4). Timing the tools of Table~\ref{tab:comparison}
-against pyvoa would mostly compare different work: on the one resource they
-share, the JHU CSSE series, \texttt{covid19.analytics} returns the raw
-tables in 0.3~s, pyvoa standardised ones in 5.5~s, then 0.3~s once
-saved (Supplementary Material~S4).}}
-\rev{\textbf{Performance.} On an idle laptop, a first \texttt{setwhom()} on an
+Across the 23 resources and 123 indicators, the totals agree on all
+112\,926 dates compared. The largest relative difference,
+$2\times10^{-16}$, is consistent with floating-point rounding.
+A second check matches raw source rows to locations independently of the
+parser. All 9.9 million dated values agree across the 11\,693
+location--indicator pairs, and \texttt{get()} returns the correct final
+value for each pair. Swapping two location identifiers causes this
+location-level check to fail (Supplementary Material~S3).
+
+
+
+\textbf{Performance.} On an idle laptop, a first \texttt{setwhom()} on an
 empty cache takes 2 to 13~s for five resources, 1 to 8~s downloading; reading back the saved tables takes under 0.5~s, and a query,
 chart or map 0.1 to 1.4~s, memory peaking at 1~GB (Supplementary Material~S4).
 On the JHU CSSE series, the one resource it shares with pyvoa,
 \texttt{covid19.analytics} returns the raw tables in 0.3~s, and pyvoa standardised ones in 5.5~s, then 0.3~s once
-saved.}
-\revnote{Performance (A12.1, 8 décembre ; R1.2, R6.2, R6.8, E.1) : mesurée
-sur la 1.1.0 (roue de PyPI, \texttt{performance.py} d'une copie propre, machine au repos ; S4 sépare téléchargements et calcul ; charge, pression CPU et temps CPU de chaque étape dans son fichier de données),
-S4 produit (\texttt{paper/supplementary/S4-performance.md} et
-\texttt{.json}) ; \texttt{test\_paper} compare le Markdown au JSON.}
+saved.
 
-\revcutblock{\rev{\textbf{Robustness and security.} A download gives up after 30~s
-without a connection or 300~s without data, a download refused by an
-overloaded server is tried twice more, and neither an error page nor a file cut
-short is ever cached; a file is read from its provider instead of the
-archive only when the archive has no copy of it, never because the archive
-is failing. When a provider cannot be reached, the stored
-copy is used, with a warning giving its date; without one, an explicit error
-is raised. A source whose format has changed stops the parsing with an error
-naming the file and the missing column, rather than yielding an incomplete
-table, and the weekly comparison with the sources detects it as well. pyvoa
-only reads data files: it runs no downloaded content, unpickles only what it
-has itself written to the user's cache, and reads a fixed set of sources over
-encrypted connections (HTTPS): by default, the versioned Zenodo copies, whose content stays as
-deposited whatever happens upstream and is checked against the checksums the
-release records. The remaining risk, a crafted file
-exploiting a flaw in a parsing library, is watched by a weekly audit of the
-dependencies against published vulnerabilities (pip-audit), which finds none
-at release 1.1.0.}}
-\rev{\textbf{Robustness and security.} A download gives up after 30~s without
-a connection or 300~s without data, one refused by an overloaded server is
-tried twice more, neither an error page nor a truncated file is ever cached,
-and the provider replaces the archive only for a file the archive lacks. When a provider cannot be reached, the stored copy is used, with a
-warning giving its date; a source whose format has changed stops the parsing
-with an error naming the file and the missing column. pyvoa runs no
-downloaded content, unpickles only what it has written, and reads fixed
-sources over encrypted connections (HTTPS), by default the Zenodo copies,
-checked against the checksums of the release. A weekly audit of the
-dependencies (pip-audit) finds no published vulnerability at release 1.1.0.}
-\revnote{Robustesse et sécurité (A14.1 ; R4.5, R4.7, R6.7, R6.13, R6.14) :
-délais d'attente, écriture atomique, repli daté sur la copie en cache,
-erreur nommant le fichier et la colonne absente ; audit hebdomadaire des
-dépendances (pip-audit) ajouté à la CI, aucune vulnérabilité connue le
-1er décembre, ni le 8 décembre sur la 1.1.0 (job \texttt{audit} de
-l'exécution 48074837010 sur le commit du tag) ; sommes de contrôle des fichiers
-archivés livrées avec pyvoa (\texttt{pyvoa/archive.json}) et vérifiées à
-chaque téléchargement, et sur la copie en cache à sa première lecture dans
-la session (4 décembre). Le cache à deux niveaux
-(fichiers téléchargés, base analysée relue avec \texttt{reload=False}) est
-décrit au §2.2.}
 
-\revcutblock{\textbf{Release and citation.} Releases are published on PyPI and archived on
-Zenodo, each with its own DOI, all of them grouped under a concept DOI. The
-git history is also preserved by Software Heritage, which identifies each
-release by an intrinsic identifier (SWHID), computed from its content and
-therefore independent of where the code is hosted. The repository carries
-citation and software metadata (\texttt{CITATION.cff},
-\texttt{codemeta.json}), contribution and conduct guidelines, and a changelog
-covering every release since 0.1.0 as well as the CoCoA and PyCoA years. For
-the PyCoA period, whose repository is private, this changelog is the only
-public record.}
-\textbf{Release and citation.} \rev{Releases are published on PyPI and archived
-on Zenodo, each with its own DOI under a concept DOI, and Software Heritage
-identifies each by an intrinsic identifier (SWHID). A changelog covers every
-release since 0.1.0, as well as the CoCoA and PyCoA years.}
+\textbf{Robustness and security.} Downloads use 30~s connection and
+300~s read timeouts, with two retries on overload. Error pages and
+truncated files are discarded. In archive mode, pyvoa contacts providers
+only for files absent from Zenodo. If a provider is unreachable, pyvoa
+uses a cached copy with a dated warning or raises an error. Missing
+columns halt parsing with an error naming the file and column.
 
-\revcutblock{\textbf{Use of generative AI.} Generative AI was used at two stages of the
-development. For release 0.3.1 (July 2025), the docstrings were drafted with
-large language model assistants (GitHub Copilot, Claude). In preparing
-\revdel{release 1.0.0}\rev{releases 1.0.0 and 1.1.0}, the authors used Claude Code (Anthropic) to locate and fix
-defects, write regression tests, check every data resource against its
-source files, maintain the metadata and package the software. Every change
-was reviewed by the authors before being committed\rev{, and had to pass the
-tests above, including the comparison of every resource with its source
-files}.}
-\textbf{Use of generative AI.} \rev{The docstrings of release 0.3.1 (July 2025)
-were drafted with GitHub Copilot and Claude. For releases 1.0.0 and 1.1.0, the
-authors used Claude Code (Anthropic) to locate and fix defects, write
-regression tests, check every data resource against its source files,
-maintain the metadata and package the software. Every change was reviewed by
-the authors and had to pass the tests above.}
-\revnote{Validation des changements assistés par IA (A16.1, R1.6).}
+pyvoa retrieves data over HTTPS, verifies archived files against release
+checksums and unpickles only its own cached objects. Weekly dependency
+scans with \texttt{pip-audit} found no known vulnerabilities at
+release~1.1.0.
+
+
+
+
+\textbf{Release and citation.} The public GitHub repository hosts
+the source code, contribution guidelines and citation metadata
+(\texttt{CITATION.cff} and \texttt{codemeta.json}). Each release is
+published on PyPI and archived on Zenodo with its own DOI. A concept DOI
+covers all versions. Software Heritage preserves the Git history and
+identifies each release by a content-based identifier (SWHID).
+The repository's changelog covers every release since version~0.1.0
+and traces the project's earlier years as CoCoA and PyCoA.
+
+
+\textbf{Use of generative AI.} For release~0.3.1 (July 2025),
+the authors used GitHub Copilot and Claude to draft docstrings. When
+preparing releases~1.0.0 and~1.1.0, they used Claude Code (Anthropic)
+to find and fix bugs, write regression tests, check each data resource
+against its source files, maintain project metadata and package the
+software. The authors reviewed each change before committing it and
+required it to pass the test suite described above.
 
 \subsection{\texorpdfstring{\rev{Scope and limitations}}{Scope and limitations}}
 \label{sec:limitations}
@@ -846,25 +748,28 @@ shows each definition, with \texttt{getwhichinfo()}, but does not reconcile
 them, which is left to the user\revcut{\rev{: such differences cannot easily be
 resolved by the compiler of the data~\cite{badker2021}}}. Reproducibility holds for archived
 resources read by the same release: data read from a provider, in live mode
-or for \texttt{ebolardc}, can be revised by it. The filling of gaps
+or for \texttt{ebolardc}, can be revised by it. 
+The filling of gaps
 (Section~\ref{sec:functionalities}) is a convention, not an estimate of the
-missing values\rev{, and rows that give no location are left out with a warning stating their share
-(1.4\% of the Belgian cases of \texttt{sciensano}), so that a sum over
-sub-national units falls short of the national figure by as much}\rev{. Boundaries are those of each
-geographic file, some older than the data\revcut{ (the world's date from 2008,
-India's precede 2014)}: a unit created since is merged into its predecessor
-(Table~\ref{tab:geoexamples}), and groupings keep their 2021 membership
-(Supplementary Material~S3)}.
+missing values. \rev{Rows that give no location are left out with a warning
+stating their share (1.4\% of the Belgian cases of \texttt{sciensano}): a sum
+over sub-national units then falls short of the national figure by as much.
+Boundaries are those of each geographic file, some older than the
+data\revcut{ (the world's date from 2008, India's precede 2014)}: a unit
+created since is merged into its predecessor (Table~\ref{tab:geoexamples}),
+and groupings keep their 2021 membership (Supplementary Material~S3).}
 \revnote{Millésimes et groupements (A3.1 d ; R1.4, R2.6, R4.4, R6.6) :
 option G1 + C1 retenue par Tristan le 30 novembre. Les groupements valent leur
 composition au 1er janvier 2021 (vérifiée par un sous-agent et recoupée) ;
 les contours restent ceux des fichiers, leurs millésimes sont en S3,
 revérifiés le 5 décembre sur les copies archivées ; les seize révisions
 Wikipédia des groupements sont bien celles en vigueur au 1er janvier 2021
-(API), et pyvoa rend exactement leurs membres.}A descriptor covers tabular files served at a stable
-address; a source behind authentication, a paginated API or nested JSON
+(API), et pyvoa rend exactement leurs membres.} A descriptor covers delimited 
+text files (CSV) served at a stable address; a source behind authentication, 
+a paginated API or nested JSON
 needs Python code\rev{, and so does a country whose sub-national geography
-pyvoa does not hold yet}. Finally, pyvoa is a data infrastructure, not a modelling
+pyvoa does not hold yet}. So far, 20 of the 23 resources concern COVID-19.
+Finally, pyvoa is a data infrastructure, not a modelling
 tool: inference and forecasting are left to the libraries that read its
 pandas output.}
 
