@@ -349,9 +349,9 @@ def test_the_tests_the_paper_states_are_those_of_s5(body: str) -> None:
     assert t["coverage_min"] == t["coverage_max"], "the coverage differs between Python versions"
     text = " ".join(body.split())
     for claim in (
-        f"{t['offline_passed']} offline tests pass on {t['configurations']} configurations",
-        f"line coverage of {t['coverage_min']}\\%",
-        f"{t['network_passed']} network tests",
+        f"all {t['offline_passed']} offline tests pass across {t['configurations']} configurations",
+        f"These tests execute {t['coverage_min']}\\% of pyvoa's executable lines",
+        f"All {t['network_passed']} network tests also pass",
     ):
         assert claim in text, f"the manuscript does not say {claim!r}, as S5 does"
 
@@ -400,7 +400,8 @@ def _places_claims(agreement):
     if p is None:
         return ()
     assert p["identical"] == p["pairs"], "a pair differs place by place: the paper says none"
-    return (f"all {p['pairs']:,} pairs agree over their {p['values'] / 1e6:.1f} million dated values",)
+    return ((f"All {p['values'] / 1e6:.1f} million dated values agree across the "
+             f"{p['pairs']:,} location--indicator pairs"),)
 
 
 def test_the_agreement_the_paper_states_is_that_of_s3(body: str) -> None:
@@ -415,10 +416,16 @@ def test_the_agreement_the_paper_states_is_that_of_s3(body: str) -> None:
     t = agreement.totals(json.loads(agreement.REPORT.read_text(encoding="utf-8")))
     text = " ".join(body.split())
     mantissa, exponent = f"{t['gap']:.0e}".split("e")
+    # get() is said to return the last value of each of the pairs compared
+    # place by place: the two counts must be the same
+    places = agreement.places_totals()
+    if places is not None and "returns the correct final value for each pair" in text:
+        assert t["last_values"] == places["pairs"], (
+            f"get() was checked on {t['last_values']} pairs, the places on {places['pairs']}"
+        )
     for claim in (
-        f"The {t['resources']} resources agree with this reading",
-        f"{t['date_totals']:,} dates compared over their {t['indicators']} indicators",
-        f"each of the {t['last_values']:,} pairs of a place and an indicator",
+        f"Across the {t['resources']} resources and {t['indicators']} indicators",
+        f"the totals agree on all {t['date_totals']:,} dates compared",
         f"${mantissa}\\times10^{{{int(exponent)}}}$",
     ) + _places_claims(agreement):
         claim = claim.replace(",", "\\,")
