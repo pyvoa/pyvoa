@@ -436,399 +436,205 @@ Architecture of pyvoa in four stages: acquisition, storage
 \label{fig:architecture}
 \end{figure}
 
-
-
 \subsubsection{Back end}
 
+\textbf{Curation (manual).} Any user can add a data resource to a local
+pyvoa installation by writing a JSON descriptor. In most cases, this
+requires no Python code. To protect the integrity of the official
+archive, only pyvoa maintainers may deposit data files in the project's
+Zenodo community~\cite{zenodo_pyvoa}.
 
-\textbf{Curation (manual).} Anyone can add a data resource locally by
-writing a JSON descriptor without writing any Python code.
-For data security, only the pyvoa maintainers can add data files to the
-project's official Zenodo archive~\cite{zenodo_pyvoa}.
+The descriptor gives the URLs for the archived files (\texttt{urldata})
+and the provider's live data (\texttt{urlparent}), where available.
+It specifies how to read the files and map the provider's column names
+to pyvoa's vocabulary. It also records the disease, the provider, the
+geographic resolution, the territory's ISO~3166-1 alpha-3 code and the
+licence governing data reuse (Supplementary Material~S1). The MIT
+licence applies to the pyvoa software.
 
-The descriptor specifies where to find the archived files
-(\texttt{urldata}) or the provider's live data (\texttt{urlparent}),
-how to read them and how to map the provider's column names to pyvoa's
-vocabulary. It also records the geographic resolution, the territory's
-ISO~3166-1 alpha-3 code, the disease, the provider and the licence
-governing data reuse (Supplementary Material~S1). The software itself
-is distributed under the MIT licence. Of the 23 resources, which
-\texttt{pf.listwhom(detailed=True)} lists and Supplementary Material~S2
-gives with their coverage, licence, period and temporal resolution,
-19 can be read from both Zenodo and the provider, three only from Zenodo
-and one only from its provider.
+The function \texttt{pf.listwhom(detailed=True)} lists all 23 resources.
+Supplementary Material~S2 gives each resource's geographic coverage,
+licence, time span and temporal resolution. Users can access 19 resources
+through both Zenodo and the original provider, three through Zenodo alone
+and one through its provider alone.
 
-\revcutblock{\textbf{Preprocessing (automatic).} When a data resource is loaded,
-\texttt{MetaInfo} and \texttt{DataParser} read its descriptor, fetch the data
-and reshape them into a \revdel{normalised}\rev{standardised} table\rev{,
-summing the rows of one place on one date when they are sub-units, such as
-provinces or age classes. A record that a source gives twice is kept once,
-as its descriptor declares, and a weekly test fails on any new one}.
-\revnote{Doublons (A4.3 ; R4.3) : audit des 23 bases ; la vaccination de
-Santé publique France (classe tous âges additionnée aux classes d'âge),
-l'Autriche d'\texttt{europa} (doublée de mars 2020 à juin 2021), la dernière
-date de \texttt{minciencia} et le PIB de deux territoires d'\texttt{owid}
-étaient comptés deux fois ; corrigé (commits \texttt{3d13436},
-\texttt{40873fb}).} The data are read from the Zenodo
-mirror when one exists, and from the provider otherwise; the reference tables
-of the geographic layer (geometries, populations, composition of the
-groupings) are always read from Zenodo. Data read from the archive are
-therefore reproducible: a given release of pyvoa\rev{, reading the same
-archived files, which the release names by their Zenodo record and
-checksum and checks before use (Supplementary Material~S2),} always returns the same
-numbers\rev{ with the same versions of its dependencies; a chart may still render differently with another version of
-its plotting library. Data read from a provider carry no such guarantee
-(Section~\ref{sec:limitations})}. Locations are then mapped onto an internal geographic\revdel{ abstraction}
-layer, so that geographic identifiers do not depend on the data resource. For
-international data this layer follows the United Nations M49
-standard~\cite{geoscheme}\rev{, read from a dated copy (Supplementary Material~S3)}; for sub-national data it follows the administrative
-nomenclature of the country concerned. \texttt{GeoManager} converts between
-the \texttt{iso2}, \texttt{iso3}, \texttt{num} and \texttt{name} codings.
-Country names are resolved with pycountry~\cite{pycountry}, preceded by an
-alias table for spellings specific to some providers, so that
-\texttt{"Korea, South"} (JHU) and \texttt{"South Korea"} (OWID) designate the
-same country; accents and case are ignored, so that \texttt{"cote d'ivoire"}
-and \texttt{"Côte d'Ivoire"} resolve alike. \texttt{GeoRegion} resolves
-supranational groupings (M49 regions, European Union, G20,
-\rev{Organisation for Economic Co-operation and Development (}OECD\rev{)} and others),
-so that a grouping can be passed as a single \texttt{where} argument\rev{;
-each stands for its members on 1~January 2021, in the middle of the COVID-19
-years most resources cover, and a list of countries gives any other
-membership}.
-\texttt{GeoCountry} provides sub-national units with their geometries and
-populations\rev{, whose sources and vintages Supplementary Material~S3
-gives}; for France and the United States, variants place the overseas
-territories next to the mainland or omit them. Finally, \texttt{GPDBuilder}
-joins the table to the geometries, yielding a single geopandas
-\texttt{GeoDataFrame}~\cite{geopandas} held internally. \rev{Table~\ref{tab:geoexamples}
-shows how names that differ, collide or follow a change of boundaries are
-settled. Across the 23 data resources, the 2\,946 location identifiers of
-the source files become 2\,506 under the rules of the descriptors (counties
-summed into states, territories into their country, spellings unified, and
-the districts of Berlin set apart, the source also giving Berlin as a whole):
-2\,493 match a unit of the geography, the others are left out
-on purpose (national totals listed among regions, cruise ships), and none is left unmatched
-(Supplementary Material~S3). Nor is a unit of the geography left without
-data a failed match: each is either absent from its source (mpox was
-reported in 141 countries\rev{ and territories}, the 2026 Ebola outbreak reached 71 of the 519
-health zones, and the file behind \texttt{europa} never lists Czechia), or
-folded into another unit by the provider or by the descriptor, as overseas
-territories are into their country. An identifier that matched no unit would be
-left out too: pyvoa lists it when run verbosely, and the weekly test of
-Section~\ref{sec:history} fails on it. Rows that give no location at all,
-such as cases of no known province, are left out with a warning stating their
-share, 1.4\% of the Belgian cases of \texttt{sciensano} and about 3\% of the
-Chilean ones of \texttt{minciencia}: a sum over sub-national units then falls
-short of the national figure by as much.}}
 
-\textbf{Preprocessing (automatic).} \rev{When a data resource is loaded,
-\texttt{MetaInfo} and \texttt{DataParser} read its descriptor, fetch the data
-and reshape them into a standardised table, summing sub-units (provinces,
-age classes) and keeping one copy of a record given twice. The data are read from the Zenodo mirror when one exists, and from
-the provider otherwise; the geographic references always come from Zenodo.
-Archived data are therefore reproducible: a given release, reading the same
-archived files, identified by Zenodo record and checksum and verified before use
-(Supplementary Material~S2), returns the same numbers with the same versions
-of its dependencies, though rendering may vary with the plotting library's
-version. Locations are mapped onto the geographic layer: the United
-Nations M49 standard~\cite{geoscheme} for countries, resolved by
-\texttt{GeoManager} with pycountry~\cite{pycountry} after provider-specific
-aliases, and each country's administrative nomenclature below them.
-\texttt{GeoRegion} resolves groupings (M49 regions, European Union, G20,
-Organisation for Economic Co-operation and Development\ldots), each
-standing for its members on 1~January 2021; \texttt{GeoCountry} provides
-sub-national geometries and populations (sources and vintages:
-Supplementary Material~S3); \texttt{GPDBuilder} joins them to the data in
-one geopandas \texttt{GeoDataFrame}~\cite{geopandas}.
-Table~\ref{tab:geoexamples} shows how names that differ, collide or follow a
-change of boundaries are settled. Across the 23 data resources, the 2\,946
-location identifiers of the source files become 2\,506 under the rules of the
-descriptors: 2\,493 match a unit of the geography, the others are left out on
-purpose (national totals listed among regions, cruise ships), and none is left
-unmatched (Supplementary Material~S3); 
-an identifier matching no unit would be listed in verbose mode and would fail the weekly test of Section~\ref{sec:history}.\revcut{
-Rows without a location are left out with a warning stating their share
-(1.4\% of the Belgian cases of \texttt{sciensano}).}}
-\revnote{Couverture (A3.1, 1er décembre ; sur la 1.1.0, 8 décembre) : les
-672 unités restées sans donnée ont été classées une à une dans les sources ;
-52 sont rangées dans une autre unité, 620 absentes de la source (Eisenach
-compris, retiré du total de \texttt{rki}), aucune ne vient d'un
-rattachement manqué. Détail par base en S3.}
-\revnote{Somme normalisée (A3.1 f ; R4.4) : un lieu sans population connue
-(Porto Rico, Guam… dans \texttt{jhu-usa}) entrait au numérateur sans entrer
-au dénominateur : +0,56~\% sur le taux des États-Unis ; corrigé (commit
-ci-dessous). Recouvrements et niveaux mélangés vérifiés : chaque lieu compte
-une fois ; tests de régression.}
-\revnote{Identifiants non reconnus et lignes sans lieu (A3.1 e et f ; R2.6,
-R4.4, R6.6, E.1) : bilan chiffré de l'audit \texttt{geographie} ; option
-retenue par Tristan le 30 novembre : vérification hebdomadaire dans la CI et
-liste en mode verbeux pour les identifiants, avertissement au chargement pour
-les lignes sans lieu, sans changer les totaux (commit du parseur
-ci-dessous).}
+
+\textbf{Preprocessing (automatic).}  The back end processes each resource
+in two stages. First, \texttt{MetaInfo} reads the resource's JSON
+descriptor from \texttt{pyvoa/data/}. Next, \texttt{DataParser} retrieves
+the files listed in the descriptor, maps their columns to pyvoa's
+vocabulary, matches location identifiers to geographic units and combines
+the records into a single long-format \texttt{DataFrame}. Where applicable,
+\texttt{DataParser} also sums counts across subunits such as provinces or
+age groups and removes duplicate records.
+
+By default, pyvoa reads data from the Zenodo mirror when available and
+from the provider otherwise. Geographic reference files always come from
+Zenodo. Each archived file is identified by its Zenodo record and checksum
+(Supplementary Material~S2). pyvoa verifies the checksum before use.
+Given the same archived files and dependency versions, a given pyvoa
+release reproduces the same numerical results. Plot appearance may vary
+with the plotting library version.
+
+For countries, \texttt{GeoManager} applies provider-specific aliases
+before using \texttt{pycountry}~\cite{pycountry} to match names to
+countries in the United Nations M49 classification~\cite{geoscheme}.
+Subnational identifiers follow each country's administrative nomenclature.
+\texttt{GeoRegion} uses membership as of 1~January 2021 for groupings
+such as M49 regions, the European Union, the G20 and the Organisation
+for Economic Co-operation and Development. \texttt{GeoCountry} supplies
+subnational geometries and populations (sources and reference years in
+Supplementary Material~S3). \texttt{GPDBuilder} joins these to the data
+in a GeoPandas \texttt{GeoDataFrame}~\cite{geopandas}.
+
+Table~\ref{tab:geoexamples} illustrates how pyvoa handles variant names,
+ambiguous names and boundary changes. Across the 23 resources, applying
+the descriptor rules reduces 2\,946 source location identifiers to 2\,506.
+Of these, 2\,493 match a geographic unit. The remaining 13 are explicitly
+excluded and include national totals listed alongside regions and entries
+for cruise ships (Supplementary Material~S3). The weekly test (Section~\ref{sec:history}) fails if any non-excluded
+identifier remains unmatched. Verbose mode lists such identifiers.
 
 \begin{table}[H]
 \centering
 \footnotesize
 \setlength{\tabcolsep}{3pt}
-\rev{\begin{tabular}{>{\raggedright\arraybackslash}p{5.0cm}>{\raggedright\arraybackslash}p{5.6cm}>{\raggedright\arraybackslash}p{2.4cm}}
+\begin{tabular}{>{\raggedright\arraybackslash}p{4.0cm}>{\raggedright\arraybackslash}p{4.3cm}>{\raggedright\arraybackslash}p{4.7cm}}
 \toprule
-\textbf{Name in the source} & \textbf{In pyvoa} & \textbf{Rule} \\
+\textbf{Name in the source} & \textbf{In pyvoa} & \textbf{Settled by} \\
 \midrule
-\texttt{Korea, South} (\texttt{jhu}), \texttt{South Korea} (\texttt{owid}) & South Korea (KOR) & alias \\
-\texttt{Congo} (\texttt{where}) & Republic of the Congo (COG), not DR Congo (COD) & alias, as in ISO~3166 \\
-\texttt{Kosovo} (\texttt{jhu}, \texttt{europa}, \texttt{mpoxgh}) & left out, refused in \texttt{where}: no ISO~3166 code & \texttt{drop} \\
-\texttt{Telangana} (2014), \texttt{Ladakh} (2019) (\texttt{covid19india}) & summed into their units of an older geometry & \texttt{replace} \\
+\texttt{Korea, South} (\texttt{jhu}), \texttt{South Korea} (\texttt{owid}) & South Korea (KOR) & the geographic layer: a list of equivalent names, shared by all resources \\
+\texttt{Congo}, asked for by the user & Republic of the Congo (COG), not DR Congo (COD) & the geographic layer, which follows ISO~3166, where Congo is the Republic \\
+\texttt{Kosovo} (\texttt{jhu}, \texttt{europa}, \texttt{mpoxgh}) & left out, and cannot be asked for: it has no ISO~3166 code & the descriptor: its rows are removed when the file is read \\
+\texttt{Telangana} (2014), \texttt{Ladakh} (2019) (\texttt{covid19india}) & summed into their units of an older geometry & the descriptor: its rows are renamed to the older unit and added to it \\
 \bottomrule
-\end{tabular}}
-\caption{\rev{Examples of geographic reconciliation: names that differ
-between sources, are ambiguous, lack a code or postdate the geometry, and the
-rule that settles them.}}
+\end{tabular}
+\caption{Examples of geographic reconciliation: names that differ
+between sources, are ambiguous, lack a code or postdate the geometry, and
+what settles them.}
 \label{tab:geoexamples}
 \end{table}
-\revcutfloat{\rev{\begin{tabular}{>{\raggedright\arraybackslash}p{3.3cm}>{\raggedright\arraybackslash}p{2.3cm}>{\raggedright\arraybackslash}p{3.8cm}>{\raggedright\arraybackslash}p{2.1cm}}
-\toprule
-\textbf{Name in the source} & \textbf{Resource} & \textbf{In pyvoa} & \textbf{Rule} \\
-\midrule
-\texttt{Korea, South} / \texttt{South Korea} & \texttt{jhu} / \texttt{owid} & South Korea (KOR) & alias \\
-\texttt{Congo (Kinshasa)}, \texttt{DR Congo} / \texttt{Congo} & \texttt{jhu}, \texttt{where} & DR Congo (COD) / Republic of the Congo (COG), as in ISO~3166 & alias \\
-\texttt{Micronesia} & \texttt{owid}, \texttt{where} & the country (FSM) in a resource; the UN M49 subregion in \texttt{where} & alias; groupings first in \texttt{where} \\
-\texttt{Kosovo} & \texttt{jhu}, \texttt{europa}, \texttt{mpoxgh} & left out, and refused in \texttt{where}: no ISO~3166 code & \texttt{drop} \\
-\texttt{Turkey} & \texttt{jhu}, \revdel{\texttt{rki}, }\texttt{where} & Türkiye (TUR), its ISO~3166 name since 2022 & \texttt{replace}, alias \\
-\texttt{Lubunga} & \texttt{ebolardc} & Lubunga (Tshopo), one of two health zones of that name & \texttt{replace} \\
-\texttt{P.A. Bolzano}, \texttt{P.A. Trento} & \texttt{dpc} & Trentino-Alto Adige, the region of these two autonomous provinces & \texttt{replace} \\
-\texttt{Telangana} (2014), \texttt{Ladakh} (2019) & \texttt{covid19india} & summed into Andhra Pradesh and Jammu and Kashmir, the units of a geometry older than them & \texttt{replace} \\
-\texttt{W.P.\ Kuala Lumpur}, \texttt{W.P.\ Putrajaya} & \texttt{moh} & Wilayah Persekutuan, one unit of the geometry & \texttt{replace} \\
-\texttt{GLP}, \texttt{MTQ}, \texttt{GUF}, \texttt{REU}, \texttt{MYT}, \texttt{PYF} & \texttt{owid}, \texttt{europa}, \texttt{mpoxgh} & France, rates averaged by population & \texttt{merge} \\
-\bottomrule
-\end{tabular}}
-
-\rev{Examples of geographic reconciliation: names that differ from
-one source to another, that are ambiguous or that follow a change of
-boundaries, and the rule of the descriptor or of the geographic layer that
-settles them.}}
-
-\revnote{Exemples de noms ambigus et de frontières (A3.1 c ; R1.4, R2.6,
-R6.6), vérifiés dans le code et les données le 30 novembre. En chemin :
-« Turkey », « Ivory Coast », « Burma »… étaient refusés dans \texttt{where},
-et « Kosovo » donnait la Serbie ; corrigé (commit \texttt{dd24a08}). Le cas
-de l'Inde montre une géométrie plus ancienne que les données : à reprendre
-avec les millésimes (d).}
-
-\revnote{Reproductibilité (A6.1, A6.2 ; R1.3, R2.5, R3.3, R4.2) : la
-garantie est précisée (même version, mêmes fichiers archivés) et distinguée
-de l'accès direct. Le manifeste S2 est produit
-(\texttt{paper/supplementary/S2-archive-manifest.csv} et \texttt{.md},
-écrit par \texttt{make -C paper manifest} depuis l'API de Zenodo) : 78
-fichiers, 49 jeux de données et 29 fichiers de la couche géographique, sur
-23 enregistrements, chacun avec son DOI et sa somme MD5 ; les 69 copies
-archivées du cache local ont la somme de Zenodo (4 décembre). Ces sommes
-sont livrées avec pyvoa (\texttt{pyvoa/archive.json}, écrit avec S2), qui
-vérifie chaque fichier qu'il télécharge de l'archive, et la copie en cache
-à sa première lecture dans la session (4 décembre). À refaire à
-la 1.1.0 si un enregistrement change. Les
-populations et les millésimes (R2.6, R2.7, R3.8, R4.4) sont documentés en
-S3 (5 décembre), chaque fichier de la couche géographique de S2 avec sa
-source, son millésime et sa preuve.}
-
 
 \subsubsection{Front end}
 
-\revcutblock{The user interacts with a single module, \texttt{pyvoa.front}, conventionally
-imported as \texttt{pf}. On import, the module creates one instance of its
-interface class and exposes its methods as plain functions, so that
-\texttt{pf.setwhom('owid')} selects a data resource without any object being
-created by the user. That instance keeps the state of the session (selected
-resource, archive or live mode, chart backend) from one call to the next\rev{;
-\texttt{setwhom()}, \texttt{setlive()} and \texttt{setvis()} set it
-explicitly, so that a script which calls them first does not depend on
-earlier calls for its data; the verbosity and the chart options stored with
-\texttt{setkwargsvisu()} last for the session. pyvoa is meant for interactive and sequential use, not for
-concurrent queries}.}
-\rev{The user calls the functions of one module, \texttt{pyvoa.front},
-imported as \texttt{pf}, without creating any object. They share the session's state (resource, archive or live mode, chart
-backend), which a script fixes with \texttt{setwhom()}, \texttt{setlive()} and
-\texttt{setvis()};
-the verbosity and the chart options of \texttt{setkwargsvisu()} last for the
-session. pyvoa is meant for interactive and sequential use, not for
-concurrent queries.}
-
-\revnote{État de session (A14.1 ; R4.7, R6.9).}
+The front-end module \texttt{pyvoa.front}, conventionally imported as
+\texttt{pf}, creates a single instance of its interface class and exposes
+its methods as module-level functions. This instance maintains the session
+state across calls. Three functions control the main settings:
+\texttt{setwhom()} selects the data resource, \texttt{setlive()} switches
+between archived and live data, and \texttt{setvis()} selects the plotting
+backend. The verbosity level and any plotting options set with
+\texttt{setkwargsvisu()} also persist across calls. Concurrent queries share the same session state, so the interface is designed for sequential use in scripts and interactive sessions.
 
 
 \subsection{Software functionalities}
 \label{sec:functionalities}
 
-\revcutblock{\textbf{Selecting data.} A session starts with \texttt{pf.setwhom()}, which
-selects one of the \revdel{twenty-three}\rev{23} data resources listed by
-\texttt{pf.listwhom()}. By default, the data are read from the Zenodo archive
-(Section~\ref{sec:architecture}). For an epidemic still under way,
-\texttt{pf.setlive(True)} reads them directly from the providers, which gives
-the most recent figures at the expense of reproducibility. Some files are
-nevertheless always read from the archive: the geographic reference tables,
-and the data of resources no longer available from their providers.
-Conversely, a resource without a mirror is always read from its provider
-(Section~\ref{sec:ex-beyond}). Downloaded files are cached locally, with
-archived and live copies stored separately\rev{: an archived file is
-downloaded once and for all, a live one again after about three hours. The parsed
-resource is cached too, for each mode: \texttt{setwhom()} saves it, and
-\texttt{reload=False} reads it back without downloading or parsing anything.
-In verbose mode, pyvoa states which file it reads, from the archive or from
-the provider}.}
-\textbf{Selecting data.} \rev{\texttt{pf.setwhom()} selects one of the 23 data
-resources, read by default from the Zenodo archive; for an epidemic under way,
-\texttt{pf.setlive(True)} reads them from the providers, giving the latest
-figures at the expense of reproducibility. Downloaded files are cached
-separately by mode: an archived file is downloaded once, a live
-one again after about three hours. The parsed resource is cached too, and
-\texttt{pf.setwhom(reload=False)} reads it back without downloading or parsing.}
+\textbf{Selecting data.} \texttt{pf.listwhom()} lists the 23 data
+resources, and \texttt{pf.setwhom()} selects one. By default, pyvoa
+uses the Zenodo archive when available. \texttt{pf.setlive(True)}
+selects the provider's latest available data, which the provider may
+subsequently revise. pyvoa caches archived and live files separately.
+Archived files are downloaded once. Live files are fetched again on the
+next request after about three hours have elapsed. pyvoa also caches the
+parsed resource for each mode, so \texttt{pf.setwhom(reload=False)} can
+reuse it without downloading or parsing the files again.
 
-\textbf{One query grammar.} Four functions take the same five keywords:
-\texttt{get()} returns the data, while \texttt{plot()}, \texttt{hist()} and
-\texttt{map()} draw them. Together, the keywords specify the query\rev{
-(Table~\ref{tab:keywords}).}\revdel{:}%
-\revdelblock{\begin{itemize}
-\item \texttt{where}: a location, a list of locations, or a grouping such as
-  \texttt{'G20'} or \texttt{'Western Europe'}
-  (Sections~\ref{sec:ex-timeseries} and~\ref{sec:ex-map});
-\item \texttt{which}: one of the indicators of the selected resource;
-\item \texttt{what}: the value as published (\texttt{'current'}), or its
-  day-to-day or week-to-week difference (\texttt{'daily'}, \texttt{'weekly'});
-\item \texttt{when}: a date (\texttt{'dd/mm/yyyy'}) or a period in slice-like
-  notation (\texttt{'dd/mm/yyyy:dd/mm/yyyy'}), either bound being optional;
-\item \texttt{option}: transformations such as a seven-day rolling mean
-  (\texttt{'smooth7'}), the sum over the selected locations
-  (\texttt{'sumall'}), or a normalisation by population, per inhabitant up to
-  per million (\texttt{'normalize:pop'} to \texttt{'normalize:pop1M'};
-  Section~\ref{sec:ex-hist}).
-\end{itemize}}
+\textbf{One query grammar.} pyvoa provides four query functions:
+\texttt{get()} returns the requested data as a table, \texttt{plot()}
+draws time series, \texttt{hist()} produces histograms and \texttt{map()}
+displays the data on a map. All four accept the same five keyword
+arguments, described in Table~\ref{tab:keywords}.
 
 \begin{table}[H]
 \centering
 \footnotesize
-\rev{\begin{tabular}{>{\ttfamily}l>{\raggedright\arraybackslash}p{7.4cm}>{\raggedright\arraybackslash}p{3.0cm}}
+\begin{tabular}{>{\ttfamily}l>{\raggedright\arraybackslash}p{7.4cm}>{\raggedright\arraybackslash}p{3.0cm}}
 \toprule
-\normalfont\textbf{Keyword} & \textbf{Value} & \textbf{Listed by} \\
+\normalfont\textbf{Keyword} & \textbf{Accepted values} & \textbf{Listed by} \\
 \midrule
 where & a location, a list of locations, or a grouping such as
-  \texttt{'G20'} or \texttt{'Western Europe'}
-  (Sections~\ref{sec:ex-timeseries} and~\ref{sec:ex-map})\rev{; a place by
-  its name, in any case, or its code (\texttt{'Essonne'} or \texttt{'91'})}
+  \texttt{'G20'} or \texttt{'Western Europe'} ; a place by
+  its name, in any case, or its code (\texttt{'Essonne'} or \texttt{'91'})
   & \texttt{listwhere()} \\
 which & one of the indicators of the selected resource
-  & \texttt{listwhich()}, \texttt{getwhichinfo()} \\
+  & \texttt{listwhich()} \\
 what & the value as published (\texttt{'current'}), or its day-to-day or
-  week-to-week difference (\texttt{'daily'}, \texttt{'weekly'};
-  Eq.~\ref{eq:derived}) & \texttt{listwhat()} \\
+  week-to-week difference (\texttt{'daily'}, \texttt{'weekly'}) & \texttt{listwhat()} \\
 when & a date (\texttt{'dd/mm/yyyy'}) or a period in slice-like notation
   (\texttt{'dd/mm/yyyy:dd/mm/yyyy'}), either bound being optional & -- \\
 option & a seven-day rolling mean (\texttt{'smooth7'}), the sum over the
-  selected locations (\texttt{'sumall'}), the removal of negative
+  selected locations (\texttt{'sumall'}), the backward redistribution of negative
   corrections (\texttt{'nonneg'}), or a normalisation by population, per
   1, $10^{2}$, $10^{3}$, $10^{4}$, $10^{5}$ or $10^{6}$ inhabitants
   (\texttt{'normalize:pop'}, \texttt{'normalize:pop100'},
   \texttt{'normalize:pop1k'}, \texttt{'normalize:pop10k'},
-  \texttt{'normalize:pop100k'}, \texttt{'normalize:pop1M'}), the factor
-  that replaces $10^{6}$ in Eq.~\ref{eq:derived} (Section~\ref{sec:ex-hist})
+  \texttt{'normalize:pop100k'}, \texttt{'normalize:pop1M'})
   & \texttt{listoption()} \\
 \bottomrule
-\end{tabular}}
-\caption{\rev{The five keywords of a query, and the functions that list the
-values each accepts for the selected resource.}}
+\end{tabular}
+\caption{Keyword arguments shared by all four query functions.
+The last column gives the function that lists the available values.}
 \label{tab:keywords}
 \end{table}
 
-\revnote{Proposition : la liste des mots-clés mise en tableau, avec les
-fonctions qui listent leurs valeurs, d'où un paragraphe « Discovering the
-vocabulary » plus court ; un tableau se lit mieux, et ne compte pas dans les
-4000 mots. L'option \texttt{nonneg}, absente du texte soumis, y est ajoutée
-(R4.3).}
 
-\revcutblock{\textbf{\rev{Derived quantities.}} \rev{Computations start from the
-cumulative series $C_t$ that providers publish, for one location on day $t$.
-A day a provider leaves empty\revcut{, such as the days between two weekly
-publications,} is interpolated linearly when the gap lasts 31 days at most,
-and otherwise takes the last published value, so that the daily count is
-zero over the gap and the whole change falls on the day publication resumes;
-a source of increments that skips the days without new counts has them
-counted as zero (Supplementary Material~S1); other quantities, such as
-hospital occupancy, keep their last value. Nothing is filled before the
-first published value. Then}
-[équation (1), inchangée]
-\rev{give \texttt{'daily'}, \texttt{'weekly'}, \texttt{'smooth7'}, and
-\texttt{'normalize:pop1M'} for a value $x$ summed over the selected locations
-$i$ of population $P_i$ (one location without \texttt{'sumall'})\rev{: the
-rate of a group is its count over its population, not a sum of rates. A
-location without a known population is left out of both, with a warning, and
-a location named twice, by itself and through a grouping, counts once}.
-\rev{$P_i$ is one population per location, at every date: for a country,
-Worldometer's 2026 figure, from the World Population Prospects
-2024~\cite{wpp2024}; below it, a census of 2001 to 2020, or an estimate of
-unstated year, in the six geographies that carry one (Supplementary
-Material~S3). A rate for 2021 thus uses a population about 5\% off that
-year's in the median country, and up to a fifth off where it changes
-fastest; the rates of one country at two levels rest on populations of
-different years (France: 2026 in \texttt{spfnational}, 2018 in
-\texttt{spf}).}
-\texttt{'smooth7'} replaces $C_t$ by $\bar{C}_t$ before any difference is
-taken: \texttt{what='daily', option='smooth7'} gives
-$\bar{C}_t-\bar{C}_{t-1}=w_t/7$, the mean of the seven daily values up to
-day~$t$. A value that would
-need days before the first one is left undefined. Negative differences,
-which corrections of past counts produce, are kept;
-\texttt{'nonneg'} redistributes them over the preceding days, keeping the
-cumulative total. \texttt{when} is applied last, so that a value does not
-depend on the period requested, and a date without any value is moved, with
-a warning, to the nearest date that has one.}}
-\textbf{\rev{Derived quantities.}} \rev{Computations start from the
-cumulative series $C_t$ a provider publishes for one location on day $t$. A
-gap of up to 31 days is interpolated linearly; beyond, the last value is
-carried forward, so that the whole change falls on the day publication
-resumes. Days skipped by a source of increments count as zero
-(Supplementary Material~S1); other quantities keep their last value, and nothing is filled before the first value. Then}
+
+
+\textbf{Derived quantities.} For each location and day $t$, pyvoa reads
+the cumulative count $C_t$ or constructs it by summing reported
+increments over time. The resource's JSON descriptor specifies which
+form the provider reports (Supplementary Material~S1).
+
+For gaps of up to 31 consecutive missing days in $C_t$, pyvoa
+interpolates linearly between the cumulative counts on either side.
+For longer gaps, it carries the last observed count forward, assigning
+the entire change to the day reporting resumes. Values before the first
+observation remain undefined.
+
+The daily change $d_t$, weekly change $w_t$ and seven-day rolling mean
+$\bar{C}_t$ are computed for each location. For a group of locations,
+$r_t$ is the rate per million inhabitants.
 \begin{equation}
-\revcolor d_t = C_t - C_{t-1}, \quad w_t = C_t - C_{t-7}, \quad
+\revcolor
+d_t = C_t - C_{t-1}, \quad
+w_t = C_t - C_{t-7}, \quad
 \bar{C}_t = \frac{1}{7}\sum_{k=0}^{6} C_{t-k}, \quad
-r_t = 10^{6}\,\frac{\sum_i x_{i,t}}{\sum_i P_i},
+r_t = 10^{6}\,\frac{\sum_i x_{i,t}}{\sum_i P_i}.
 \label{eq:derived}
 \end{equation}
-\rev{give \texttt{'daily'}, \texttt{'weekly'}, \texttt{'smooth7'} and
-\texttt{'normalize:pop1M'} for a value $x$ summed, with \texttt{'sumall'}, over the selected locations
-$i$ of population $P_i$: the rate of a group is its count over its population,
-not a sum of rates; a location without a known population is left out of both,
-with a warning, and a location named twice, by itself and through a
-grouping, counts once. $P_i$ is one fixed population per
-location: for a country, Worldometer's 2026 figure, from the
-World Population Prospects 2024~\cite{wpp2024}; below it, where known, a census of 2001 to
-2020 or an estimate of unstated year (Supplementary Material~S3). A rate for
-2021 thus uses a population about 5\% off that year's in the median country,
-and up to a fifth off where it changes fastest; the rates of one country
-at two levels may rest on populations of different years (France: 2026 in
-\texttt{spfnational}, 2018 in \texttt{spf}). \texttt{'smooth7'} is applied
-before any difference: \texttt{what='daily', option='smooth7'} gives $w_t/7$.
-A value needing days before the first is left undefined. Negative
-differences, from corrections of past counts, are kept; \texttt{'nonneg'}
-redistributes them over the preceding days, keeping the total. \texttt{when}
-is applied last, so that no value depends on the period requested; a
-requested date without values is replaced, with a warning, by the nearest
-one that has some.}
 
-\revnote{Grandeurs dérivées (A4.1, A4.2 ; R2.4, R3.4, R4.3, R6.5) :
-définitions, ordre des opérations, jours manquants, bords de série, valeurs
-négatives, conformes au code de la branche \texttt{revision-softx}
-(commits \texttt{ca8ee0c}, \texttt{6f39be0} ; date sans valeur ramenée à la
-plus proche : \texttt{3e44f0c}). \texttt{smooth7} puis \texttt{daily} :
-vérifié sur \texttt{owid}, France, que la sortie égale la différence des
-moyennes mobiles, la moyenne mobile des valeurs quotidiennes et
-\texttt{weekly}/7 (4 décembre). Les équations ne comptent pas dans les 4000
-mots.}
-\revnote{Populations (A5.1 ; R2.7, R3.8, R4.4), 5 décembre : un dénominateur
-fixe par lieu, quelle que soit la date (\texttt{normbypop}, une population
-par lieu). Sources et années relues sur les copies archivées (S3). Écart
-entre 2021 et 2026 calculé sur la page Worldometer archivée, aux taux de
-croissance annuels qu'elle donne, sur cinq ans : écart absolu médian 4,7~\%,
-9e décile 13,4~\%, au plus 19,2~\% (234 pays et territoires). Seules six
-géographies portent une population infranationale (France, États-Unis, OMS
-Europe, Grèce, Japon, RDC).}
+\rev{The first three expressions correspond to \texttt{'daily'},
+\texttt{'weekly'} and \texttt{'smooth7'}, respectively. Smoothing
+precedes differencing, so \texttt{what='daily', option='smooth7'}
+returns $w_t/7$, the mean of the last seven daily changes. Results
+that require values before the first observation remain undefined.
+pyvoa retains negative differences due to retrospective corrections
+unless \texttt{'nonneg'} is selected. This option redistributes the
+corrections over preceding days while preserving the total.}
+
+\rev{With \texttt{'sumall'} and \texttt{'normalize:pop1M'}, pyvoa
+computes $r_t$ by summing the counts $x_{i,t}$ and populations $P_i$
+over the same locations. Each location counts once, even if selected
+both individually and through a group. If a population is unknown,
+pyvoa excludes the location from both sums and issues a warning.}
+
+\rev{Each $P_i$ is fixed over time. For countries, pyvoa uses
+Worldometer's 2026 figures, based on the \emph{World Population
+Prospects 2024}~\cite{wpp2024}. Where available, subnational figures
+come from censuses conducted between 2001 and 2020 or from estimates
+of unspecified year (Supplementary Material~S3). For rates computed
+for 2021, the population used differs from the 2021 population by
+about 5\% in the median country and by up to 20\% in countries with
+the fastest population change. National and subnational rates may
+also use different reference years. For France, \texttt{spfnational}
+uses 2026 populations and \texttt{spf} uses 2018 populations.}
+
+\rev{pyvoa applies \texttt{when} last, so the requested date range
+does not affect the computed values. If no data are available for a
+requested date, pyvoa uses the nearest date with data and issues a
+warning.}
 
 
 \revcutblock{\textbf{Outputs.} \texttt{get()} returns a table with one row per date and
