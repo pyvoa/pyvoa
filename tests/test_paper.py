@@ -153,16 +153,16 @@ def test_database_count_matches_the_catalogue(body: str) -> None:
             )
 
 
-def test_the_catalogue_table_is_the_output_of_listwhom(
-    tex: str, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    """The rows of the catalogue table are pf.listwhom(detailed=True).
+def test_the_catalogue_of_s2_is_the_output_of_listwhom(monkeypatch: pytest.MonkeyPatch) -> None:
+    """The catalogue of S2 is pf.listwhom(detailed=True), with the README's periods.
 
     Reviewers 2 and 4 of the SoftwareX revision ask for the provider, the
     licence and the availability of every data resource (R2.2, R4.10): the
-    table shows what the API returns, written by ``make -C paper catalogue``,
-    so that it cannot drift from the descriptors. The paper job of the CI
-    installs pytest alone: the test is skipped there, and runs in the others.
+    catalogue of Supplementary Material S2 shows what the API returns, with
+    the period the README of the release gives each, written by ``make -C
+    paper catalogue``, so that it cannot drift from the descriptors. The paper
+    job of the CI installs pytest alone: the test is skipped there, and runs
+    in the others.
     """
     pytest.importorskip("pandas")
     import pyvoa.front as pf
@@ -170,9 +170,12 @@ def test_the_catalogue_table_is_the_output_of_listwhom(
     monkeypatch.syspath_prepend(str(ROOT / "paper"))
     import catalogue
 
-    assert catalogue.block(tex) == catalogue.rows(pf.listwhom(detailed=True)), (
-        "the catalogue table differs from pf.listwhom(detailed=True): "
+    assert catalogue.read() == catalogue.rows(pf.listwhom(detailed=True)), (
+        "S2-catalogue.csv differs from pf.listwhom(detailed=True) or the README: "
         "run make -C paper catalogue"
+    )
+    assert set(catalogue.RESOLUTION) <= {r["resource"] for r in catalogue.read()}, (
+        "catalogue.RESOLUTION names a resource pyvoa does not ship"
     )
 
 

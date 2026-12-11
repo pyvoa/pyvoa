@@ -27,7 +27,6 @@
 \usepackage{xcolor}
 \usepackage{booktabs}
 \usepackage{float}        % [H]: Fig. 1 stays where it is called, cuts shown or not
-\usepackage{rotating}     % sidewaystable: the catalogue of the data resources
 \usepackage{array}        % ragged-right paragraph columns of the metadata tables
 \usepackage{xurl}         % a URL may break anywhere, so it never sticks out of a line
 \usepackage{etoolbox}
@@ -283,8 +282,8 @@ mise en forme commune des données, \emph{normalisation} la seule division
 par la population ; \emph{data resource} reste le terme du texte, la note de
 la section~2.1.1 le relie à \emph{database} (le code) et \emph{dataset}
 (les fichiers d'un fournisseur). Relecture de forme du 9 décembre (étape~18) :
-sigles restants définis (PyPI, URL, NUTS, INSEE, HTTPS, RKI ; ceux du
-Tableau~3 dans sa note ; DOI dès sa première occurrence), HTML retiré, CSV
+sigles restants définis (PyPI, URL, NUTS, INSEE, HTTPS, RKI ; ceux des
+fournisseurs dans S2, avec le catalogue, depuis le 11 décembre ; DOI dès sa première occurrence), HTML retiré, CSV
 retiré de la Fig.~1 ; \emph{geographic layer} partout ; 23 en chiffres
 (sauf en section~4, repris à part) ; réf.~G20 : la révision Wikipédia dont
 pyvoa tient les membres (S3), non plus l'OCDE. Réduction à 4000 mots
@@ -445,7 +444,7 @@ Architecture of pyvoa in four stages: acquisition, storage
 \textbf{Curation (manual).} Anyone can add a data resource locally by
 writing a JSON descriptor without writing any Python code.
 For data security, only the pyvoa maintainers can add data files to the
-project's official Zenodo archive~[22].
+project's official Zenodo archive~\cite{zenodo_pyvoa}.
 
 The descriptor specifies where to find the archived files
 (\texttt{urldata}) or the provider's live data (\texttt{urlparent}),
@@ -453,96 +452,11 @@ how to read them and how to map the provider's column names to pyvoa's
 vocabulary. It also records the geographic resolution, the territory's
 ISO~3166-1 alpha-3 code, the disease, the provider and the licence
 governing data reuse (Supplementary Material~S1). The software itself
-is distributed under the MIT licence. Of the 23 resources in Table~3,
+is distributed under the MIT licence. Of the 23 resources, which
+\texttt{pf.listwhom(detailed=True)} lists and Supplementary Material~S2
+gives with their coverage, licence, period and temporal resolution,
 19 can be read from both Zenodo and the provider, three only from Zenodo
 and one only from its provider.
-
-It also declares the disease, the provider and
-the licence governing the reuse of the data, distinct from pyvoa's MIT licence.
-Table~\ref{tab:catalogue} lists the 23 data resources: 19 can currently be read from both locations, 3 from
-the archive only and 1 from its provider only.
-
-
-\begin{sidewaystable}
-\centering
-\scriptsize
-\setlength{\tabcolsep}{4pt}
-\rev{\begin{tabular}{l>{\raggedright\arraybackslash}p{2.6cm}>{\raggedright\arraybackslash}p{5.6cm}l>{\raggedright\arraybackslash}p{4.6cm}l}
-\toprule
-\textbf{Key} & \textbf{Disease} & \textbf{Provider} &
-\textbf{Coverage}\textsuperscript{a} & \textbf{Licence} &
-\textbf{Availability}\textsuperscript{b} \\
-\midrule
-% catalogue: rows written by catalogue.py from pf.listwhom(detailed=True)
-\texttt{covid19india} & COVID-19 & covid19india.org & IND, region & CC BY 4.0 & archive and live \\
-\texttt{covidtracking} & COVID-19 & The COVID Tracking Project & USA, subregion & CC BY 4.0 & archive and live \\
-\texttt{dgs} & COVID-19 & Direção-Geral da Saúde, via DSSG Portugal & PRT, region & GPL-3.0 (DSSG compilation; DGS data without a published licence) & archive and live \\
-\texttt{dpc} & COVID-19 & Dipartimento della Protezione Civile & ITA, region & CC BY 4.0 & archive and live \\
-\texttt{ebolardc} & Ebola disease (Bundibugyo virus) & Institut National de Santé Publique, via INRB/UMIE & COD, subregion & INSP terms: attribution and permission required before republication & live only \\
-\texttt{escovid19data} & COVID-19 & escovid19data & ESP, subregion & CC BY 4.0 & archive and live \\
-\texttt{europa} & COVID-19 & European Commission, Joint Research Centre & WLD, country & CC BY 4.0 & archive and live \\
-\texttt{govcy} & COVID-19 & Government of Cyprus & CYP, country & CC BY 4.0 & archive and live \\
-\texttt{imed} & COVID-19 & iMEdD Lab & GRC, subregion & CC BY-NC 4.0 & archive and live \\
-\texttt{jhu} & COVID-19 & Johns Hopkins University CSSE & WLD, country & CC BY 4.0 & archive and live \\
-\texttt{jhu-usa} & COVID-19 & Johns Hopkins University CSSE & USA, subregion & CC BY 4.0 & archive and live \\
-\texttt{jpnmhlw} & COVID-19 & Ministry of Health, Labour and Welfare & JPN, subregion & CC BY 4.0 (via Public Data License 1.0) & archive and live \\
-\texttt{measles-usa} & measles & Johns Hopkins University Measles Tracking Team & USA, subregion & CC BY 4.0 & archive and live \\
-\texttt{minciencia} & COVID-19 & Ministerio de Ciencia, Tecnología, Conocimiento e Innovación & CHL, subregion & CC0 1.0 & archive only \\
-\texttt{moh} & COVID-19 & Ministry of Health & MYS, subregion & Open Data 1.0 Government of Malaysia & archive only \\
-\texttt{mpoxgh} & mpox & Global.health, via Our World in Data & WLD, country & CC BY 4.0 & archive and live \\
-\texttt{owid} & COVID-19 & Our World in Data & WLD, country & CC BY 4.0 & archive and live \\
-\texttt{phe} & COVID-19 & Public Health England / UKHSA & GBR, subregion & OGL v3.0 & archive only \\
-\texttt{rki} & COVID-19 & Robert Koch Institute, via covid-19-germany-gae (J.-P. Gehrcke) & DEU, subregion & dl-de/by-2-0 & archive and live \\
-\texttt{sciensano} & COVID-19 & Sciensano & BEL, region & CC0 1.0 & archive and live \\
-\texttt{spf} & COVID-19 & Santé publique France & FRA, subregion & Licence Ouverte / Etalab 2.0 & archive and live \\
-\texttt{spfnational} & COVID-19 & Santé publique France & FRA, country & Licence Ouverte / Etalab 2.0 & archive and live \\
-\texttt{sumeau} & COVID-19 (SARS-CoV-2 in wastewater) & Santé publique France (SUM'Eau) & FRA, country & Licence Ouverte / Etalab 2.0 & archive and live \\
-% end of catalogue
-\bottomrule
-\end{tabular}}
-
-\smallskip
-\begin{minipage}{\linewidth}
-\revcutfloat{\rev{\textsuperscript{a}~ISO~3166-1 alpha-3 code of the territory, WLD for
-the world, and the finest geographic level of the data.
-\textsuperscript{b}~Archive only: \texttt{minciencia}, \texttt{moh} and
-\texttt{phe}, whose providers withdrew all or part of the files; live only:
-\texttt{ebolardc}, whose publisher asks to be consulted before any
-republication.\\
-Records are daily, except weekly ones (\texttt{dgs}, \texttt{mpoxgh},
-\texttt{sumeau}, the test counts of \texttt{spf}, and the cases, deaths and
-excess mortality of \texttt{owid}, whose cases and deaths are given daily but
-change on Sundays only) and irregular ones: \texttt{measles-usa} and the
-reproduction number of \texttt{spf}, about weekly, and \texttt{minciencia},
-twice a week.\\
-DGS: Direção-Geral da Saúde; DSSG: Data Science for Social Good;
-INRB/UMIE: modelling unit of the Institut National de
-Recherche Biomédicale; INSP: Institut National de Santé Publique;
-UKHSA: UK Health Security Agency; SUM'Eau: French wastewater
-surveillance network.}}\rev{\textsuperscript{a}~ISO~3166-1 alpha-3 code (WLD: world) and finest
-geographic level. \textsuperscript{b}~Archive only: files withdrawn; live only:
-republication needs the publisher's consent.\\
-Records are daily, except weekly (\texttt{dgs}, \texttt{mpoxgh},
-\texttt{sumeau}; tests of \texttt{spf}; cases, deaths and excess mortality of
-\texttt{owid}) and irregular ones (\texttt{measles-usa} and the reproduction
-number of \texttt{spf}, about weekly; \texttt{minciencia}, twice a week).\\
-DGS: Direção-Geral da Saúde; DSSG: Data Science for Social Good; INRB/UMIE:
-modelling unit of the Institut National de Recherche Biomédicale; INSP:
-Institut National de Santé Publique; UKHSA: UK Health Security Agency;
-SUM'Eau: French wastewater surveillance network.}
-\end{minipage}
-\caption{\rev{The data resources of pyvoa at release~1.1.0, as
-\texttt{pf.listwhom(detailed=True)} returns them; the repository README of the
-release gives the period each covers~\cite{pyvoa_github}.}}
-\revcutfloat{\rev{The data resources of pyvoa, as
-\texttt{pf.listwhom(detailed=True)} returns them at release~1.1.0; the
-repository README of the same release gives the period each
-covers~\cite{pyvoa_github}, and \texttt{pf.listwhich()} the indicators of
-the resource selected.}}
-\label{tab:catalogue}
-\end{sidewaystable}
-
-
 
 \revcutblock{\textbf{Preprocessing (automatic).} When a data resource is loaded,
 \texttt{MetaInfo} and \texttt{DataParser} read its descriptor, fetch the data

@@ -1,0 +1,24 @@
+resource,disease,provider,iso3,granularity,licence,availability,period,resolution
+covid19india,COVID-19,covid19india.org,IND,region,CC BY 4.0,archive and live,2020-01-30 – 2021-06-01,daily
+covidtracking,COVID-19,The COVID Tracking Project,USA,subregion,CC BY 4.0,archive and live,2020-01-14 – 2021-03-07,daily
+dgs,COVID-19,"Direção-Geral da Saúde, via DSSG Portugal",PRT,region,GPL-3.0 (DSSG compilation; DGS data without a published licence),archive and live,2020-11-11 – 2022-03-03,weekly
+dpc,COVID-19,Dipartimento della Protezione Civile,ITA,region,CC BY 4.0,archive and live,2020-02-24 – 2025-01-08,daily
+ebolardc,Ebola disease (Bundibugyo virus),"Institut National de Santé Publique, via INRB/UMIE",COD,subregion,INSP terms: attribution and permission required before republication,live only,from 2026-05-14 (live),daily
+escovid19data,COVID-19,escovid19data,ESP,subregion,CC BY 4.0,archive and live,2020-02-09 – 2023-07-02,daily
+europa,COVID-19,"European Commission, Joint Research Centre",WLD,country,CC BY 4.0,archive and live,2020-01-03 – 2023-05-03,daily
+govcy,COVID-19,Government of Cyprus,CYP,country,CC BY 4.0,archive and live,2020-03-09 – 2022-04-14,daily
+imed,COVID-19,iMEdD Lab,GRC,subregion,CC BY-NC 4.0,archive and live,2020-02-26 – 2022-12-20,daily
+jhu,COVID-19,Johns Hopkins University CSSE,WLD,country,CC BY 4.0,archive and live,2020-01-22 – 2023-03-09,daily
+jhu-usa,COVID-19,Johns Hopkins University CSSE,USA,subregion,CC BY 4.0,archive and live,2020-01-22 – 2023-03-09,daily
+jpnmhlw,COVID-19,"Ministry of Health, Labour and Welfare",JPN,subregion,CC BY 4.0 (via Public Data License 1.0),archive and live,2020-05-09 – 2023-05-09,daily
+measles-usa,measles,Johns Hopkins University Measles Tracking Team,USA,subregion,CC BY 4.0,archive and live,2025-01-16 – 2026-10-02,"irregular, about weekly"
+minciencia,COVID-19,"Ministerio de Ciencia, Tecnología, Conocimiento e Innovación",CHL,subregion,CC0 1.0,archive only,2020-03-30 – 2021-01-08,"irregular, twice a week"
+moh,COVID-19,Ministry of Health,MYS,subregion,Open Data 1.0 Government of Malaysia,archive only,2020-01-25 – 2025-05-31,daily
+mpoxgh,mpox,"Global.health, via Our World in Data",WLD,country,CC BY 4.0,archive and live,2022-05-01 – 2026-04-30,weekly
+owid,COVID-19,Our World in Data,WLD,country,CC BY 4.0,archive and live,2020-01-01 – 2024-08-14,"daily; cases, deaths and excess mortality weekly (cases and deaths given daily, changing on Sundays only)"
+phe,COVID-19,Public Health England / UKHSA,GBR,subregion,OGL v3.0,archive only,2020-01-30 – 2023-11-22,daily
+rki,COVID-19,"Robert Koch Institute, via covid-19-germany-gae (J.-P. Gehrcke)",DEU,subregion,dl-de/by-2-0,archive and live,2020-03-02 – 2023-01-26,daily
+sciensano,COVID-19,Sciensano,BEL,region,CC0 1.0,archive and live,2020-03-01 – 2025-04-30,daily
+spf,COVID-19,Santé publique France,FRA,subregion,Licence Ouverte / Etalab 2.0,archive and live,2020-03-18 – 2023-07-10,"daily; tests weekly, reproduction number irregular, about weekly"
+spfnational,COVID-19,Santé publique France,FRA,country,Licence Ouverte / Etalab 2.0,archive and live,2020-03-18 – 2023-06-30,daily
+sumeau,COVID-19 (SARS-CoV-2 in wastewater),Santé publique France (SUM'Eau),FRA,country,Licence Ouverte / Etalab 2.0,archive and live,2022-08-01 – 2026-10-12,weekly
