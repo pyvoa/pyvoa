@@ -742,14 +742,11 @@ required it to pass the test suite described above.
 \label{sec:limitations}
 
 pyvoa provides data infrastructure for accessing, standardising and
-visualising epidemiological data. \revcut{Its pandas output serves as input
-to specialised tools for statistical inference, machine learning,
-forecasting and epidemiological surveillance.}
-\rev{Its pandas output serves as input
+visualising epidemiological data. Its pandas output serves as input
 to specialised tools for statistical inference, machine learning,
 forecasting~\cite{cramer2022hub,sherratt2023} and epidemiological
 surveillance. These tools, not pyvoa, correct reporting delays and
-revisions~\cite{wolffram2023,reinhart2021}.}
+revisions~\cite{wolffram2023,reinhart2021}.
 
 
 With 20 of its 23 resources covering COVID-19, the catalogue reflects pyvoa's origins in the pandemic. Users can add resources
@@ -994,31 +991,19 @@ wastewater signal with hospital admissions one week later.}
 
 
 
-\textbf{Data archive and reproducibility.} The JHU series
-(Section~\ref{sec:ex-map}) and the Chilean data
-(Section~\ref{sec:motivation}) are no longer available from their
-providers. Both remain accessible from the Zenodo archive with a single call
-to \texttt{pf.setwhom('jhu')} or \texttt{pf.setwhom('minciencia')},
-respectively. Rerunning the same query on the same archived files with
-the same pyvoa release and dependency versions reproduces the numerical
-results (Section~\ref{sec:architecture}).
+\textbf{Data archive and reproducibility.} Although the original provider
+no longer distributes the Chilean dataset (Section~\ref{sec:motivation}),
+users can still retrieve it from the Zenodo archive with a single call
+to \texttt{pf.setwhom('minciencia')}. For any archived resource, rerunning
+a query on the same files with the same pyvoa release and dependency
+versions reproduces the original numerical results
+(Section~\ref{sec:architecture}).
 
 
 % \rev{\textbf{Downstream use.} Standardised and archived series are what forecasting and nowcasting efforts build on and are evaluated against~\cite{cramer2022hub,sherratt2023}, while reporting delays and later revisions remain for such models to correct~\cite{wolffram2023,reinhart2021}.}
 
 
-\revcutblock{\textbf{Teaching and outreach.} pyvoa has been used since 2020 in a\rev{ master's teacher-training course in} physics
-and data analysis\revdel{ course} at Université Paris Cité, and was designed with this
-use in mind: a complete figure takes a few lines, and every accepted value\rev{, dates aside,}
-can be listed at run time. Students thus work with real data, heterogeneous
-and incomplete, from the first session rather than with a cleaned teaching
-set. Since \texttt{get()} returns a pandas frame, they can then move from a
-first figure to an analysis of their own without changing tool. The same
-features make pyvoa accessible to the general public, to science journalists
-and to researchers from other disciplines. It was presented in Paris, under its earlier name PyCoA, at the Salon Culture et Jeux Mathématiques\rev{, whose stand about ten secondary-school classes visited in 2023,} and at the Fête de la Science from 2021 to 2023\rev{, and in a master class for secondary-school students at the Institut Henri-Poincaré in April 2023}.}
-
-
-\textbf{Teaching and outreach.} Since 2022, students in a master's
+\textbf{Teaching and outreach.} Since 2020, students in a master's
 teacher-training course in physics and data analysis at Université Paris
 Cité have used pyvoa to explore real, incomplete datasets from their
 first session. They can list the available query values (except dates)
@@ -1043,28 +1028,6 @@ the Institut Henri Poincaré in April 2023.
 
 % https://fetedelascience-scolaires.sorbonne-universite.fr/home/actions/VoirFicheAction/2749
 
-\revcutblock{\textbf{Adoption.} Under its earlier name, PyCoA, the software was featured
-by the \rev{modelling platform of the French National Centre for Scientific
-Research (CNRS), MODCOV19}\revdel{CNRS MODCOV19 modelling platform}~\cite{modcov19}. Its data.gouv.fr
-page, which lists pyvoa as a reuse of French public data, has been viewed
-more than 6\,000 times since July 2022~\cite{datagouv_pyvoa}.
-Since its first release on PyPI in December 2024\rev{ and up to
-12~November 2026},
-it has been installed about 420 times with pip or uv outside
-continuous-integration environments, according to the public PyPI download
-logs (\texttt{bigquery-public-data.pypi.file\_downloads}); mirrors and other
-automated clients, which account for most of the \revdel{10\,122}\rev{10\,132} recorded downloads,
-are excluded. This is a lower bound, since installations from the GitHub
-sources are not recorded.\revdel{ Over the same period, COVID19Py~\cite{covid19py},
-released in 2020, recorded about 1\,600 such installations.}}
-\textbf{Adoption.} \rev{As PyCoA, the software was featured by MODCOV19, the
-modelling platform of the French National Centre for Scientific Research
-(CNRS)~\cite{modcov19}, and its data.gouv.fr page has been viewed more than
-6\,000 times since July 2022~\cite{datagouv_pyvoa}. From December 2024 to
-12~November 2026, pyvoa was installed about 420 times from PyPI by pip or uv
-outside continuous integration; this is
-a lower bound, installations from GitHub being unrecorded.}
-
 \textbf{Adoption.} As PyCoA, the software was
 featured by MODCOV19, the modelling platform of the French National
 Centre for Scientific Research (CNRS)~\cite{modcov19}. Its data.gouv.fr
@@ -1082,31 +1045,20 @@ installations directly from GitHub.
 \section{Conclusions}
 \label{sec:conclusions}
 
-\revcutblock{pyvoa brings \revdel{twenty-three}\rev{23} epidemiological data resources, from global
-aggregators to national agencies, under one Python interface. Each resource
-is described by a JSON file, \revdel{normalised}\rev{standardised} into a common table and placed on a
-shared geography, so that series from different providers can be \revdel{compared
-directly}\rev{put side by side without source-specific code}.
-\revnote{« Compared directly » retiré : comparabilité technique, non
-épidémiologique (A7.1 ; R3.2, R4.1).} Resources with a Zenodo mirror remain available after their
-provider stops publishing, and analyses based on them can be run again
-unchanged. 
 
-The pandemic's open data are now a historical record, and an increasingly
-fragile one, while the diseases that followed produce their own. Future work
-follows from this: extending the catalogue to further diseases, refining the
-sub-national geography\rev{, letting boundaries and groupings follow their
-changes over time}, and archiving new resources before they disappear.
-Contributions, in particular new resource descriptors, are welcome through
-the repository~\cite{pyvoa_github}, which documents the procedure.}
-\rev{pyvoa brings 23 epidemiological data resources under one Python
-interface, standardised into a common table on a shared geography, so that
-series from different providers can be put side by side without
-source-specific code; those with a Zenodo mirror remain available once withdrawn.
-Future work includes further diseases, time-varying boundaries and groupings,
-and new resources archived before they disappear.
-Contributions, in particular new descriptors, are welcome through the
-repository~\cite{pyvoa_github}, which documents the procedure.}
+Developed during the COVID-19 pandemic, pyvoa is a Python library for
+accessing and exploring epidemiological time series from multiple
+providers. These series become part of the historical record of an
+outbreak. Reusing them years later requires access to the data and
+knowledge of the geographic units they described at the time.
+
+As we extend pyvoa to other diseases, our priorities are to archive
+sources while they are still available and to track changes in
+administrative boundaries and group membership over time. We welcome
+contributions of new resource descriptors through the project
+repository~\cite{pyvoa_github}.
+
+
 %% ============================================================================
 %%  DECLARATIONS
 %% ============================================================================
@@ -1126,44 +1078,31 @@ in this paper.
 \section*{Acknowledgements}
 \label{sec:acknowledgements}
 
-\revnote{Financement (A11.2, 9 décembre) : un seul financement, déclaré
-comme tel dans Editorial Manager (ANR, ANR-18-IDEX-0001) : des crédits IdEx
-« Université Paris Cité 2022 » attribués par l'Institut Covid-19 Ad Memoriam
-au projet ADOCO (notification secondaire de crédits IdEx du 1er mars 2023).
-La phrase soumise en faisait deux financements ; elle est récrite comme un
-seul, et garde les trois mentions qu'impose la notification : le soutien de
-l'IdEx « Université Paris Cité 2022 », celui de l'Institut Covid-19 Ad
-Memoriam, et les Investissements d'avenir avec la référence
-ANR-18-IDEX-0001. Même phrase dans \texttt{AUTHORS}, le README et
-\texttt{.zenodo.json}.}
 
 The project originated at the Data Against COVID-19 hackathon (April 2020).
 The authors thank the CNRS MODCOV19 platform, and CNRS/\allowbreak IN2P3, Université Paris
 Cité and Sorbonne Université for institutional support.
 
-\revdel{Funding: This work was supported by the IdEx « Université Paris Cité 2022 »,
-funded by the French State under the « Investissements d'avenir » programme
-[grant number ANR-18-IDEX-0001]; and by the « Institut Covid-19 Ad Memoriam »
-of Université Paris Cité.}
-\rev{Funding: This work was supported by the ``Institut Covid-19 Ad Memoriam''
+
+Funding: This work was supported by the ``Institut Covid-19 Ad Memoriam''
 of Université Paris Cité, through credits from the
 IdEx ``Université Paris Cité 2022'', funded by the French State under the
 ``Investissements d'avenir'' programme [grant number ANR-18-IDEX-0001], for the ADOCO project
 (Analysing COVID-19 data), whose aims were to consolidate the software and
 its documentation, to preserve the open data it reads, to prepare teaching
-material for the public, and to publish this work.} The funders had no role in the design of the
+material for the public, and to publish this work. The funders had no role in the design of the
 software, the writing of the article or the decision to submit it for
 publication.
 
 \section*{Declaration of generative AI and AI-assisted technologies in the manuscript preparation process}
 
 During the preparation of this work the authors used Claude Code (Anthropic) in order to check the consistency of the manuscript with
-the software it describes (\revdel{database counts}\rev{counts of data resources}, code listings and the output they
-produce, metadata), \rev{to compile the Supplementary Materials (the scripts
+the software it describes (counts of data resources, code listings and the output they
+produce, metadata), to compile the Supplementary Materials (the scripts
 that compute the comparisons with the sources, the matching of locations,
 the timings and the test reports, and the inventories of resources,
 archived files, geographic vintages and groupings), which the tests check
-against the code and the data,} and to edit parts of the text, and ChatGPT (OpenAI) in order
+against the code and the data, and to edit parts of the text, and ChatGPT (OpenAI) in order
 to improve the English phrasing. After using these tools, the authors reviewed
 and edited the content as needed and take full responsibility for the content
 of the published article. The use of generative AI in developing the software
