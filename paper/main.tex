@@ -541,11 +541,21 @@ next request after about three hours have elapsed. pyvoa also caches the
 parsed resource for each mode, so \texttt{pf.setwhom(reload=False)} can
 reuse it without downloading or parsing the files again.
 
-\textbf{One query grammar.} pyvoa provides four query functions:
-\texttt{get()} returns the requested data as a table, \texttt{plot()}
-draws time series, \texttt{hist()} produces histograms and \texttt{map()}
-displays the data on a map. All four accept the same five keyword
-arguments, described in Table~\ref{tab:keywords}.
+\textbf{One query grammar.} pyvoa provides four query functions.
+\texttt{get()} returns a GeoPandas \texttt{GeoDataFrame} or a pandas
+\texttt{DataFrame}, with one row per date and location. \texttt{plot()}
+draws time series and can display one curve per year to compare seasonal
+patterns. \texttt{hist()} produces bar charts, histograms or pie charts,
+and \texttt{map()} draws choropleth maps. Charts use
+Matplotlib~\cite{hunter2007} or Bokeh~\cite{bokeh}. With Bokeh,
+\texttt{pf.savefig()} saves the chart as an interactive web page.
+
+All four functions accept the same five keyword arguments
+(Table~\ref{tab:keywords}). Together with \texttt{listwhom()} and
+\texttt{whattodo()}, the lookup functions in the table let users explore
+the available resources and query options independently, a feature used
+in teaching (Section~\ref{sec:impact}).
+
 
 \begin{table}[H]
 \centering
@@ -590,14 +600,12 @@ form the provider reports (Supplementary Material~S1).
 For gaps of up to 31 consecutive missing days in $C_t$, pyvoa
 interpolates linearly between the cumulative counts on either side.
 For longer gaps, it carries the last observed count forward, assigning
-the entire change to the day reporting resumes. Values before the first
-observation remain undefined.
+the entire change to the day reporting resumes. Values before a location's first observation stay undefined; after its last, that value is kept.
 
 The daily change $d_t$, weekly change $w_t$ and seven-day rolling mean
 $\bar{C}_t$ are computed for each location. For a group of locations,
 $r_t$ is the rate per million inhabitants.
 \begin{equation}
-\revcolor
 d_t = C_t - C_{t-1}, \quad
 w_t = C_t - C_{t-7}, \quad
 \bar{C}_t = \frac{1}{7}\sum_{k=0}^{6} C_{t-k}, \quad
@@ -605,22 +613,22 @@ r_t = 10^{6}\,\frac{\sum_i x_{i,t}}{\sum_i P_i}.
 \label{eq:derived}
 \end{equation}
 
-\rev{The first three expressions correspond to \texttt{'daily'},
+The first three expressions correspond to \texttt{'daily'},
 \texttt{'weekly'} and \texttt{'smooth7'}, respectively. Smoothing
 precedes differencing, so \texttt{what='daily', option='smooth7'}
 returns $w_t/7$, the mean of the last seven daily changes. Results
 that require values before the first observation remain undefined.
 pyvoa retains negative differences due to retrospective corrections
 unless \texttt{'nonneg'} is selected. This option redistributes the
-corrections over preceding days while preserving the total.}
+corrections over preceding days while preserving the total.
 
-\rev{With \texttt{'sumall'} and \texttt{'normalize:pop1M'}, pyvoa
+With \texttt{'sumall'} and \texttt{'normalize:pop1M'}, pyvoa
 computes $r_t$ by summing the counts $x_{i,t}$ and populations $P_i$
 over the same locations. Each location counts once, even if selected
 both individually and through a group. If a population is unknown,
-pyvoa excludes the location from both sums and issues a warning.}
+pyvoa excludes the location from both sums and issues a warning.
 
-\rev{Each $P_i$ is fixed over time. For countries, pyvoa uses
+Each $P_i$ is fixed over time. For countries, pyvoa uses
 Worldometer's 2026 figures, based on the \emph{World Population
 Prospects 2024}~\cite{wpp2024}. Where available, subnational figures
 come from censuses conducted between 2001 and 2020 or from estimates
@@ -629,58 +637,14 @@ for 2021, the population used differs from the 2021 population by
 about 5\% in the median country and by up to 20\% in countries with
 the fastest population change. National and subnational rates may
 also use different reference years. For France, \texttt{spfnational}
-uses 2026 populations and \texttt{spf} uses 2018 populations.}
+uses 2026 populations and \texttt{spf} uses 2018 populations.
 
-\rev{pyvoa applies \texttt{when} last, so the requested date range
+pyvoa applies \texttt{when} last, so the requested date range
 does not affect the computed values. If no data are available for a
 requested date, pyvoa uses the nearest date with data and issues a
-warning.}
+warning.
 
 
-\revcutblock{\textbf{Outputs.} \texttt{get()} returns a table with one row per date and
-location: by default a geopandas \texttt{GeoDataFrame}, which carries the
-geometry of each location, or on request a plain pandas \texttt{DataFrame}
-(Section~\ref{sec:ex-hist}). Both are ordinary pandas objects, so further
-analysis and export rely on the usual pandas methods. The same rows can also
-be returned, without geometry, as a list, a dictionary or a NumPy array.
-
-\textbf{Charts.} Charts are drawn with matplotlib~\cite{hunter2007} or
-bokeh~\cite{bokeh}, both installed with the package and chosen with
-\texttt{pf.setvis()}. \texttt{plot()} draws an indicator against time
-(Section~\ref{sec:ex-timeseries}), two indicators against each other, or one
-curve per year over the calendar, so that seasons can be compared; \texttt{hist()} draws bar charts comparing locations (Section~\ref{sec:ex-hist}), histograms of the values, or pie
-charts (Section~\ref{sec:ex-beyond}); \texttt{map()} draws choropleth maps
-(Section~\ref{sec:ex-map}), on an equal-area projection with matplotlib.
-Titles and \rev{the legends of the series}\revdel{legends} are the same with both backends. With matplotlib,
-\texttt{pf.savefig()} writes an image file; with bokeh, it writes an
-interactive \revdel{HTML}\rev{web} page, in which maps, bar charts and pie charts can carry a
-date slider.
-
-
-\textbf{Discovering the vocabulary.} \revdelblock{Each keyword has a function, named after
-it, that lists the values it accepts: \texttt{listwhom()},
-\texttt{listwhich()}, \texttt{listwhere()}, \texttt{listwhat()},
-\texttt{listoption()}, and \texttt{listvis()}, \texttt{listplot()},
-\texttt{listhist()} or \texttt{listmap()} for the charts. Each returns a plain
-Python list; \texttt{listwhich()} and \texttt{listwhere()} answer for the
-selected resource. \texttt{getwhichinfo()} prints the definition of an indicator and the file it is read from, and \texttt{whattodo()} gathers every keyword and its
-values in a single table.}\rev{Besides the functions of
-Table~\ref{tab:keywords}, \texttt{listwhom()} lists the resources and
-\texttt{listvis()}, \texttt{listplot()}, \texttt{listhist()} and
-\texttt{listmap()} the charts, each as a plain Python list;
-\texttt{whattodo()} gathers them in one table.} A user can thus explore a resource without
-consulting the documentation, which matters for teaching
-(Section~\ref{sec:impact}).}
-\textbf{\rev{Outputs and charts.}} \rev{\texttt{get()} returns a geopandas
-\texttt{GeoDataFrame}, or a pandas \texttt{DataFrame}, with one row per
-date and location. Charts are drawn with matplotlib~\cite{hunter2007} or
-bokeh~\cite{bokeh}: series against time with \texttt{plot()}, or one curve per year, to
-compare seasons; bar charts,
-histograms or pie charts with \texttt{hist()}, choropleth maps with
-\texttt{map()}; with bokeh, \texttt{pf.savefig()} writes an interactive web
-page. With the functions of Table~\ref{tab:keywords}, \texttt{listwhom()} and
-\texttt{whattodo()} let a user explore a resource unaided, which matters for teaching
-(Section~\ref{sec:impact}).}
 
 
 \subsection{Development history and quality assurance}
@@ -701,6 +665,8 @@ COVID-19. pyvoa was developed in a branch of the PyCoA repository until March
 2025, then in a repository of its own. Version 1.0.0 (November 2026)\revdel{,
 described here, is}\rev{ was} its first stable release\rev{; version 1.1.0
 (December 2026) is the one described here}.}
+
+
 \textbf{History.} \rev{pyvoa, led by the same three authors throughout, began
 as \emph{CoCoA} at the Data Against COVID-19 hackathon of April 2020, with the
 aim it still has: unified access to pandemic data for people who are
@@ -747,14 +713,16 @@ over locations, every indicator must equal the source date by date, to a
 relative tolerance of $10^{-6}$, once the rows deliberately left out are set
 aside. For release 1.1.0, 637 offline tests pass on 12 configurations, with a
 line coverage of 68\% (85\% with the network tests, measured once on the
-release), and 163 network tests pass (Supplementary Material~S5). The 23 resources
-agree with this reading at each of the 112\,926 dates compared over their 123
-indicators, and \texttt{get()} returns the last parsed value for each of the
-11\,693 pairs of a place and an indicator; the largest relative difference,
-$2\times10^{-16}$, is floating-point rounding (Supplementary Material~S3).
-Compared place by place too, against the raw rows matched to each
-location independently of the parser, all 11\,693 pairs agree over their 9.9
-million dated values, and swapping two identifiers makes their pairs fail.}
+release), and 163 network tests pass (Supplementary Material~S5). 
+The 23 resources
+  agree with this reading at each of the 112\,926 dates compared over their 123
+  indicators, within floating-point rounding (largest relative difference
+  $2\times10^{-16}$). Compared with the raw rows matched to each place
+  independently of the parser, for each of the 11\,693 pairs of a place and an
+  indicator, all 11\,693 pairs agree over their 9.9 million dated values,
+  including the last value \texttt{get()} returns; swapping two places'
+  identifiers makes the comparison fail
+  (Supplementary Material~S3).}
 \revnote{Tests et accord avec les sources (A1.1, A2.1, 8 décembre) :
 chiffres de la 1.1.0, relevés par la CI complète sur le commit du tag
 (exécution 48074837010 : les 18 jobs passent ; couverture de la suite hors
@@ -788,9 +756,8 @@ saved (Supplementary Material~S4).}}
 \rev{\textbf{Performance.} On an idle laptop, a first \texttt{setwhom()} on an
 empty cache takes 2 to 13~s for five resources, 1 to 8~s downloading; reading back the saved tables takes under 0.5~s, and a query,
 chart or map 0.1 to 1.4~s, memory peaking at 1~GB (Supplementary Material~S4).
-On the JHU CSSE series, the one resource \texttt{covid19.analytics} shares with
-pyvoa, it returns the
-raw tables in 0.3~s, and pyvoa standardised ones in 5.5~s, then 0.3~s once
+On the JHU CSSE series, the one resource it shares with pyvoa,
+\texttt{covid19.analytics} returns the raw tables in 0.3~s, and pyvoa standardised ones in 5.5~s, then 0.3~s once
 saved.}
 \revnote{Performance (A12.1, 8 décembre ; R1.2, R6.2, R6.8, E.1) : mesurée
 sur la 1.1.0 (roue de PyPI, \texttt{performance.py} d'une copie propre, machine au repos ; S4 sépare téléchargements et calcul ; charge, pression CPU et temps CPU de chaque étape dans son fichier de données),
