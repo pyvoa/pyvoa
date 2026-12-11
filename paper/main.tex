@@ -26,7 +26,7 @@
 \usepackage{listings}
 \usepackage{xcolor}
 \usepackage{booktabs}
-\usepackage{float}        % [H]: Fig. 1 stays where it is called, cuts shown or not
+\usepackage{float}        % [H]: Fig. 1, Tables 3 and 4 stay where they are called, cuts shown or not
 \usepackage{array}        % ragged-right paragraph columns of the metadata tables
 \usepackage{xurl}         % a URL may break anywhere, so it never sticks out of a line
 \usepackage{etoolbox}
@@ -566,7 +566,7 @@ liste en mode verbeux pour les identifiants, avertissement au chargement pour
 les lignes sans lieu, sans changer les totaux (commit du parseur
 ci-dessous).}
 
-\begin{table}[!ht]
+\begin{table}[H]
 \centering
 \footnotesize
 \setlength{\tabcolsep}{3pt}
@@ -583,6 +583,8 @@ ci-dessous).}
 \caption{\rev{Examples of geographic reconciliation: names that differ
 between sources, are ambiguous, lack a code or postdate the geometry, and the
 rule that settles them.}}
+\label{tab:geoexamples}
+\end{table}
 \revcutfloat{\rev{\begin{tabular}{>{\raggedright\arraybackslash}p{3.3cm}>{\raggedright\arraybackslash}p{2.3cm}>{\raggedright\arraybackslash}p{3.8cm}>{\raggedright\arraybackslash}p{2.1cm}}
 \toprule
 \textbf{Name in the source} & \textbf{Resource} & \textbf{In pyvoa} & \textbf{Rule} \\
@@ -604,8 +606,6 @@ rule that settles them.}}
 one source to another, that are ambiguous or that follow a change of
 boundaries, and the rule of the descriptor or of the geographic layer that
 settles them.}}
-\label{tab:geoexamples}
-\end{table}
 
 \revnote{Exemples de noms ambigus et de frontières (A3.1 c ; R1.4, R2.6,
 R6.6), vérifiés dans le code et les données le 30 novembre. En chemin :
@@ -702,7 +702,7 @@ one again after about three hours. The parsed resource is cached too, and
   Section~\ref{sec:ex-hist}).
 \end{itemize}}
 
-\begin{table}[!ht]
+\begin{table}[H]
 \centering
 \footnotesize
 \rev{\begin{tabular}{>{\ttfamily}l>{\raggedright\arraybackslash}p{7.4cm}>{\raggedright\arraybackslash}p{3.0cm}}
