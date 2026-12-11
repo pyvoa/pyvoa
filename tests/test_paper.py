@@ -729,6 +729,18 @@ def test_the_caption_of_fig5_states_what_sumothers_gathers(body: str) -> None:
     assert f"{int(day)}~{months[int(month) - 1]} {year}" in caption.group(1), (
         "the caption of Fig. 5 does not give the date of fig5_ebola_drc.json"
     )
+    # the rule Section 3.4 states is the one pyvoa applies: read from its
+    # source, since the paper job of the CI installs pytest alone
+    tools = (ROOT / "pyvoa" / "tools.py").read_text(encoding="utf-8")
+    options = (ROOT / "pyvoa" / "kwargs_options.py").read_text(encoding="utf-8")
+    minshare = float(re.search(r"^PIE_MINSHARE\s*=\s*([\d.]+)", tools, re.MULTILINE).group(1))
+    keep = int(re.search(r"'maxcountrydisplayed'\s*:\s*(\d+)", options).group(1))
+    numbers = {12: "twelve"}
+    rule = (f"gathering into one slice the zones beyond the {numbers.get(keep, keep)} "
+            f"largest or under {minshare * 100:g}\\% of the total")
+    assert rule in " ".join(body.split()), (
+        f"Section 3.4 should state the rule pyvoa applies: {rule!r}"
+    )
     if shutil.which("pdftotext") is None:
         pytest.skip("pdftotext not installed: the labels of the PDF are not compared")
     labels = subprocess.run(["pdftotext", str(figures / "fig5_ebola_drc.pdf"), "-"],
