@@ -39,6 +39,7 @@ Licence: MIT, as pyvoa itself.
 from __future__ import annotations
 
 import argparse
+import json
 import sys
 import textwrap
 import traceback
@@ -121,6 +122,52 @@ def save(pf, name: str, size: tuple[float, float]) -> None:
     except Exception as exc:
         # savefig support differs between backends; never let it abort the run
         print(f"    !! savefig failed for {target.name}: {exc}")
+
+
+def pie_composition(pf, which: str, when: str) -> dict:
+    """Return what a pie chart of the current resource draws, and what it gathers.
+
+    The slices are those hist(typeofhist='pie') draws on that date: the
+    locations pyvoa.tools.gather_others keeps, at most maxcountrydisplayed
+    and each at least PIE_MINSHARE of the total, and 'SumOthers' for the
+    rest. The caption of Fig. 5 states how many locations with a value that
+    slice gathers and the largest share among them, which tests/test_paper.py
+    checks against what this returns, written beside the figure.
+    """
+    from pyvoa.kwargs_options import InputOption
+    from pyvoa.tools import PIE_MINSHARE, gather_others
+
+    frame = pf.get(which=which, when=when, output='pandas')
+    frame = frame[frame['date'] == frame['date'].max()][['date', 'where', which]]
+    total = float(frame[which].sum())
+    keep = InputOption().d_graphicsinput_args['maxcountrydisplayed']
+    drawn = gather_others(frame.assign(colors=''), which, keep, PIE_MINSHARE)
+    kept = set(drawn['where']) - {'SumOthers'}
+    others = frame[~frame['where'].isin(kept) & (frame[which] > 0)]
+    others = others.sort_values(which, ascending=False)
+
+    def share(value):
+        return round(100 * float(value) / total, 1)
+
+    return {
+        'resource': pf.__pyvoafront_instance__.db, 'which': which, 'when': when,
+        'date': str(frame['date'].max().date()), 'total': total,
+        'slices': [{'where': str(r['where']), 'value': float(r[which]),
+                    'share': share(r[which])} for _, r in drawn.iterrows()],
+        'others': {'locations': len(others), 'total': float(others[which].sum()),
+                   'share': share(others[which].sum()),
+                   'largest': {'where': str(others['where'].iloc[0]),
+                               'value': float(others[which].iloc[0]),
+                               'share': share(others[which].iloc[0])}},
+    }
+
+
+def save_composition(composition: dict, name: str) -> None:
+    """Write a pie chart's composition beside its figure, as JSON."""
+    target = FIGDIR / name
+    target.write_text(json.dumps(composition, ensure_ascii=False, indent=1) + '\n',
+                      encoding='utf-8')
+    print(f"    -> {target}")
 
 
 # ---------------------------------------------------------------------------
@@ -236,6 +283,9 @@ def example_4(pf, vis: str) -> None:
     # the figure, which would otherwise follow the latest situation report.
     pf.hist(which='tot_confirmed', typeofhist='pie', when='01/10/2026')
     save(pf, "fig5_ebola_drc.pdf", (3.8, 3.8))
+    # what the slice 'SumOthers' gathers, which the caption states
+    save_composition(pie_composition(pf, 'tot_confirmed', '01/10/2026'),
+                     "fig5_ebola_drc.json")
 
 
 # ---------------------------------------------------------------------------

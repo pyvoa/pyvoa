@@ -693,6 +693,54 @@ TEXTWIDTH = 390.0
 TEX_POINTS = 72.27 / 72
 
 
+def test_the_caption_of_fig5_states_what_sumothers_gathers(body: str) -> None:
+    """The caption of Fig. 5 gives what its slice 'SumOthers' gathers, on its date.
+
+    The slice was the second of the pie chart and read as one health zone
+    (Tristan, final reading): the caption says how many zones with confirmed
+    cases it gathers and the largest share among them. ``ebolardc`` is read
+    from its provider, so the figure holds on its date only:
+    ``examples/pyfiles/paper_examples.py`` writes ``fig5_ebola_drc.json``
+    beside the PDF, from the same call, and this test ties the caption, the
+    listing and, where ``pdftotext`` is installed, the labels of the PDF to it.
+    """
+    import json
+    import shutil
+    import subprocess
+
+    figures = ROOT / "paper" / "figures"
+    composition = json.loads((figures / "fig5_ebola_drc.json").read_text(encoding="utf-8"))
+    others = composition["others"]
+    caption = re.search(r"\\caption\{(.*?)\}\s*\\label\{fig:beyond\}", body, re.DOTALL)
+    assert caption, "no caption for fig:beyond"
+    text = " ".join(caption.group(1).split())
+    expected = (f"gathers the {others['locations']} other health zones with confirmed "
+                f"cases, none above {others['largest']['share']}\\% of the total")
+    assert expected in text, (
+        f"the caption of Fig. 5 should say: {expected!r}; "
+        "run examples/pyfiles/paper_examples.py --example 4 and update it"
+    )
+    assert f"when='{composition['when']}'" in body, (
+        f"the listing of Section 3.4 is not the call of fig5_ebola_drc.json ({composition['when']})"
+    )
+    day, month, year = composition["when"].split("/")
+    months = ["January", "February", "March", "April", "May", "June", "July", "August",
+              "September", "October", "November", "December"]
+    assert f"{int(day)}~{months[int(month) - 1]} {year}" in caption.group(1), (
+        "the caption of Fig. 5 does not give the date of fig5_ebola_drc.json"
+    )
+    if shutil.which("pdftotext") is None:
+        pytest.skip("pdftotext not installed: the labels of the PDF are not compared")
+    labels = subprocess.run(["pdftotext", str(figures / "fig5_ebola_drc.pdf"), "-"],
+                            capture_output=True, text=True, check=True).stdout
+    for piece in composition["slices"]:
+        label = f"{piece['where']} ({piece['share']}%)"
+        assert label in labels, (
+            f"fig5_ebola_drc.pdf has no label {label!r}: figure and JSON were not "
+            "written by the same run"
+        )
+
+
 def test_figures_are_printed_at_the_size_they_are_drawn(tex: str) -> None:
     r"""Figures 1 to 6 are included at their own size, and fit in the text.
 

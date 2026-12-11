@@ -1,0 +1,84 @@
+{
+ "resource": "ebolardc",
+ "which": "tot_confirmed",
+ "when": "01/10/2026",
+ "date": "2026-10-01",
+ "total": 8376.0,
+ "slices": [
+  {
+   "where": "Bunia",
+   "value": 1754.0,
+   "share": 20.9
+  },
+  {
+   "where": "SumOthers",
+   "value": 1502.0,
+   "share": 17.9
+  },
+  {
+   "where": "Rwampara",
+   "value": 1097.0,
+   "share": 13.1
+  },
+  {
+   "where": "Nizi",
+   "value": 783.0,
+   "share": 9.3
+  },
+  {
+   "where": "Mongbwalu",
+   "value": 705.0,
+   "share": 8.4
+  },
+  {
+   "where": "Katwa",
+   "value": 571.0,
+   "share": 6.8
+  },
+  {
+   "where": "Beni",
+   "value": 367.0,
+   "share": 4.4
+  },
+  {
+   "where": "Mangala",
+   "value": 362.0,
+   "share": 4.3
+  },
+  {
+   "where": "Nia Nia",
+   "value": 305.0,
+   "share": 3.6
+  },
+  {
+   "where": "Lita",
+   "value": 288.0,
+   "share": 3.4
+  },
+  {
+   "where": "Butembo",
+   "value": 270.0,
+   "share": 3.2
+  },
+  {
+   "where": "Bambu",
+   "value": 202.0,
+   "share": 2.4
+  },
+  {
+   "where": "Komanda",
+   "value": 170.0,
+   "share": 2.0
+  }
+ ],
+ "others": {
+  "locations": 51,
+  "total": 1502.0,
+  "share": 17.9,
+  "largest": {
+   "where": "Mandima",
+   "value": 152.0,
+   "share": 1.8
+  }
+ }
+}
