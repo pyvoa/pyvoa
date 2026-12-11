@@ -68,20 +68,25 @@ Both listings are the first two examples of the `software paper
 How it fits together
 --------------------
 
-.. figure:: _static/img/architecture.png
-   :alt: Open data sources are mirrored on Zenodo for perennial storage, or
-         read live; pyvoa preprocesses them into a unified Python interface,
-         whose outputs are DataFrames, charts, maps and CSV or XLSX tables
-   :width: 60%
+.. figure:: _static/img/fig1_architecture.png
+   :alt: Four stages. Acquisition: the data providers and the geographic
+         reference sources. Storage: their files archived on Zenodo, checked
+         by checksum, and a local cache, which live mode fills from the
+         providers instead. Back end: JSON descriptors checked by MetaInfo,
+         files read by DataParser, the geographic layer of GeoManager,
+         GeoRegion and GeoCountry, both joined by GPDBuilder. Front end:
+         pyvoa.front, whose get, plot, hist and map return tables, time
+         series, histograms and maps
+   :width: 80%
    :align: center
    :name: fig-architecture
 
    Each database is described by a JSON file rather than by code, so the
-   catalogue grows without the library changing. The sources are mirrored on
-   Zenodo, which is what makes a given release reproducible, and can also be
-   read live from their providers; the geolocation layer reconciles the
-   location identifiers; and the result is one pandas DataFrame that any of
-   the backends can draw.
+   catalogue grows without the library changing. Its files are archived on
+   Zenodo, checked against their checksum when downloaded, which is what makes
+   a given release reproducible, and can also be read live from their
+   providers; the geographic layer reconciles the location identifiers; and
+   the result is one pandas DataFrame that matplotlib or bokeh can draw.
 
 .. toctree::
    :maxdepth: 2

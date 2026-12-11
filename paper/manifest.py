@@ -1,5 +1,9 @@
 """Write the manifest of the archived files pyvoa reads (Supplementary Material S2).
 
+S2 opens on the catalogue of the data resources (R2.2, R4.10), which
+``catalogue.py`` writes to ``S2-catalogue.csv``; this module gives it in the
+Markdown, ahead of the files.
+
 Reviewers 2 and 4 of the SoftwareX revision ask what exactly a release reads
 when it reproduces its numbers (R2.5, R4.2): S2 lists every file a release of
 pyvoa reads from the Zenodo archive, the data of each resource and the
@@ -37,32 +41,86 @@ from archive_manifest import (  # noqa: E402
 
 sys.path.remove(str(ICI.parent / 'scripts'))
 
+CATALOGUE = SORTIE / 'S2-catalogue.csv'
+# the acronyms of the providers, which the catalogue names in full elsewhere
+ACRONYMS = ('DGS: Direção-Geral da Saúde; DSSG: Data Science for Social Good; INRB/UMIE: '
+            'modelling unit of the Institut National de Recherche Biomédicale; INSP: '
+            'Institut National de Santé Publique; UKHSA: UK Health Security Agency; '
+            "SUM'Eau: French wastewater surveillance network.")
 COLUMNS = ['kind', 'resource', 'part', 'source', 'record', 'doi', 'published', 'file',
            'size', 'md5', 'cache']
 
 
-def markdown(rows):
-    """Return S2 as Markdown, from the rows of its CSV.
+def catalogue_lines(resources):
+    """Return the catalogue of the data resources as Markdown lines.
+
+    Parameters
+    ----------
+    resources : list of dict
+        The rows of ``S2-catalogue.csv``, as ``csv.DictReader`` gives them.
+
+    Returns
+    -------
+    list of str
+        A section with one row per resource and the notes of its columns.
+    """
+    lines = ['## The data resources', '',
+             (f"For R2.2 and R4.10: the {len(resources)} data resources of the release, as "
+              "`pf.listwhom(detailed=True)` returns them from the JSON descriptors, without "
+              "a network connection, with the period each archived copy covers, as the "
+              "README of the release gives it, and the temporal resolution of the records, "
+              "measured on the source files. `pf.listwhich()` gives the indicators of the "
+              "resource selected, `pf.getwhichinfo()` the definition of each."), '',
+             ('| Resource | Disease | Provider | Coverage | Licence | Availability '
+              '| Period | Records |'),
+             '|---|---|---|---|---|---|---|---|']
+    for r in resources:
+        cells = [f"`{r['resource']}`", r['disease'], r['provider'],
+                 f"{r['iso3']}, {r['granularity']}", r['licence'], r['availability'],
+                 r['period'], r['resolution']]
+        lines.append('| ' + ' | '.join(c.replace('|', '\\|') for c in cells) + ' |')
+    lines += ['',
+              ('*Coverage*: the ISO 3166-1 alpha-3 code of the territory (WLD: the world) and '
+               'the finest geographic level of the data. *Availability*: archive only, the '
+               'provider withdrew all or part of the files; live only, the publisher asks to '
+               'be consulted before any republication. *Period*: the dates the archived copy '
+               'covers; in live mode, a resource whose provider still publishes goes further. '
+               '*Records*: the step between two records of the source files.'), '',
+              ACRONYMS, '']
+    return lines
+
+
+def markdown(rows, resources=None):
+    """Return S2 as Markdown, from the rows of its CSV and of the catalogue.
 
     Parameters
     ----------
     rows : list of dict
         The rows of ``S2-archive-manifest.csv``, as ``csv.DictReader`` gives
         them.
+    resources : list of dict, optional
+        The rows of ``S2-catalogue.csv``; read from that file when omitted,
+        and left out when it does not exist.
 
     Returns
     -------
     str
-        A summary and one row per resource: its files, its Zenodo records,
-        each DOI a link, and their publication dates; the files one by one
-        are in the CSV it names.
+        A summary, the catalogue of the data resources, and one row per
+        resource: its files, its Zenodo records, each DOI a link, and their
+        publication dates; the files one by one are in the CSV it names.
     """
+    if resources is None and CATALOGUE.exists():
+        with open(CATALOGUE, newline='', encoding='utf-8') as f:
+            resources = list(csv.DictReader(f))
     data = [r for r in rows if r['kind'] == 'data']
     geo = [r for r in rows if r['kind'] == 'geography']
     live = [r for r in data if not r['record']]
-    lines = ['# Supplementary Material S2: the archived files pyvoa reads', '',
+    lines = [('# Supplementary Material S2: the data resources and the archived files '
+              'pyvoa reads'), '',
              '## In short', '',
-             (f"For R2.5 and R4.2: the {len(rows)} files a release of pyvoa reads, "
+             ((f"For R2.2 and R4.10, the catalogue of the {len(resources)} data resources "
+               "of the release; for R2.5 and R4.2, ") if resources else "For R2.5 and R4.2: ")
+             + (f"the {len(rows)} files a release of pyvoa reads, "
               f"{len(data)} data files, one per dataset of the descriptors, and "
               f"{len(geo)} reference files of the geographic layer. All are read from "
               "Zenodo records"
@@ -72,8 +130,9 @@ def markdown(rows):
               "pyvoa ships and checks on every file it reads from the archive, to detect a "
               "corrupted or substituted copy. A record is a snapshot of the provider's file "
               "on the day it was published; a mirror refreshed for a release gets a new "
-              "record, the earlier one staying available."), '',
-             '## By resource', '',
+              "record, the earlier one staying available."), '']
+    lines += catalogue_lines(resources) if resources else []
+    lines += ['## The archived files, by resource', '',
              '| Resource | Files | Zenodo record | Published |',
              '|---|---:|---|---|']
     groups = {}
@@ -94,8 +153,10 @@ def markdown(rows):
             published = r.get('published', '')
         name = key[0] if key[0] == 'geographic layer' else f'`{key[0]}`'
         lines.append(f"| {name} | {len(rs)} | {record} | {published} |")
-    lines += ['', '## Data file', '',
-              ('- `S2-archive-manifest.csv`: one row per file: its kind and resource, its '
+    lines += ['', '## Data files', '']
+    if resources:
+        lines.append('- `S2-catalogue.csv`: the catalogue above, one row per data resource.')
+    lines += [('- `S2-archive-manifest.csv`: one row per file: its kind and resource, its '
                'original address, its record, DOI and publication date, its name in the '
                'record, its size and its MD5 checksum, as Zenodo gives them; '
                '`pyvoa/archive.json` holds the same checksums.'), '']

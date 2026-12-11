@@ -85,8 +85,10 @@ architecture:
 	@cd figures && rm -f fig1_architecture.aux fig1_architecture.log
 	@echo "-> paper/figures/fig1_architecture.pdf"
 
-# The catalogue table is generated too: its rows are pf.listwhom(detailed=True),
-# read from the descriptors, and tests/test_paper.py fails when they differ.
+# The catalogue of the data resources, in Supplementary Material S2, is
+# generated too: pf.listwhom(detailed=True), read from the descriptors, with
+# the README's periods; it writes S2-catalogue.csv and the Markdown of S2, and
+# tests/test_paper.py fails when they differ.
 catalogue:
 	$(PYTHON) catalogue.py
 
