@@ -477,10 +477,14 @@ def test_the_matching_the_paper_states_is_that_of_s3(body: str) -> None:
     t, res = agreement.matching_totals(geo), geo["resources"]
     text = " ".join(body.split())
     claims = [
-        (f"the {t['identifiers_in_files']:,} location identifiers of the source files "
-         f"become {t['identifiers']:,} under the rules"),
-        f"{t['matched']:,} match a unit of the geography",
+        (f"applying the descriptor rules reduces {t['identifiers_in_files']:,} source "
+         f"location identifiers to {t['identifiers']:,}"),
+        f"{t['matched']:,} match a geographic unit",
     ]
+    # the others are said to be left out on purpose: so none may be unmatched
+    if "are explicitly excluded" in text:
+        assert t["unmatched"] == 0, "the manuscript says the others are excluded, S3 has unmatched ones"
+        claims.append(f"The remaining {t['identifiers'] - t['matched']} are explicitly excluded")
     # examples the cut to 4000 words may leave out (A0.5): checked when given
     if "mpox was reported in" in text:
         claims.append(f"mpox was reported in {res['mpoxgh']['units_covered']} countries")
