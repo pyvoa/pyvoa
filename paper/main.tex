@@ -741,36 +741,41 @@ required it to pass the test suite described above.
 \subsection{Scope and limitations}
 \label{sec:limitations}
 
-Although pyvoa brings indicators from different providers into a common
-table, a shared name alone does not establish that two series measure
-the same quantity. Differences in case definitions, testing policies,
-reporting delays or denominators can affect the comparison, so users
-should consult the definitions available through \texttt{getwhichinfo()}.
+pyvoa provides data infrastructure for accessing, standardising and
+visualising epidemiological data. Its pandas output serves as input
+to specialised tools for statistical inference, machine learning,
+forecasting and epidemiological surveillance.
 
-The choice of source determines whether an analysis can be reproduced.
-With the same archived files, pyvoa release and dependency versions,
-users can reproduce the numerical results. Data retrieved directly from
-a provider, whether in live mode or for a resource such as
-\texttt{ebolardc}, remain subject to revision. Even for archived series,
-values assigned to unreported days reflect the gap-filling convention
-(Section~\ref{sec:functionalities}) and should not be interpreted as
-estimates of the underlying counts.
+With 20 of its 23 resources covering COVID-19, the catalogue reflects pyvoa's origins in the pandemic. Users can add resources
+for other diseases with a JSON descriptor when providers supply
+delimited text files at stable URLs. More complex formats or access
+methods, such as nested JSON, paginated APIs or authenticated
+downloads, require additional Python code.
 
-Geographic coverage limits which totals can be reconstructed. In
-\texttt{sciensano}, for example, 1.4\% of Belgian cases have no recorded
-location. pyvoa excludes these cases with a warning that reports their
-share, so the sum across subnational units falls below the
-national total. The reference geography can also differ from that in
-effect on the observation date. Units created after the boundary file's
-reference date are mapped to their predecessors
+Numerical results can be reproduced with the same archived files,
+pyvoa release and dependency versions. When data are retrieved directly
+from a provider, whether in live mode or for a provider-only resource
+such as \texttt{ebolardc}, a later request may return revised figures.
+Even for archived series, counts assigned to unreported days depend on
+the gap-filling rule (Section~\ref{sec:functionalities}) and may differ
+from the actual daily counts.
+
+Geographic coverage affects which totals users can reconstruct. In \texttt{sciensano}, for example, 1.4\% of Belgian cases lack a
+recorded location, so the sum of subnational counts falls short of
+the national total by that proportion. pyvoa reports the excluded
+share in a warning. The reference geography may also differ from
+that in effect on the observation date. Units created after the boundary
+file's reference date are mapped to their predecessors
 (Table~\ref{tab:geoexamples}), and group membership is fixed as of
-1~January 2021 (Supplementary Material~S3).
+1~January 2021 (Supplementary Material~S3). Adding a country's subnational geography requires Python code if pyvoa does not already support it.
 
-Originally developed for COVID-19, pyvoa still devotes 20 of its 23
-resources to this disease. Users can add resources for other diseases
-with a JSON descriptor when the provider serves delimited text files
-at a stable URL. More complex formats or access methods, such as nested
-JSON, paginated APIs or authenticated downloads, require Python code.
+Bringing series into a common table makes comparisons easier, but
+providers may use the same indicator name with different case
+definitions or denominators. Users can inspect each provider's
+definition with \texttt{getwhichinfo()}. Even when definitions agree,
+differences in testing policies or reporting delays can affect the
+comparison.
+
 
 %% ============================================================================
 %%  3. ILLUSTRATIVE EXAMPLES
@@ -779,63 +784,44 @@ JSON, paginated APIs or authenticated downloads, require Python code.
 \section{Illustrative examples}
 \label{sec:examples}
 
-\revcutblock{The four examples below are taken from the notebooks and scripts of the
-repository (\texttt{examples/}\rev{, at release 1.1.0}); run in sequence after
-\texttt{pip install pyvoa\rev{==1.1.0}}, each produces the output shown\rev{.
-They share the import and the \texttt{setvis()} call of the first, and are
-otherwise independent}. \rev{They illustrate the interface;
-Section~\ref{sec:impact} gives an analysis combining two providers
-(Fig.~\ref{fig:wastewater}).}}
-\rev{The four examples below come from the scripts of the repository
-(\texttt{examples/}) at release 1.1.0: run after \texttt{pip install
-pyvoa==1.1.0} and the import and \texttt{setvis()} call of the first, each
-produces the output shown. They illustrate the interface;
-Section~\ref{sec:impact} combines two providers.}
-\revnote{Version figée et dépendances entre exemples (A11.1 ; R2.13, R4.10).}
-
-\subsection{Comparing countries through time series}
-\label{sec:ex-timeseries}
+The following four examples use scripts from the \texttt{examples/} directory
+of release~1.1.0. To reproduce the outputs, install pyvoa with
+\texttt{pip install pyvoa==1.1.0} and run the setup below once per
+session. The examples can then be run in any order.
 
 \begin{lstlisting}[style=python]
 import pyvoa.front as pf
-pf.setwhom('owid')            # Our World in Data, worldwide, by country
 pf.setvis('matplotlib')
+\end{lstlisting}
+
+% Section~\ref{sec:impact} illustrates how to combine data from two providers (Fig.~\ref{fig:wastewater}).
+
+\subsection{Comparing national death counts over time}
+\label{sec:ex-timeseries}
+
+\begin{lstlisting}[style=python]
+pf.setwhom('owid')  # Our World in Data
 pf.plot(which='total_deaths', where='Western Europe',
         what='daily', option='smooth7')
 \end{lstlisting}
 
-\revcutblock{\texttt{where='Western Europe'} is expanded by \texttt{GeoRegion} into the nine
-states of the corresponding United Nations geoscheme subregion (standard
-M49)~\cite{geoscheme}; \texttt{what='daily'} takes the day-to-day difference of
-the cumulative series the source publishes; and \texttt{option='smooth7'}
-applies a seven-day rolling mean\rev{ (Eq.~\ref{eq:derived})}, which \rev{spreads over
-the week the counts a source publishes irregularly, here once a week}\revdel{suppresses the weekday reporting
-artefacts common in national series} (Fig.~\ref{fig:timeseries}).}
-\rev{\texttt{where='Western Europe'} is expanded by \texttt{GeoRegion} into the
-nine states of this United Nations M49 subregion~\cite{geoscheme};
-\texttt{what='daily'} takes the day-to-day difference of the cumulative
-series; and \texttt{option='smooth7'}, a seven-day rolling mean
-(Eq.~\ref{eq:derived}), spreads out the counts this source
-publishes weekly (Fig.~\ref{fig:timeseries}).}
+\texttt{GeoRegion} expands \texttt{'Western Europe'} to the nine
+countries in the United Nations M49 subregion~\cite{geoscheme}.
+Together, \texttt{what='daily'} and \texttt{option='smooth7'} give
+a seven-day rolling average of reported daily deaths for each country
+(Fig.~\ref{fig:timeseries}).
 
-\begin{figure}[!ht]
+
+\begin{figure}[H]
 \centering
 \includegraphics{figures/fig2_timeseries_weu.pdf}
-\caption{Daily COVID-19 deaths in the nine states of Western Europe (M49),
-seven-day smoothed, from Our World in Data.}
+\caption{Reported COVID-19 deaths per day in the nine countries of
+Western Europe (UN M49), shown as seven-day rolling averages.
+Source : Our World in Data archived on Zenodo.}
 \label{fig:timeseries}
 \end{figure}
 
-\revnote{Figures~2 à 6 (A10.1 ; R1.7, R2.10) : dessinées à la taille où
-elles sont imprimées, et incluses sans réduction (elles l'étaient entre 47
-et 71~\%, leur texte de 10~points imprimé à 5) : texte de 9~points (7,5
-pour la légende de la Fig.~2 et l'échelle de la Fig.~3), courbes de
-1,5~point, frontières de 0,25 ; aucune n'est plus large que le
-texte (390~points). PDF vectoriels, polices incluses ; seuls le fond de
-carte et la barre de couleur de la Fig.~3 sont des images, à 300~dpi.
-Régénérées le 4 décembre, à refaire avec la 1.1.0 (A0.2).}
-
-\subsection{Mapping a country grouping}
+\subsection{Mapping confirmed cases across G20 countries}
 \label{sec:ex-map}
 
 \begin{lstlisting}[style=python]
@@ -843,30 +829,26 @@ pf.setwhom('jhu')             # Johns Hopkins CSSE, worldwide
 pf.map(which='tot_confirmed', where='G20', when='31/12/2021')
 \end{lstlisting}
 
-\revcutblock{As in the previous example, \texttt{where} names a grouping of countries
-rather than listing them, here the nineteen member countries of the
-G20~\cite{g20}. The \revdel{geolocation}\rev{geographic} layer then supplies their geometries, so
-that the map is drawn without any further input; countries outside the
-grouping are simply left uncoloured. Since no \texttt{what} keyword is
-given, each country is shown with the value its source publishes, here the
-cumulative number of confirmed cases. This series is no longer updated, the
-upstream collection having ended in March~2023, but it remains available
-from its Zenodo mirror, which is where pyvoa reads it (Fig.~\ref{fig:map}).}
-\rev{\texttt{where} again names a grouping, the nineteen member countries of
-the G20~\cite{g20}, whose geometries the geographic layer supplies. Without a
-\texttt{what} keyword, each country is coloured by the value its source
-publishes, here the cumulative confirmed cases of a series that ended in
-March~2023, read from its Zenodo mirror (Fig.~\ref{fig:map}).}
+With \texttt{where='G20'}, pyvoa selects the group's nineteen member
+countries~\cite{g20} and uses their boundaries from the geographic layer
+to draw the map. Omitting \texttt{what} retains the values as published,
+so each country's colour represents its cumulative count of confirmed
+COVID-19 cases on the selected date (Fig.~\ref{fig:map}). Countries
+outside the group remain uncoloured.
+% Johns Hopkins CSSE stopped updating the series in March~2023, but pyvoa can still retrieve it from the Zenodo mirror.
+
 
 \begin{figure}[!ht]
 \centering
 \includegraphics{figures/fig3_map_g20.pdf}
-\caption{Total confirmed COVID-19 cases in the nineteen member countries of
-the G20 on 31~December 2021, from the Johns Hopkins CSSE mirror. Map lines delineate study areas and do not necessarily depict accepted national boundaries.}
+\caption{Cumulative confirmed COVID-19 cases by G20 member country
+on 31~December 2021. Source: Johns Hopkins CSSE data archived on Zenodo.
+Map lines delineate study areas and do not necessarily depict accepted
+national boundaries.}
 \label{fig:map}
 \end{figure}
 
-\subsection{Sub-national data, normalised by population}
+\subsection{Comparing hospital patient counts across French départements}
 \label{sec:ex-hist}
 
 \begin{lstlisting}[style=python]
@@ -875,20 +857,15 @@ pf.hist(which='cur_hosp', when='31/12/2021',
         option='normalize:pop1M')
 \end{lstlisting}
 
-\revcutblock{The same grammar addresses a French source at \emph{département} granularity.
-It also introduces the \texttt{option} keyword. Here,
-\texttt{option='normalize:pop1M'} divides the count by the population that the
-\revdel{geolocation}\rev{geographic} layer carries\rev{, here the legal populations the French
-statistical institute (INSEE) published for 2018, in force in 2021}, turning patient numbers into a rate per million
-inhabitants, so that \emph{départements} of very different sizes can be
-compared. By default, \texttt{hist()} ranks the bars by value and draws the
-twelve highest (Fig.~\ref{fig:hist}).}
-\rev{The same grammar addresses a French source at \emph{département}
-granularity. \texttt{option='normalize:pop1M'} gives a rate per million
-inhabitants of the populations the geographic layer carries, here the legal
-populations the French statistical institute (INSEE) published for 2018, in
-force in 2021, so that \emph{départements} of different sizes can be compared;
-\texttt{hist()} draws the twelve highest rates (Fig.~\ref{fig:hist}).}
+Santé publique France reports the number of patients in hospital with
+COVID-19 in each \emph{département} on the selected date. To compare
+\emph{départements} of different sizes, \texttt{option='normalize:pop1M'}
+expresses each count per million inhabitants. The geographic layer
+supplies the denominators using the 2018 legal populations published
+by the French statistical institute (INSEE) and in force in 2021.
+By default, \texttt{hist()} displays the twelve highest values as a
+ranked bar chart (Fig.~\ref{fig:hist}).
+
 
 \begin{figure}[!ht]
 \centering
@@ -899,23 +876,11 @@ rate, from Santé publique France.}
 \label{fig:hist}
 \end{figure}
 
-\revnote{Fig.~4 (A10.1, A10.2 ; R2.10, R2.11) : régénérée le 4 décembre ;
-les noms y sont complets, la coupure passant de 20 à 25 caractères par
-défaut (« Alpes-de-Haute-Provence », 23), et dans leur casse officielle. La
-sortie de \texttt{pdf.head(4)} ci-dessous est à jour.}
-\revnote{Populations (A5.1 ; R2.7, R3.8) : celles de la Fig.~4 sont les
-populations légales 2018 de l'INSEE, parues le 28 décembre 2020 et en
-vigueur au 1er janvier 2021 (S3).}
 
-\revcutblock{Called with the same keywords, \texttt{pf.get()} returns the data themselves
-rather than a picture: every \emph{département}, as a
-\texttt{GeoDataFrame}~\cite{geopandas}, that is, a pandas
-frame~\cite{mckinney2010} with a geometry column. pyvoa is thus meant to be
-the starting point of an analysis, not its boundary.}
-\rev{Called with the same keywords, \texttt{pf.get()} returns the data
-themselves: a \texttt{GeoDataFrame}~\cite{geopandas}, that is, a pandas
-frame~\cite{mckinney2010} with a geometry column and one row per date and
-location, sorted by decreasing value.}
+
+With the same query arguments, \texttt{pf.get()} returns the full table
+underlying the bar chart, including locations beyond the twelve shown.
+
 
 \begin{lstlisting}[style=python]
 pf.setwhom('spf')    # Santé publique France
@@ -923,12 +888,12 @@ pdf = pf.get(which='cur_hosp', when='31/12/2021',
              option='normalize:pop1M')
 \end{lstlisting}
 
-\revcutblock{\noindent The frame has one row per date and location, sorted by decreasing
-value, and five columns: the date, the location, its code, the requested
-indicator, and the geometry. The name of the indicator column records the
-transformation applied, \texttt{cur\_hosp normalize:pop1M}; the code and the
-geometry make the frame ready for mapping or for a spatial join:}
-\noindent\rev{Its five columns include the indicator, named after the transformation:}
+The result is a GeoPandas \texttt{GeoDataFrame}~\cite{geopandas},
+a pandas \texttt{DataFrame}~\cite{mckinney2010} with a geometry column.
+For the selected date, it contains 102 rows, one per location, sorted
+in descending order of patients per million inhabitants. The column name
+\texttt{cur\_hosp normalize:pop1M} records both the indicator and the
+normalisation applied:
 
 \begin{lstlisting}[style=pyout]
 >>> type(pdf)
@@ -956,6 +921,12 @@ geometry make the frame ready for mapping or for a spatial join:}
 2  POLYGON ((759600.52216 6075847.9608, 758232.12...
 3  MULTIPOLYGON (((544949.0389 5517924.90438, 543...
 \end{lstlisting}
+
+
+
+
+
+
 
 \subsection{Beyond COVID-19}
 \label{sec:ex-beyond}
@@ -1266,11 +1237,16 @@ publication.
 
 During the preparation of this work the authors used Claude Code (Anthropic) in order to check the consistency of the manuscript with
 the software it describes (\revdel{database counts}\rev{counts of data resources}, code listings and the output they
-produce, metadata) and to edit parts of the text, and ChatGPT (OpenAI) in order
+produce, metadata), \rev{to compile the Supplementary Materials (the scripts
+that compute the comparisons with the sources, the matching of locations,
+the timings and the test reports, and the inventories of resources,
+archived files, geographic vintages and groupings), which the tests check
+against the code and the data,} and to edit parts of the text, and ChatGPT (OpenAI) in order
 to improve the English phrasing. After using these tools, the authors reviewed
 and edited the content as needed and take full responsibility for the content
 of the published article. The use of generative AI in developing the software
 is described in Section~\ref{sec:history}.
+
 
 %% ============================================================================
 %%  REFERENCES
