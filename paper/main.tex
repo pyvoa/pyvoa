@@ -191,26 +191,16 @@ visualisation of open epidemiological data}
 
 \begin{abstract}
 
-\revcutblock{pyvoa (Python Virus Open Analysis) is an open-source Python library providing
-access to 23 epidemiological data resources through a single query with five keywords. They range from global aggregators, such as Our World in Data, to
-national agencies, and cover COVID-19, mpox, measles, and Ebola. Each resource
-is described by a JSON \rev{(JavaScript Object Notation)} file rather than by code, so the catalogue can be
-extended without modifying the library. Resources are \revdel{normalised}\rev{standardised} into a common
-pandas DataFrame, and a \revdel{geolocation}\rev{geographic} layer reconciles location identifiers and
-provides geometries.  Data are read by default from the project's Zenodo archive, so that series
-remain accessible after providers stop publishing, or directly from live
-sources for ongoing outbreaks. Charts and maps can be produced in a few lines of Python. pyvoa is MIT-licensed and available from \rev{the Python Package Index (}PyPI\rev{)}.}
-\rev{pyvoa (Python Virus Open Analysis) is an open-source Python library giving
-access, through one five-keyword query, to 23 epidemiological data
-resources on COVID-19, mpox, measles and Ebola, from global aggregators to
-national agencies. Each resource is described by a JSON (JavaScript Object
-Notation) file rather than by code, so that the catalogue can grow without
-modifying the library. It is standardised into a common pandas DataFrame, and a
-geographic layer reconciles location identifiers and provides
-geometries. Data are read by default from the project's Zenodo archive, so
+pyvoa (Python Virus Open Analysis) is an open-source Python library providing access to 23 epidemiological data resources through a single five-keywords query. They range from global aggregators, such as Our World in Data, to
+national agencies, and cover COVID-19, mpox, measles, and Ebola. 
+Each resource is described by a JSON (JavaScript Object Notation) file rather than by code, so that the catalogue can be extended without modifying the library. Resources are standardised into a common pandas DataFrame, and a geographic layer reconciles location identifiers and provides geometries.  
+Data are read by default from the project's Zenodo archive, so
 that withdrawn series remain accessible, or from live sources for ongoing
-outbreaks. Charts and maps take a few lines of code. pyvoa is MIT-licensed and
-available from the Python Package Index (PyPI).}
+outbreaks.
+Charts and maps take a few lines of code. pyvoa is MIT-licensed and
+available from the Python Package Index (PyPI).
+
+
 
 \end{abstract}
 
@@ -304,9 +294,7 @@ revcut}), distinct des suppressions des corrections (en rouge).}
 The COVID-19 pandemic produced open epidemiological data at an unprecedented
 scale. Global aggregators such as the Johns Hopkins University Center for
 Systems Science and Engineering (JHU CSSE)~\cite{dong2020,dong2022} and Our
-World in Data (OWID)~\cite{mathieu2021}, as well as national agencies\revcut{ such as
-Santé publique France, the German Robert Koch-Institut\rev{ (RKI)}, and the Italian
-Dipartimento della Protezione Civile}, published frequently updated series
+World in Data (OWID)~\cite{mathieu2021}, as well as national agencies, published frequently updated series
 online. These data, however, were released using heterogeneous file formats,
 column vocabularies, temporal granularities and, above all, incompatible
 geographic identifiers.
@@ -316,156 +304,36 @@ impermanence.
 
 \bigskip
 
-\revcutblock{\textbf{Heterogeneity.} Datasets from different providers cannot generally be
-compared directly. Equivalent indicators carry different column names from one
-source to another, dates follow different formats, daily and cumulative
-quantities appear under similar labels, country names vary
-(\texttt{United States} / \texttt{US} / \texttt{USA}), and sub-national units
-are identified sometimes by name and sometimes by code. 
-Reporting schedules also differ: pauses over weekends or holidays can produce
-artificial spikes when publication resumes~\cite{dong2022}. Comparative analysis therefore requires
-source-specific reconciliation procedures, often implemented separately for
-each study and not always made available alongside the resulting analysis. This
-process is both time-consuming and error-prone.\rev{ The JHU CSSE team itself
-called for open standards for public health data~\cite{gardner2021}; the
-pitfalls of compiling disparate sources (discrepant estimates, varying data
-structures, unstandardised dates and place names) have been
-catalogued~\cite{badker2021}, and the official datasets of national and
-international agencies showed growing systematic measurement errors as the
-pandemic spread~\cite{ashofteh2020}. OWID's testing database, for instance,
-publishes its series with metadata on their quality and
-comparability~\cite{hasell2020}.}
-\revnote{Proposition (A12.3 ; R2.14) : littérature sur l'harmonisation de
-sources hétérogènes, issue de notre recherche bibliographique (30 novembre,
-DOI vérifiés sur Crossref, résumés relus le 4 décembre). À trier à la
-lecture finale (budget de mots, A0.5) : \texttt{badker2021} d'abord ;
-\texttt{hasell2020} facultatif, OWID étant déjà cité.}
-Heterogeneity also raises the
-technical barrier for audiences to whom these data are particularly valuable:
-secondary-school and university students, science journalists, and researchers
-from other disciplines.}
-\textbf{Heterogeneity.} \rev{Datasets from different providers cannot generally
-be compared directly: column names, date formats and the labels of daily and
-cumulative quantities differ, as do country names (\texttt{United States}
-/ \texttt{US} / \texttt{USA}); each study must therefore reconcile its sources
-itself. The JHU CSSE team called for open standards for public health
-data~\cite{gardner2021}, the pitfalls of compiling disparate sources have been
-catalogued~\cite{badker2021}, and official datasets accumulated systematic
-measurement errors~\cite{ashofteh2020}. Heterogeneity also raises the
-technical barrier for students, science journalists and researchers from
-other disciplines.}
-
-
+\textbf{Heterogeneity.} Datasets from different providers cannot generally
+be compared directly. Column names, date formats and labels for daily and
+cumulative quantities vary across providers. Even the same country may be
+identified as \texttt{United States}, \texttt{US} or \texttt{USA}.
+Researchers must therefore harmonise data from different sources before
+comparing them. Previous studies have documented pitfalls in combining data
+from disparate sources~\cite{badker2021} and systematic measurement errors
+in official datasets~\cite{ashofteh2020}. The JHU CSSE team has called for
+open standards for public health data~\cite{gardner2021}. The need to
+harmonise data also raises the technical barrier for students, science
+journalists and researchers from other disciplines.
 
 \bigskip
 
-\revcutblock{\textbf{Impermanence.} Open data are not necessarily permanent data. The JHU
-CSSE team documented the substantial effort required to maintain access to
-pandemic data~\cite{dong2022}: web scrapers were developed for more than four
-hundred sources, each requiring maintenance whenever a provider changed the
-structure of its website. Availability also changed over time. Some providers reduced the geographic resolution of their reporting; others
-shifted from daily to weekly updates or adopted an irregular schedule. In other cases,
-datasets themselves disappeared. The Chilean Ministry of Science, for
-instance, published national COVID-19 data in a public GitHub repository that
-is no longer publicly accessible~\cite{minciencia}.
-Retrospective and comparative analyses depend on datasets that are sometimes
-no longer available at their original locations and therefore cannot always be
-independently retrieved by a reviewer. Long-term data accessibility has thus
-become a key requirement for reproducibility\rev{~\cite{sandve2013}, in line
-with the FAIR principles for data~\cite{wilkinson2016} and for research
-software~\cite{barker2022}}.
-\revnote{Proposition (A12.3 ; R2.14) : reproductibilité et principes FAIR.
-À trier à la lecture finale : \texttt{sandve2013} et \texttt{wilkinson2016}
-d'abord.}}
-\textbf{Impermanence.} \rev{Open data are not necessarily permanent data. The
+\textbf{Impermanence.} Open data are not necessarily permanent data. The
 JHU CSSE team maintained web scrapers for more than four hundred changing
-sources~\cite{dong2022}; providers reduced the resolution or frequency of
+sources~\cite{dong2022}; providers reduced the spatial or temporal resolution of
 their reporting, and some datasets disappeared, such as the COVID-19
 repository of the Chilean Ministry of Science~\cite{minciencia}. Long-term
 data accessibility has thus become a key requirement for
-reproducibility~\cite{sandve2013}, in line with the FAIR principles for
-data~\cite{wilkinson2016} and for research software~\cite{barker2022}.}
+reproducibility~\cite{sandve2013}, in line with the FAIR (Findable, Accessible, Interoperable, Reusable) principles for
+data~\cite{wilkinson2016} and for research software~\cite{barker2022}.
 
-
-
-\revcutblock{Dashboards were an early response to the demand for accessible pandemic
-information. A survey conducted in 2020 initially identified 265 public
-web-based COVID-19 dashboards, of which 158 were ultimately included in its
-comparative assessment~\cite{ivankovic2021}. Dashboards, however, are primarily
-designed to display information rather than to provide reusable data. Their
-choice of indicators, geographic coverage, and temporal scope is determined by
-their authors; the underlying datasets may not be available for download; and
-the displayed information cannot be readily recombined with data
-from other sources.}
 
 \bigskip
 
-\revcutblock{Several software tools have also been developed to facilitate access to pandemic data. \texttt{covid}~\cite{covid_pypi} and
-\texttt{COVID19Py}~\cite{covid19py} provide lightweight interfaces to a small
-number of original data sources, but offer limited support for analysis and
-visualisation. The COVIDcast Epidata API \rev{(application programming interface)}~\cite{reinhart2021} offers a
-well-documented collection of \revdel{more than 170 signals from 12 data
-sources}\rev{more than 500 signals from 19 data sources, 18 of them open to all
-and five still updated, added by its maintainers through a pipeline for
-each},
-combining traditional public health indicators with auxiliary signals derived
-from medical claims, surveys, mobility data, and internet search trends. These
-signals are provided in a common format at fine geographic and temporal
-resolution, and historical revisions are explicitly tracked. Its geographic
-coverage, however, remains focused on the United States\rev{; its current
-sources also cover influenza and respiratory syncytial virus}.
-\texttt{covid19.analytics}~\cite{ponce2021} gives access within the R
-ecosystem to several sources of global COVID-19 data, including case, testing,
-vaccination, and genomic data. It also includes data-integrity checks,
-analytical and modelling tools, and static and interactive visualisations.
-Replicas of live datasets are maintained in a dedicated GitHub backup
-repository for redundancy and robust accessibility.
-\rev{COVID-19 Data Hub~\cite{guidotti2020,guidotti2022} compiles the
-counts of 44 providers, each read by R code of its own, into one database at three
-administrative levels, with worldwide identifiers, and keeps a daily
-snapshot of it, from April 2020 to October 2024. PANDEM-Source~\cite{orchard2024},
-developed in the European PANDEM-2 project, describes each source by a JSON
-schema, as \texttt{pyvoa} does, maps the locations of its sources onto
-Eurostat's statistical regions (NUTS) and onto country codes, and gathers data on
-COVID-19 and influenza into a local database;
-it has not been updated since 2023. Other collections have stopped as well:
-\texttt{covidregionaldata}~\cite{palmer2021}, sub-national COVID-19 data in
-R, was archived in 2022, and the COVID-19 Open-Data
-repository~\cite{wahltinez2022} has been frozen since September 2022. The
-recent Python library \texttt{epidatasets}~\cite{coelho2026} lists 43
-epidemiological sources, 22 of which returned data from their provider when
-we ran them in December 2026; each is read by a Python module of its own
-that keeps the source's locations, with a cache but no archive. Software
-ages as well as data: installed with pip in a fresh Python~3.12 environment
-in December 2026, COVID19Py, the Python client of COVID-19 Data Hub and
-PANDEM-Source failed at import, on a package they use without declaring it
-or on a newer release of one whose version they leave open.}
-\revnote{Proposition (A12.3 ; R6.1, R6.2) : outils comparables, recherche
-ciblée du 4 décembre (sous-agent, \texttt{suivi/audits/outils.md}) ; faits
-clés revérifiés le même jour (instantanés et date du dernier fichier de
-COVID-19 Data Hub, ses 54 sources, schémas JSON de PANDEM-Source, archivage
-de \texttt{covidregionaldata}, DOI). Aucun rapporteur ne nomme ces outils.
-À trier à la lecture finale : COVID-19 Data Hub d'abord, PANDEM-Source
-ensuite, le reste en une phrase ou rien. \texttt{epidatasets} lu dans
-son code le 4 décembre (sa table ISO2 vers ISO3 n'est utilisée par aucun
-module ; un cache de 24~h, pas d'archive), puis ses 43 sources exécutées le
-5 (sous-agent, \texttt{suivi/audits/epidatasets.md}, résultats recoupés) :
-20 renvoient les données de leur fournisseur, 2 en partie, 9 des données
-d'exemple, 8 échouent (domaine disparu, classe ou module absent de la
-dépendance, serveur injoignable), 2 demandent une clé, 2 non testées. La
-lecture seule en donnait 37. PANDEM-Source vérifié dans son code (voir la
-note du Tableau~2). Installation (5 décembre, à la demande de Tristan ;
-\texttt{outils-execution.md}, métadonnées relues par moi) : COVID19Py
-importe \texttt{requests} sans rien déclarer ; \texttt{covid19dh} importe
-\texttt{pkg\_resources} (setuptools), qu'il ne déclare pas et qu'un venv
-neuf n'a pas (il a fallu setuptools~$<$~81) ; PANDEM-Source déclare
-\texttt{tweepy} sans version et lit \texttt{tweepy.Stream}, présent dans
-la 4.12.1, absent de la 4.14, puis bute lui aussi sur
-\texttt{pkg\_resources}. Côté \texttt{pyvoa}, les jobs \emph{test} et
-\emph{minimum} de la CI.}}
-\rev{Several software tools give access to pandemic data
+
+Several software tools give access to pandemic data
 (Table~\ref{tab:comparison}). \texttt{covid}~\cite{covid_pypi} and
-\texttt{COVID19Py}~\cite{covid19py} query a few sources. The COVIDcast
+\texttt{COVID19Py}~\cite{covid19py} query only a few sources. The COVIDcast
 Epidata API (application programming interface)~\cite{reinhart2021} offers
 well-documented US-focused signals whose revisions are tracked.
 \texttt{covid19.analytics}~\cite{ponce2021} serves global COVID-19 data in
@@ -476,25 +344,17 @@ snapshots from April 2020 to October 2024. PANDEM-Source~\cite{orchard2024} desc
 each source by a JSON schema, as pyvoa does; it covers Europe, gathers the
 data into a local database and has not been updated since 2023.
 \texttt{epidatasets}~\cite{coelho2026} lists 43 sources, each read by a module
-of its own, with a cache but no archive.}
+of its own, with a cache but no archive.
 
+\bigskip
 
-\revcutblock{\texttt{pyvoa} was designed to combine data access, geographic reconciliation,
-visualisation, and data preservation within a single Python framework\rev{,
-for four diseases so far, its archive tied to each release and citable by
-its DOI (digital object identifier), and its continuous integration installs it afresh on every pull
-request, with the oldest and the newest versions of its dependencies it
-allows (Section~\ref{sec:history}). A new data resource, or a new disease, takes in most cases one JSON
-descriptor and no code (Section~\ref{sec:architecture})}.
-Table~\ref{tab:comparison} summarises the main differences between
-\texttt{pyvoa} and the tools discussed above.}
-\rev{pyvoa addresses both challenges by combining data access, geographic
+pyvoa addresses both challenges by combining data access, geographic
 reconciliation, visualisation and
 data preservation in one Python library, for four diseases:
 COVID-19, mpox~\cite{owid_mpox}, US measles~\cite{ahmadi2025} and
 Ebola~\cite{bdbv2026}. A new data resource, or a new disease, takes in most
-cases one JSON descriptor and no code, and each release's Zenodo archive is
-citable by its DOI (digital object identifier).}
+cases one JSON descriptor and no code. Each release's Zenodo archive is
+citable by its DOI (digital object identifier).
 
 \begin{table}[!ht]
 \centering
@@ -506,86 +366,46 @@ citable by its DOI (digital object identifier).}
 {\fontsize{9}{11}\selectfont
 \begin{tabular}{@{}lccccccc@{}}
 \toprule
-\textbf{Tool} & \textbf{Lang.} & \rev{\textbf{Dis.}} & \rev{\textbf{Res.}} &
-\rev{\textbf{Ext.}} & \textbf{Geo.} & \textbf{Viz.} & \textbf{Preservation} \\
+\textbf{Tool} & \textbf{Lang.} & \textbf{Dis.} & \textbf{Res.} & \textbf{Ext.} & \textbf{Geo.} & \textbf{Viz.} & \textbf{Preservation} \\
 \midrule
 \texttt{covid}~\cite{covid_pypi}
-    & Python & \rev{1} & 2 & \rev{Code} & No & No & No \\
-\rev{COVID-19 Data Hub~\cite{guidotti2020}}
-    & \rev{Python/R} & \rev{1} & \rev{44$^{*}$} & \rev{Code} & \rev{Yes} & \rev{No} & \rev{Daily snapshots} \\
+    & Python & 1 & 2 & Code & No & No & No \\
+COVID-19 Data Hub~\cite{guidotti2020}
+    & Python/R & 1 & 44$^{*}$ & Code & Yes & No & Daily snapshots \\
 \texttt{covid19.analytics}~\cite{ponce2021}
-    & R & \rev{1} & \revdel{7}\rev{5} & \rev{Code} & No & Yes & \rev{GitHub backup} \\
+    & R & 1 & 5 & Code & No & Yes & GitHub backup \\
 \texttt{COVID19Py}~\cite{covid19py}
-    & Python & \rev{1} & \revdel{1}\rev{0$^{\dagger}$} & \rev{Server} & No & No & No \\
+    & Python & 1 & 0$^{\dagger}$ & Server & No & No & No \\
 COVIDcast~\cite{reinhart2021}
-    & Python/R & \rev{3} & \revdel{12}\rev{18} & \rev{Server} & Yes (US) & Yes & Revision history \\
-\rev{\texttt{epidatasets}~\cite{coelho2026}}
-    & \rev{Python} & \rev{Many} & \rev{22} & \rev{Code} & \rev{No} & \rev{Partial} & \rev{No} \\
-\rev{PANDEM-Source~\cite{orchard2024}}
-    & \rev{Python} & \rev{2} & \rev{6$^{*}$} & \rev{JSON} & \rev{Yes (EU)} & \rev{Yes} & \rev{Local database} \\
-\texttt{pyvoa} (this work)
-    & Python & \rev{4} & 23 & \rev{JSON} & Yes\rev{$^{\ddagger}$} & Yes & Zenodo archive \\
+    & Python/R & 3 & 18 & Server & Yes (US) & Yes & Revision history \\
+\texttt{epidatasets}~\cite{coelho2026}
+    & Python & Many & 22 & Code & No & No & No \\
+PANDEM-Source~\cite{orchard2024}
+    & Python & 2 & 6$^{*}$ & JSON & Yes (EU) & Yes & Local database \\
+pyvoa (this work)
+    & Python & 4 & 23 & JSON & Yes & Yes & Zenodo archive \\
 \bottomrule
 \end{tabular}}
 
-\caption{\rev{Tools for accessing, analysing and visualising pandemic data. Dis.:
-diseases covered today. Res.: data resources that returned data through the
-tool in December 2026 ($^{*}$: sources merged into one
-database, counted by provider; $^{\dagger}$: service no longer reachable). Ext.:
-how a resource is added (Server: by its maintainers). Geo.: reconciliation of
-the geographic identifiers of different sources onto one geography
-($^{\ddagger}$: the world, and 14 countries below the national level). Viz.: built-in visualisation
-(Partial: for part of the data). Preservation: data or versions kept outside
-the original source. ``No'' marks a missing feature; otherwise the cell says
-how it is implemented.}}
-\revcutfloat{Comparison of tools for accessing, analysing, and visualising pandemic
-data. \rev{``Dis.'': diseases covered today, ``Many'': too many
-to count;} \revdel{``Resources''}\rev{``Res.''}: distinct data resources \revdel{accessible}\rev{that
-returned data} through the tool's interface\rev{ when we ran it in December
-2026 ($^{*}$: sources merged into one database, counted by provider;
-$^{\dagger}$: service no longer reachable; $^{\ddagger}$: the world, and 14
-countries below the national level)};
-\rev{``Ext.'': how a data resource, or a disease, is added: by a JSON
-file, by code, or only by the maintainers of the service;}
-``Geo.'': automatic reconciliation of \rev{the} geographic identifiers \rev{of
-different sources onto one geography}\revdel{across
-heterogeneous data sources}; ``Viz.'': built-in visualisation capabilities\rev{, ``Partial'':
-optional, for part of the data};
-``Preservation'': \rev{data or historical versions kept}\revdel{mechanisms for retaining data or historical versions} beyond
-direct retrieval from the original source. \rev{``No'' marks a missing
-feature; otherwise the cell says how the feature is implemented.}}
+
+
+\caption{Tools for accessing, analysing and visualising pandemic data
+(December 2026). \textbf{Lang.} user-facing programming languages.
+\textbf{Dis.} number of diseases covered. \textbf{Res.} resources that
+returned data through the tool ($^{*}$ merged sources counted by
+provider, $^{\dagger}$ service unreachable during assessment).
+\textbf{Ext.} adding a resource requires code changes, JSON
+configuration  or action by service maintainers.
+\textbf{Geo.} mapping of source identifiers to common geographic units
+(scope in parentheses). \textbf{Viz.} built-in visualisation.
+\textbf{Preservation} retention of data or earlier versions independently
+of the original source.}
+
 
 \label{tab:comparison}
 \end{table}
 
-\revnote{Tableau~2 (A12.2, R3.7) : légende précisée, absence d'une fonction
-et façon de la réaliser distinguées. Proposé, à trier (A12.3 ; R6.1, R6.2) :
-lignes Data Hub, PANDEM-Source, \texttt{epidatasets}, colonnes \emph{Dis.}
-et \emph{Ext.}, ordre alphabétique (à la demande de Tristan). \emph{Res.}
-compté à l'exécution pour toutes les lignes, le 5 décembre (décision de
-Tristan ; \texttt{suivi/audits/outils-execution.md}) : \texttt{covid} 2,
-figées en 2023 ; Data Hub 44, les fournisseurs de comptes que nomme la
-table des sources de sa base, figée au 16 octobre 2024 ; covid19.analytics
-5 (Toronto, Visual Capitalist : copies du paquet) ; COVID19Py 0 ;
-COVIDcast 18 (\emph{quidel} réservé à Delphi) ; \texttt{epidatasets} 22 ;
-PANDEM-Source 6, acquisition seule (MediSys, Eurostat en panne ; Twitter à
-clé ; OCDE copie du paquet) ; \texttt{pyvoa} 23, depuis l'archive (audit
-d'accord du 4 décembre). Détail : analyse, action A12.3.}
 
-\revcut{pyvoa addresses both challenges within a single architecture, described in
-Section~\ref{sec:description}.}
-
-
-\revcutblock{\bigskip}
-
-\revcutblock{This architecture is not specific to COVID-19. The catalogue has progressively
-been extended to other infectious diseases and surveillance systems, including
-mpox~\cite{owid_mpox}, measles cases in the United
-States~\cite{ahmadi2025}, and the 2026 Bundibugyo ebolavirus outbreak in the
-Democratic Republic of the Congo~\cite{bdbv2026}. These resources are described using the same JSON-based mechanism as their
-COVID-19 counterparts. New resources can therefore be added without modifying
-the core library\rev{ when the format of their files and their geography are
-already supported (Section~\ref{sec:limitations})}.}
 
 
 %% ============================================================================
@@ -598,26 +418,22 @@ already supported (Section~\ref{sec:limitations})}.}
 \subsection{Software architecture}
 \label{sec:architecture}
 
-\revcutblock{pyvoa starts from the open data that providers publish on the web and ends with
-a small set of functions called by the user. Between the two, the data follow a
-single path (Fig.~\ref{fig:architecture}). The content served by a provider is
-in most cases deposited on Zenodo, which gives a citable, long-term archive
-hosted at CERN\rev{, the European Organization for Nuclear Research}. A preprocessing stage then turns each heterogeneous data
-resource into a common internal representation. A unified Python interface
-finally returns time series, histograms, maps or exported tables. Preprocessing
-forms the back end and the interface the front end; the user only ever calls
-the front end and never handles a URL\rev{ (web address)}.}
-\rev{Data follow a single path through pyvoa (Fig.~\ref{fig:architecture}).
+Data follow a single path through pyvoa (Fig.~\ref{fig:architecture}).
 Provider files are in most cases deposited on Zenodo, a citable,
 long-term archive hosted at CERN, the European Organization for Nuclear
 Research. The back end turns each data resource into a common representation,
 and the front end, a Python interface, returns time series, histograms, maps
-or tables: the user never handles a URL (web address).}
+or tables: the user never handles a URL (web address).
+
 
 \begin{figure}[!ht]
 \centering
 \includegraphics{figures/fig1_architecture.pdf}
-\caption{\rev{Architecture of pyvoa, in four stages. Geographic references and most
+\caption{
+\rev{Architecture of pyvoa in four stages: acquisition, storage
+  (Zenodo archive, local cache; live mode reads the providers), back end and
+  front end, with the components of Section~\ref{sec:architecture}.}
+\revcut{Architecture of pyvoa, in four stages. Geographic references and most
 provider files are archived on Zenodo and cached; live mode reads the latter
 from their providers; the back end reads each resource through its JSON
 descriptor (\texttt{MetaInfo}, \texttt{DataParser}), maps its locations onto
@@ -637,7 +453,9 @@ reads each data resource through its JSON descriptor (\texttt{MetaInfo},
 into one GeoDataFrame (\texttt{GPDBuilder}); the front end,
 \texttt{pyvoa.front}, returns tables and charts.}}
 \label{fig:architecture}
-\end{figure}
+\end{figure}`
+
+
 
 \revold{\begin{figure}[!ht]
 \centering
@@ -692,8 +510,7 @@ onto pyvoa's vocabulary, and the territory's geographic granularity and
 International Organization for Standardization (ISO)~3166-1 alpha-3 code
 (Supplementary Material~S1). It also declares the disease, the provider and
 the licence governing the reuse of the data, distinct from pyvoa's MIT licence.
-Table~\ref{tab:catalogue}, the output of \texttt{pf.listwhom(detailed=True)},
-lists the 23 data resources: 19 can currently be read from both locations, 3 from
+Table~\ref{tab:catalogue} lists the 23 data resources: 19 can currently be read from both locations, 3 from
 the archive only and 1 from its provider only.}
 \revnote{Catalogue et licences (A9.1, A9.2, A13.1 ; R2.2, R3.9, R4.5, R4.10) :
 le tableau~\ref{tab:catalogue} est la sortie de
@@ -860,7 +677,7 @@ short of the national figure by as much.}}
 \textbf{Preprocessing (automatic).} \rev{When a data resource is loaded,
 \texttt{MetaInfo} and \texttt{DataParser} read its descriptor, fetch the data
 and reshape them into a standardised table, summing sub-units (provinces,
-age classes) and keeping once a record given twice. The data are read from the Zenodo mirror when one exists, and from
+age classes) and keeping one copy of a record given twice. The data are read from the Zenodo mirror when one exists, and from
 the provider otherwise; the geographic references always come from Zenodo.
 Archived data are therefore reproducible: a given release, reading the same
 archived files, identified by Zenodo record and checksum and verified before use
@@ -881,8 +698,9 @@ change of boundaries are settled. Across the 23 data resources, the 2\,946
 location identifiers of the source files become 2\,506 under the rules of the
 descriptors: 2\,493 match a unit of the geography, the others are left out on
 purpose (national totals listed among regions, cruise ships), and none is left
-unmatched (Supplementary Material~S3); one matching none would be listed
-in verbose mode and fail the weekly test of Section~\ref{sec:history}. Rows
+unmatched (Supplementary Material~S3); 
+an identifier matching no unit would be listed in verbose mode and would fail the weekly test of Section~\ref{sec:history}. 
+Rows
 without a location are left out with a warning stating their share (1.4\% of
 the Belgian cases of \texttt{sciensano}).}
 \revnote{Couverture (A3.1, 1er décembre ; sur la 1.1.0, 8 décembre) : les
@@ -1409,7 +1227,8 @@ resources read by the same release: data read from a provider, in live mode
 or for \texttt{ebolardc}, can be revised by it. The filling of gaps
 (Section~\ref{sec:functionalities}) is a convention, not an estimate of the
 missing values\rev{, and rows that give no location are left out, with a
-warning (Section~\ref{sec:architecture}). Boundaries are those of each
+
+warning (Section~\ref{sec:architecture})}\rev{. Boundaries are those of each
 geographic file, some older than the data\revcut{ (the world's date from 2008,
 India's precede 2014)}: a unit created since is merged into its predecessor
 (Table~\ref{tab:geoexamples}), and groupings keep their 2021 membership
