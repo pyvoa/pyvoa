@@ -1,8 +1,6 @@
 """Write the catalogue of the data resources, part of Supplementary Material S2.
 
-Reviewer 2 asks for a table of the 23 data resources, in the manuscript or as
-supplementary material (R2.2), reviewer 4 for a catalogue discoverable in the
-API (R4.10): the catalogue is the output of ``pf.listwhom(detailed=True)``,
+The catalogue of the data resources is the output of ``pf.listwhom(detailed=True)``,
 read from the JSON descriptors without a network connection, to which it adds
 the period each archived copy covers, as the README of the release gives it,
 and the temporal resolution of the records, measured on the source files.

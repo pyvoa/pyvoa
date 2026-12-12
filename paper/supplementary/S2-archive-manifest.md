@@ -2,11 +2,11 @@
 
 ## In short
 
-For R2.2 and R4.10, the catalogue of the 23 data resources of the release; for R2.5 and R4.2, the 78 files a release of pyvoa reads, 49 data files, one per dataset of the descriptors, and 29 reference files of the geographic layer. All are read from Zenodo records, except the 9 files of `ebolardc`, read from its provider. Each archived file is named by its record and its MD5 checksum, which pyvoa ships and checks on every file it reads from the archive, to detect a corrupted or substituted copy. A record is a snapshot of the provider's file on the day it was published; a mirror refreshed for a release gets a new record, the earlier one staying available.
+The catalogue of the 23 data resources of the release, then the 78 files a release of pyvoa reads, 49 data files, one per dataset of the descriptors, and 29 reference files of the geographic layer. All are read from Zenodo records, except the 9 files of `ebolardc`, read from its provider. Each archived file is named by its record and its MD5 checksum, which pyvoa ships and checks on every file it reads from the archive, to detect a corrupted or substituted copy. A record is a snapshot of the provider's file on the day it was published; a mirror refreshed for a release gets a new record, the earlier one staying available.
 
 ## The data resources
 
-For R2.2 and R4.10: the 23 data resources of the release, as `pf.listwhom(detailed=True)` returns them from the JSON descriptors, without a network connection, with the period each archived copy covers, as the README of the release gives it, and the temporal resolution of the records, measured on the source files. `pf.listwhich()` gives the indicators of the resource selected, `pf.getwhichinfo()` the definition of each.
+The 23 data resources of the release, as `pf.listwhom(detailed=True)` returns them from the JSON descriptors, without a network connection, with the period each archived copy covers, as the README of the release gives it, and the temporal resolution of the records, measured on the source files. `pf.listwhich()` gives the indicators of the resource selected, `pf.getwhichinfo()` the definition of each.
 
 | Resource | Disease | Provider | Coverage | Licence | Availability | Period | Records |
 |---|---|---|---|---|---|---|---|

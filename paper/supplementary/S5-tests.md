@@ -2,7 +2,7 @@
 
 ## In short
 
-For R1.5, R2.1, R3.5, R4.6, R6.8 and E.1: the continuous integration of pyvoa 1.1.0 (tag `v1.1.0`), run [48074837010](https://github.com/pyvoa/pyvoa/actions/runs/48074837010) on its commit, 2026-12-08; 18 of its 18 jobs succeeded. GitHub deletes the logs of a run after 90 days: this page keeps what they say.
+The continuous integration of pyvoa 1.1.0 (tag `v1.1.0`), run [48074837010](https://github.com/pyvoa/pyvoa/actions/runs/48074837010) on its commit, 2026-12-08; 18 of its 18 jobs succeeded. GitHub deletes the logs of a run after 90 days: this page keeps what they say.
 
 - **Offline suite**: 637 tests pass on each of 12 configurations (Linux, macOS, Windows, conda, Python 3.10 to 3.14, the lowest declared dependencies), with a line coverage of 68 % where it is measured (85 % with the network tests, measured once on a local machine). Network access is refused to these tests.
 - **Network tests**: 163 tests pass in each of 2 jobs, with the newest and the lowest declared dependencies: they build the geography and check every resource against its source files (Supplementary Material S3).

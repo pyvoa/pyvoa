@@ -1,8 +1,7 @@
 """Measure how the locations of every data resource match its geography (Supplementary Material S3).
 
-Reviewers of the SoftwareX revision ask how the location identifiers of the
-sources are matched, and what is lost on the way (R1.4, R2.6, R4.4, R6.6).
-For each data resource, the locations its source files name -- after the
+S3 shows how the location identifiers of the sources are matched, and what
+is lost on the way. For each data resource, the locations its source files name -- after the
 rules of the descriptor (replace, splitwhere, merge), as the second reading of
 ``tests/test_sources.py`` gives them -- are matched as the parser matches them:
 

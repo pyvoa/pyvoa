@@ -1,8 +1,7 @@
 """Measure the time and the memory pyvoa takes: Supplementary Material S4.
 
-Reviewers of the SoftwareX revision ask how fast pyvoa retrieves and processes
-the data, and how much memory it needs (R1.2, R6.2, R6.8, E.1). This script
-measures it, resource by resource, and writes S4:
+S4 says how fast pyvoa retrieves and processes the data, and how much
+memory it needs. This script measures it, resource by resource, and writes S4:
 ``paper/supplementary/S4-performance.json`` (the machine, the versions, every
 measurement and their summary) and ``S4-performance.md`` (the tables), which
 ``tests/test_paper.py`` checks against each other. ``--md`` writes the
@@ -507,7 +506,7 @@ def text(report):
 
     out = ['# Supplementary Material S4: execution time and memory', '',
            '## In short', '',
-           (f"For R1.2, R6.2, R6.8 and E.1: pyvoa {m['pyvoa']}{source}, on a laptop, for "
+           (f"pyvoa {m['pyvoa']}{source}, on a laptop, for "
             f"{len(rows)} resources of different sizes. A first `setwhom()` on an empty "
             f"cache takes {span(cold, 1)} s, of which {span(down, 1)} s download the files "
             f"from the archive; parsing the stored files again {span(parse, 1)} s; "

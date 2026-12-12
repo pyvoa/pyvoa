@@ -1,9 +1,9 @@
 """Report the tests of a release: Supplementary Material S5.
 
-Reviewers of the SoftwareX revision ask for the results of the tests of the
-release the paper describes: their number, categories, platforms, versions
-of Python and of the dependencies, failures and coverage, in a report that
-outlives the continuous integration (R1.5, R2.1, R3.5, R4.6, R6.8). GitHub
+S5 gives the results of the tests of the release the paper describes: their
+number, categories, platforms, versions of Python and of the dependencies,
+failures and coverage, in a report that outlives the continuous
+integration. GitHub
 keeps the logs of a run for 90 days only; this script reads, through the
 GitHub API, the run of the CI on the commit of the release, and keeps what
 they say in ``paper/supplementary/S5-tests.json``:
@@ -343,7 +343,7 @@ def text(report):
                 else f"{t['coverage_min']} to {t['coverage_max']} %")
     out = ['# Supplementary Material S5: the tests of the release', '',
            '## In short', '',
-           (f"For R1.5, R2.1, R3.5, R4.6, R6.8 and E.1: the continuous integration of "
+           (f"The continuous integration of "
             f"{release}, run [{r['id']}]({r['url']}) on its commit, {r['date'][:10]}; "
             f"{t['succeeded']} of its {t['jobs']} jobs succeeded. GitHub deletes the logs of "
             "a run after 90 days: this page keeps what they say."), '',

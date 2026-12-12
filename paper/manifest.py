@@ -1,11 +1,11 @@
 """Write the manifest of the archived files pyvoa reads (Supplementary Material S2).
 
-S2 opens on the catalogue of the data resources (R2.2, R4.10), which
+S2 opens on the catalogue of the data resources, which
 ``catalogue.py`` writes to ``S2-catalogue.csv``; this module gives it in the
 Markdown, ahead of the files.
 
-Reviewers 2 and 4 of the SoftwareX revision ask what exactly a release reads
-when it reproduces its numbers (R2.5, R4.2): S2 lists every file a release of
+S2 then says what exactly a release reads when it reproduces its numbers:
+every file a release of
 pyvoa reads from the Zenodo archive, the data of each resource and the
 reference files of the geographic layer, with its record, DOI and MD5
 checksum. The files and their checksums come from
@@ -65,7 +65,7 @@ def catalogue_lines(resources):
         A section with one row per resource and the notes of its columns.
     """
     lines = ['## The data resources', '',
-             (f"For R2.2 and R4.10: the {len(resources)} data resources of the release, as "
+             (f"The {len(resources)} data resources of the release, as "
               "`pf.listwhom(detailed=True)` returns them from the JSON descriptors, without "
               "a network connection, with the period each archived copy covers, as the "
               "README of the release gives it, and the temporal resolution of the records, "
@@ -118,9 +118,9 @@ def markdown(rows, resources=None):
     lines = [('# Supplementary Material S2: the data resources and the archived files '
               'pyvoa reads'), '',
              '## In short', '',
-             ((f"For R2.2 and R4.10, the catalogue of the {len(resources)} data resources "
-               "of the release; for R2.5 and R4.2, ") if resources else "For R2.5 and R4.2: ")
-             + (f"the {len(rows)} files a release of pyvoa reads, "
+             ((f"The catalogue of the {len(resources)} data resources "
+               "of the release, then ") if resources else "")
+             + (f"{'the' if resources else 'The'} {len(rows)} files a release of pyvoa reads, "
               f"{len(data)} data files, one per dataset of the descriptors, and "
               f"{len(geo)} reference files of the geographic layer. All are read from "
               "Zenodo records"

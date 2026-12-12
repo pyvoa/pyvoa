@@ -1,6 +1,6 @@
 # Supplementary Material S1: the JSON descriptor of a data resource
 
-For R4.5, R6.3 and R6.4. pyvoa describes each data resource (a *database* in the code and below) by one JSON file, its descriptor, shipped in `pyvoa/data/`: adding a resource needs no Python code in most cases. This supplement gives a complete descriptor, that of `measles-usa`, a source of measles counts by county, as pyvoa ships it, then every key the parser reads, the order in which its rules apply, how a descriptor is validated, and the limits of the mechanism. It is section 6 of `CONTRIBUTING.md` in the repository, *The JSON descriptor*.
+pyvoa describes each data resource (a *database* in the code and below) by one JSON file, its descriptor, shipped in `pyvoa/data/`: adding a resource needs no Python code in most cases. This supplement gives a complete descriptor, that of `measles-usa`, a source of measles counts by county, as pyvoa ships it, then every key the parser reads, the order in which its rules apply, how a descriptor is validated, and the limits of the mechanism. It is section 6 of `CONTRIBUTING.md` in the repository, *The JSON descriptor*.
 
 A database is one JSON file in `pyvoa/data/`, named after its key. The
 descriptor of `measles-usa`, a source of increments by county that pyvoa sums

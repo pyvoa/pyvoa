@@ -2,9 +2,9 @@
 
 ## In short
 
-- **Agreement with the sources** (R1.1, R2.3, R3.1, R4.6, E.1): the 23 data resources of pyvoa 1.1.0, as parsed, agree with an independent reading of the same files: 112,926 date totals over 123 indicators and 11,693 last values, the largest relative gap 2.1e-16, a floating-point rounding; compared place by place, all 11,693 pairs of a place and an indicator agree over their 9,922,128 dated values.
-- **Matching of the locations** (R1.4, R2.6, R4.4, R6.6): the 2,946 location identifiers of the files become 2,506 under the rules of the descriptors; 2,493 match a unit of the geography, 13 are set aside on purpose, and none is left unmatched. Of the 3,165 units, 672 hold no data, each for a cause found in the source.
-- **Vintages and groupings** (R2.6, R2.7, R3.8, R4.4): the source and vintage of every geographic reference, boundaries and populations, and the members of every grouping on 1 January 2021.
+- **Agreement with the sources**: the 23 data resources of pyvoa 1.1.0, as parsed, agree with an independent reading of the same files: 112,926 date totals over 123 indicators and 11,693 last values, the largest relative gap 2.1e-16, a floating-point rounding; compared place by place, all 11,693 pairs of a place and an indicator agree over their 9,922,128 dated values.
+- **Matching of the locations**: the 2,946 location identifiers of the files become 2,506 under the rules of the descriptors; 2,493 match a unit of the geography, 13 are set aside on purpose, and none is left unmatched. Of the 3,165 units, 672 hold no data, each for a cause found in the source.
+- **Vintages and groupings**: the source and vintage of every geographic reference, boundaries and populations, and the members of every grouping on 1 January 2021.
 
 ## Agreement with the sources
 

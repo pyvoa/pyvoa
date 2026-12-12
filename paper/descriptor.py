@@ -1,8 +1,7 @@
 """Write Supplementary Material S1, the JSON descriptor of a data resource.
 
-Reviewer 4 of the SoftwareX revision asks for a complete descriptor, its
-keys, its validation and the limits of the mechanism (R4.5); reviewer 6
-asks how far it generalises (R6.3, R6.4). That reference is section 6 of
+S1 gives a complete descriptor, every key, how a descriptor is validated
+and the limits of the mechanism. That reference is section 6 of
 ``CONTRIBUTING.md``, *The JSON descriptor*, where contributors read it: S1
 is that section, with the descriptor of ``measles-usa`` given in full, as
 ``pyvoa/data/measles-usa.json`` ships it, where the guide shortens two of
@@ -31,7 +30,7 @@ SORTIE = ICI / 'supplementary' / 'S1-json-descriptor.md'
 HEADING = '### The JSON descriptor'
 TITLE = 'Supplementary Material S1: the JSON descriptor of a data resource'
 INTRO = (
-    'For R4.5, R6.3 and R6.4. pyvoa describes each data resource (a *database* '
+    'pyvoa describes each data resource (a *database* '
     'in the code and below) by one JSON file, its descriptor, shipped in '
     '`pyvoa/data/`: adding a resource needs no Python code in most cases. This '
     'supplement gives a complete descriptor, that of `measles-usa`, a source of '

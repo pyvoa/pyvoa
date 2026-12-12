@@ -2,7 +2,7 @@
 
 ## In short
 
-For R1.2, R6.2, R6.8 and E.1: pyvoa 1.1.0, installed from pyvoa-1.1.0-py3-none-any.whl, on a laptop, for 5 resources of different sizes. A first `setwhom()` on an empty cache takes 2.0–13.3 s, of which 1.2–7.6 s download the files from the archive; parsing the stored files again 0.8–8.6 s; reading back the saved tables 0.30–0.43 s; a query, a chart or a map 0.13–1.39 s. Memory peaks at 991 MiB, while parsing.
+pyvoa 1.1.0, installed from pyvoa-1.1.0-py3-none-any.whl, on a laptop, for 5 resources of different sizes. A first `setwhom()` on an empty cache takes 2.0–13.3 s, of which 1.2–7.6 s download the files from the archive; parsing the stored files again 0.8–8.6 s; reading back the saved tables 0.30–0.43 s; a query, a chart or a map 0.13–1.39 s. Memory peaks at 991 MiB, while parsing.
 
 ## The machine
 

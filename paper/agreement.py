@@ -1,7 +1,7 @@
 """Write Supplementary Material S3, the agreement of the data with their sources and their geography.
 
-Reviewers of the SoftwareX revision ask how the harmonised data were checked
-against what the providers publish (R1.1, R2.3, R3.1, R4.6, E.1). The network
+S3 shows how the harmonised data were checked against the files the
+providers publish. The network
 test ``tests/test_sources.py`` compares every data resource, as pyvoa parses
 it, with an independent reading of the same files, and writes what its
 comparisons covered as JSON to the file ``PYVOA_SOURCES_REPORT`` names. S3 is
@@ -12,8 +12,8 @@ written again from the JSON already there. ``tests/test_paper.py`` fails when
 the Markdown no longer follows the JSON, and when the figures the manuscript
 gives differ from it.
 
-The reviewers also ask how locations are matched and how old the geographic
-references are (R1.4, R2.6, R4.4, R6.6). S3 therefore has two more parts:
+S3 also shows how locations are matched and how old the geographic
+references are, in two more parts:
 the matching of the location identifiers, from ``S3-geography.json``, which
 ``paper/geography.py`` writes (``make -C paper geography``), and the vintages
 of the geographic references and the groupings, from ``S3-vintages.csv`` and
@@ -147,7 +147,7 @@ def text(report):
     rounding = ', a floating-point rounding' if 0 < t['gap'] < 1e-12 else ''
     empty = m['empty_folded'] + m['empty_absent']
     summary = [
-        (f"- **Agreement with the sources** (R1.1, R2.3, R3.1, R4.6, E.1): the "
+        (f"- **Agreement with the sources**: the "
          f"{t['resources']} data resources of pyvoa {run['pyvoa']}, as parsed, agree with "
          f"an independent reading of the same files: {_n(t['date_totals'])} date totals "
          f"over {t['indicators']} indicators and {_n(t['last_values'])} last values, the "
@@ -155,7 +155,7 @@ def text(report):
          + (f"; compared place by place, all {_n(p['pairs'])} pairs of a place and an "
             f"indicator agree over their {_n(p['values'])} dated values" if p else '')
          + '.'),
-        (f"- **Matching of the locations** (R1.4, R2.6, R4.4, R6.6): the "
+        (f"- **Matching of the locations**: the "
          f"{_n(m['identifiers_in_files'])} location identifiers of the files become "
          f"{_n(m['identifiers'])} under the rules of the descriptors; {_n(m['matched'])} "
          f"match a unit of the geography, {_n(m['set_aside'])} are set aside on purpose, "
@@ -163,7 +163,7 @@ def text(report):
             else f"{_n(m['unmatched'])} match none")
          + f". Of the {_n(m['units'])} units, {_n(empty)} "
          "hold no data, each for a cause found in the source."),
-        ("- **Vintages and groupings** (R2.6, R2.7, R3.8, R4.4): the source and vintage "
+        ("- **Vintages and groupings**: the source and vintage "
          "of every geographic reference, boundaries and populations, and the members of "
          "every grouping on 1 January 2021."),
     ]
