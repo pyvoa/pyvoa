@@ -327,11 +327,14 @@ data and maintains a GitHub backup. COVID-19 Data
 Hub~\cite{guidotti2020,guidotti2022} combines 44 providers using
 provider-specific R code and worldwide identifiers, with daily snapshots
 from April 2020 to October 2024. The COVIDcast Epidata
-API~\cite{reinhart2021} tracks revisions to US signals.
-PANDEM-Source~\cite{orchard2024} uses JSON descriptors to store European
-data locally and was last updated in 2023.
+API (application programming interface)~\cite{reinhart2021} tracks
+revisions to US signals.
+PANDEM-Source~\cite{orchard2024} describes each source in JSON, as pyvoa
+does, but stores European data in a local database and was last updated
+in 2023.
 \texttt{epidatasets}~\cite{coelho2026} uses source-specific readers
-and caches downloads. Of its 43 listed sources, 22 returned data.
+and caches downloads but keeps no archive. Of its 43 listed sources,
+22 returned data.
 
 % Several software tools give access to pandemic data
 % (Table~\ref{tab:comparison}). \texttt{covid}~\cite{covid_pypi} and
@@ -365,7 +368,7 @@ citable by its DOI (digital object identifier).
 % tools in the alphabetical order of their names;
 % the rows and columns proposed for A12.3 fill the text width: the cells
 % in 9 points rather than 10, no gap at the edges, the 3-point gaps kept
-\setlength{\tabcolsep}{3pt}
+\setlength{\tabcolsep}{2.8pt}
 {\fontsize{9}{11}\selectfont
 \begin{tabular}{@{}lccccccc@{}}
 \toprule
@@ -529,7 +532,7 @@ backend. The verbosity level and any plotting options set with
 \label{sec:functionalities}
 
 \textbf{Selecting data.} \texttt{pf.listwhom()} lists the 23 data
-resources, and \texttt{pf.setwhom()} selects one. By default, pyvoa
+resources; \texttt{pf.setwhom()} selects one. By default, pyvoa
 uses the Zenodo archive when available. \texttt{pf.setlive(True)}
 selects the provider's latest available data, which the provider may
 subsequently revise. Separate caches store archived files (downloaded once) and live files, refreshed on the next request after about three hours.
@@ -610,8 +613,8 @@ r_t = 10^{6}\,\frac{\sum_i x_{i,t}}{\sum_i P_i}.
 
 The first three expressions correspond to \texttt{'daily'},
 \texttt{'weekly'} and \texttt{'smooth7'}, respectively. Smoothing
-precedes differencing, so \texttt{what='daily', option='smooth7'}
-returns $w_t/7$, the mean of the last seven daily changes. Results
+precedes differencing, so \texttt{what='daily'} with
+\texttt{option='smooth7'} returns $w_t/7$, the mean of the last seven daily changes. Results
 that require values before the first observation remain undefined.
 pyvoa retains negative differences due to retrospective corrections
 unless \texttt{'nonneg'} is selected. This option redistributes the
@@ -806,7 +809,7 @@ pf.plot(which='total_deaths', where='Western Europe',
 
 \texttt{GeoRegion} expands \texttt{'Western Europe'} to the nine
 countries in the United Nations M49 subregion~\cite{geoscheme}.
-Together, \texttt{what='daily'} and \texttt{option='smooth7'} give
+Together, the arguments \texttt{what='daily'} and \texttt{option='smooth7'} give
 a seven-day rolling average of reported daily deaths for each country
 (Fig.~\ref{fig:timeseries}).
 
