@@ -333,6 +333,31 @@ directly. Anything else (authentication, paginated API, nested JSON, HTML
 page, spreadsheet, or a computation between columns) needs Python code in
 `pyvoa/jsondb_parser.py`.
 
+### Maintenance of the data resources
+
+The maintainers keep the shipped databases readable as their providers
+change. Four cases arise:
+
+- **A provider stops publishing.** The database is kept, since its archived
+  copy is still read by default. Each dataset concerned carries
+  `"archiveonly": "<reason>"` in its descriptor, so that live mode reads the
+  archive instead, with a warning giving the reason; the README marks the
+  database *archive only*, and `urlparent` keeps the historical address.
+- **A provider changes its format or its address.** The weekly comparison
+  with the live files (see *Validation* above) fails; the descriptor is
+  fixed, and the fix ships with the next release.
+- **A provider corrects or extends its data.** Live mode reads the change as
+  soon as the cached copy expires. The archive changes only with a release:
+  the mirror is deposited again as a new version of its Zenodo record, and
+  the descriptor's `urldata` and `pyvoa/archive.json` are updated. Earlier
+  versions stay on Zenodo, so an earlier release still reads the files it
+  was made with.
+- **pyvoa misreads a source.** The descriptor or the parser is fixed in a
+  new release, and `CHANGELOG.md` names the databases and indicators the fix
+  changes.
+
+A change noticed at a provider can be reported as a bug (section 2).
+
 ## 7. Documentation and teaching material
 
 Documentation contributions are as valuable as code: website, docstrings, and
