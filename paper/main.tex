@@ -191,8 +191,12 @@ visualisation of open epidemiological data}
 
 \begin{abstract}
 
-pyvoa (Python Virus Open Analysis) is an open-source Python library providing access to 23 epidemiological data resources through a single five-keywords query. They range from global aggregators, such as Our World in Data, to
-national agencies, and cover COVID-19, mpox, measles, and Ebola. 
+pyvoa (Python Virus Open Analysis) is an open-source Python library
+that provides access to 23 epidemiological data resources. Its four
+query functions share five keyword arguments. The resources cover
+COVID-19, mpox, measles and Ebola, and include data from national agencies and global
+aggregators such as Our World in Data.
+
 Each resource is described by a JSON (JavaScript Object Notation) file rather than by code, so that the catalogue can be extended without modifying the library. Resources are standardised into a common pandas DataFrame, and a geographic layer reconciles location identifiers and provides geometries.  
 Data are read by default from the project's Zenodo archive, so
 that withdrawn series remain accessible, or from live sources for ongoing
@@ -284,8 +288,7 @@ online. These data, however, were released using heterogeneous file formats,
 column vocabularies, temporal granularities and, above all, incompatible
 geographic identifiers.
 
-Two major challenges limit the reuse of these data: heterogeneity and
-impermanence.
+Heterogeneity and impermanence limit data reuse.
 
 \bigskip
 
@@ -316,20 +319,34 @@ data~\cite{wilkinson2016} and for research software~\cite{barker2022}.
 \bigskip
 
 
-Several software tools give access to pandemic data
-(Table~\ref{tab:comparison}). \texttt{covid}~\cite{covid_pypi} and
-\texttt{COVID19Py}~\cite{covid19py} query only a few sources. The COVIDcast
-Epidata API (application programming interface)~\cite{reinhart2021} offers
-well-documented US-focused signals whose revisions are tracked.
-\texttt{covid19.analytics}~\cite{ponce2021} serves global COVID-19 data in
-R, with analysis tools and a GitHub backup. COVID-19 Data
-Hub~\cite{guidotti2020,guidotti2022} compiles data from 44 providers, each read
-by its own R code, into one database with worldwide identifiers and daily
-snapshots from April 2020 to October 2024. PANDEM-Source~\cite{orchard2024} describes
-each source by a JSON schema, as pyvoa does; it covers Europe, gathers the
-data into a local database and has not been updated since 2023.
-\texttt{epidatasets}~\cite{coelho2026} lists 43 sources, each read by a module
-of its own, with a cache but no archive.
+Table~\ref{tab:comparison} compares coverage and preservation across
+eight tools. \texttt{covid}~\cite{covid_pypi} and
+\texttt{COVID19Py}~\cite{covid19py} target few sources.
+\texttt{covid19.analytics}~\cite{ponce2021} analyses global COVID-19
+data and maintains a GitHub backup. COVID-19 Data
+Hub~\cite{guidotti2020,guidotti2022} combines 44 providers using
+provider-specific R code and worldwide identifiers, with daily snapshots
+from April 2020 to October 2024. The COVIDcast Epidata
+API~\cite{reinhart2021} tracks revisions to US signals.
+PANDEM-Source~\cite{orchard2024} uses JSON descriptors to store European
+data locally and was last updated in 2023.
+\texttt{epidatasets}~\cite{coelho2026} uses source-specific readers
+and caches downloads. Of its 43 listed sources, 22 returned data.
+
+% Several software tools give access to pandemic data
+% (Table~\ref{tab:comparison}). \texttt{covid}~\cite{covid_pypi} and
+% \texttt{COVID19Py}~\cite{covid19py} query only a few sources. The COVIDcast
+% Epidata API (application programming interface)~\cite{reinhart2021} offers
+% well-documented US-focused signals whose revisions are tracked.
+% \texttt{covid19.analytics}~\cite{ponce2021} serves global COVID-19 data in
+% R, with analysis tools and a GitHub backup. COVID-19 Data
+% Hub~\cite{guidotti2020,guidotti2022} compiles data from 44 providers, each read
+% by its own R code, into one database with worldwide identifiers and daily
+% snapshots from April 2020 to October 2024. PANDEM-Source~\cite{orchard2024} describes
+% each source by a JSON schema, as pyvoa does; it covers Europe, gathers the
+% data into a local database and has not been updated since 2023.
+% \texttt{epidatasets}~\cite{coelho2026} lists 43 sources, each read by a module
+% of its own, with a cache but no archive.
 
 \bigskip
 
@@ -337,8 +354,9 @@ pyvoa addresses both challenges by combining data access, geographic
 reconciliation, visualisation and
 data preservation in one Python library, for four diseases:
 COVID-19, mpox~\cite{owid_mpox}, US measles~\cite{ahmadi2025} and
-Ebola~\cite{bdbv2026}. A new data resource, or a new disease, takes in most
-cases one JSON descriptor and no code. Each release's Zenodo archive is
+Ebola~\cite{bdbv2026}. 
+Adding a resource or disease usually requires only a JSON descriptor, and no code.
+Each release's Zenodo archive is
 citable by its DOI (digital object identifier).
 
 \begin{table}[!ht]
@@ -355,7 +373,7 @@ citable by its DOI (digital object identifier).
 \midrule
 \texttt{covid}~\cite{covid_pypi}
     & Python & 1 & 2 & Code & No & No & No \\
-COVID-19 Data Hub~\cite{guidotti2020}
+COVID-19 Data Hub~\cite{guidotti2020,guidotti2022}
     & Python/R & 1 & 44$^{*}$ & Code & Yes & No & Daily snapshots \\
 \texttt{covid19.analytics}~\cite{ponce2021}
     & R & 1 & 5 & Code & No & Yes & GitHub backup \\
@@ -373,19 +391,16 @@ pyvoa (this work)
 \end{tabular}}
 
 
-
-\caption{Tools for accessing, analysing and visualising pandemic data
-(December 2026). \textbf{Lang.} user-facing programming languages.
-\textbf{Dis.} number of diseases covered. \textbf{Res.} resources that
-returned data through the tool ($^{*}$ merged sources counted by
-provider, $^{\dagger}$ service unreachable during assessment).
-\textbf{Ext.} adding a resource requires code changes, JSON
-configuration  or action by service maintainers.
-\textbf{Geo.} mapping of source identifiers to common geographic units
-(scope in parentheses). \textbf{Viz.} built-in visualisation.
-\textbf{Preservation} retention of data or earlier versions independently
-of the original source.}
-
+\caption{Tools for pandemic data (December 2026).
+\textbf{Lang.} user-facing languages. \textbf{Dis.} diseases covered.
+\textbf{Res.} resources returning data ($^{*}$ providers counted
+separately for merged sources, $^{\dagger}$ service unreachable).
+\textbf{Ext.} adding resources requires code, JSON or action by
+service maintainers.
+\textbf{Geo.} reconciliation with common geographic units (scope in
+parentheses). \textbf{Viz.} built-in visualisation.
+\textbf{Preservation} retention of data or earlier versions
+independently of the provider.}
 
 \label{tab:comparison}
 \end{table}
@@ -421,6 +436,9 @@ Architecture of pyvoa in four stages: acquisition, storage
 \label{fig:architecture}
 \end{figure}
 
+
+
+
 \subsubsection{Back end}
 
 \textbf{Curation (manual).} Any user can add a data resource to a local
@@ -429,24 +447,18 @@ requires no Python code. To protect the integrity of the official
 archive, only pyvoa maintainers may deposit data files in the project's
 Zenodo community~\cite{zenodo_pyvoa}.
 
-The descriptor gives the URLs for the archived files (\texttt{urldata})
-and the provider's live data (\texttt{urlparent}), where available.
-It specifies how to read the files and map the provider's column names
-to pyvoa's vocabulary. It also records the disease, the provider, the
-geographic resolution, the territory's ISO~3166-1 alpha-3 code and the
-licence governing data reuse (Supplementary Material~S1). The MIT
-licence applies to the pyvoa software.
+Each descriptor gives archive and provider URLs (\texttt{urldata} and
+\texttt{urlparent}, where available), parsing rules and column mappings.
+It records the disease, provider, geographic resolution, territory code
+(ISO~3166-1 alpha-3) and data licence (Supplementary Material~S1).
+The software uses the MIT licence.
 
-The function \texttt{pf.listwhom(detailed=True)} lists all 23 resources.
-Supplementary Material~S2 gives each resource's geographic coverage,
-licence, time span and temporal resolution. Users can access 19 resources
-through both Zenodo and the original provider, three through Zenodo alone
-and one through its provider alone.
+\texttt{pf.listwhom(detailed=True)} lists all 23 resources. Nineteen
+are available from both Zenodo and the provider, three from Zenodo alone
+and one from its provider alone. Supplementary Material~S2 gives their
+geographic coverage, licence, time span and temporal resolution.
 
-
-
-\textbf{Preprocessing (automatic).}  The back end processes each resource
-in two stages. First, \texttt{MetaInfo} reads the resource's JSON
+\textbf{Preprocessing (automatic).}  First, \texttt{MetaInfo} reads the resource's JSON
 descriptor from \texttt{pyvoa/data/}. Next, \texttt{DataParser} retrieves
 the files listed in the descriptor, maps their columns to pyvoa's
 vocabulary, matches location identifiers to geographic units and combines
@@ -520,10 +532,8 @@ backend. The verbosity level and any plotting options set with
 resources, and \texttt{pf.setwhom()} selects one. By default, pyvoa
 uses the Zenodo archive when available. \texttt{pf.setlive(True)}
 selects the provider's latest available data, which the provider may
-subsequently revise. pyvoa caches archived and live files separately.
-Archived files are downloaded once. Live files are fetched again on the
-next request after about three hours have elapsed. pyvoa also caches the
-parsed resource for each mode, so \texttt{pf.setwhom(reload=False)} can
+subsequently revise. Separate caches store archived files (downloaded once) and live files, refreshed on the next request after about three hours.
+pyvoa also caches the parsed resource for each mode, so \texttt{pf.setwhom(reload=False)} can
 reuse it without downloading or parsing the files again.
 
 \textbf{One query grammar.} pyvoa provides four query functions.
@@ -536,10 +546,10 @@ Matplotlib~\cite{hunter2007} or Bokeh~\cite{bokeh}. With Bokeh,
 \texttt{pf.savefig()} saves the chart as an interactive web page.
 
 All four functions accept the same five keyword arguments
-(Table~\ref{tab:keywords}). Together with \texttt{listwhom()} and
-\texttt{whattodo()}, the lookup functions in the table let users explore
-the available resources and query options independently, a feature used
-in teaching (Section~\ref{sec:impact}).
+(Table~\ref{tab:keywords}). 
+Together with \texttt{listwhom()} and \texttt{whattodo()}, these
+functions help students explore resources and query options
+(Section~\ref{sec:impact}).
 
 
 \begin{table}[H]
@@ -644,18 +654,15 @@ way to access pandemic data. In November 2020, they renamed the project
 multiple data resources and subnational geography, followed by population
 normalisation in 2022 and JSON descriptors in 2023. As the project
 expanded beyond COVID-19 in 2023, they renamed it \emph{pyvoa}
-(Python Virus Open Analysis). Development continued on a branch of the
-PyCoA repository until March 2025, when pyvoa moved to its own
-repository. The first stable release, version~1.0.0, appeared in
-November 2026. This article describes version~1.1.0, released in
-December 2026.
+(Python Virus Open Analysis). 
+% COUPE
+% Development continued on a branch of the PyCoA repository until March 2025, when pyvoa moved to its own repository. 
+The first stable release (1.0.0) appeared in November 2026.
+This article describes version~1.1.0 (December 2026).
 
 
-\textbf{Quality assurance.} Continuous integration runs the offline test
-suite on Linux, macOS and Windows. The test configurations include both
-the latest dependency versions and the declared minimum versions. The
-checks also verify the numerical results reported in this article
-against the code.
+\textbf{Quality assurance.} Continuous integration runs the offline tests on Linux, macOS and Windows with both the latest and minimum supported dependency versions.
+The tests also check the numerical results reported here.
 
 Weekly network tests compare pyvoa's output for each resource with an
 independent reading of the source files in pandas. Both implementations
@@ -665,11 +672,11 @@ documentation is outside the scope of this test. After the exclusions
 specified in the descriptor, the total for each indicator across locations
 must agree on each date to a relative tolerance of $10^{-6}$.
 
-For release~1.1.0, all 637 offline tests pass across 12 configurations.
-These tests execute 68\% of pyvoa's executable lines of code. All 163
-network tests also pass. In a single local run on this release, the
-offline and network tests together executed 85\% of the executable
-lines (Supplementary Material~S5).
+For release~1.1.0, all 637 offline tests passed across 12 configurations.
+The offline tests covered 68\% of pyvoa's executable lines of code.
+All 163 network tests also passed. In a single local run on this
+release, the offline and network tests together covered 85\% of the
+executable lines (Supplementary Material~S5).
 
 Across the 23 resources and 123 indicators, the totals agree on all
 112\,926 dates compared. The largest relative difference,
@@ -682,12 +689,17 @@ location-level check to fail (Supplementary Material~S3).
 
 
 
-\textbf{Performance.} On an idle laptop, a first \texttt{setwhom()} on an
-empty cache takes 2 to 13~s for five resources, 1 to 8~s downloading; reading back the saved tables takes under 0.5~s, and a query,
-chart or map 0.1 to 1.4~s, memory peaking at 1~GB (Supplementary Material~S4).
-On the JHU CSSE series, the one resource it shares with pyvoa,
-\texttt{covid19.analytics} returns the raw tables in 0.3~s, and pyvoa standardised ones in 5.5~s, then 0.3~s once
-saved.
+\textbf{Performance.} On an idle laptop with an empty cache, the first
+call to \texttt{setwhom()} took 2 to 13~s across the five resources
+tested, including 1 to 8~s to download the data. Reading the cached
+tables took less than 0.5~s. Running a query or generating a chart or
+map took 0.1 to 1.4~s. Peak memory use was 1~GB
+(Supplementary Material~S4).
+
+For the JHU CSSE series, the only resource common to both libraries,
+\texttt{covid19.analytics} returned the raw tables in 0.3~s. pyvoa
+returned the standardised tables in 5.5~s on the first call and in
+0.3~s when reading them from the cache.
 
 
 \textbf{Robustness and security.} Downloads use 30~s connection and
@@ -705,10 +717,10 @@ release~1.1.0.
 
 
 
-\textbf{Release and citation.} The public GitHub repository hosts
-the source code, contribution guidelines and citation metadata
-(\texttt{CITATION.cff} and \texttt{codemeta.json}). Each release is
-published on PyPI and archived on Zenodo with its own DOI. A concept DOI
+\textbf{Release and citation.} 
+% COUPE
+% The public GitHub repository hosts the source code, contribution guidelines and citation metadata (\texttt{CITATION.cff} and \texttt{codemeta.json}). 
+Each release is published on PyPI and archived on Zenodo with its own DOI. A concept DOI
 covers all versions. Software Heritage preserves the Git history and
 identifies each release by a content-based identifier (SWHID).
 The repository's changelog covers every release since version~0.1.0
@@ -730,8 +742,8 @@ pyvoa provides data infrastructure for accessing, standardising and
 visualising epidemiological data. Its pandas output serves as input
 to specialised tools for statistical inference, machine learning,
 forecasting~\cite{cramer2022hub,sherratt2023} and epidemiological
-surveillance. These tools, not pyvoa, correct reporting delays and
-revisions~\cite{wolffram2023,reinhart2021}.
+surveillance. Analyses that require adjustment for reporting delays or retrospective
+revisions must account for them separately~\cite{wolffram2023,reinhart2021}.
 
 
 With 20 of its 23 resources covering COVID-19, the catalogue reflects pyvoa's origins in the pandemic. Users can add resources
@@ -748,21 +760,22 @@ Even for archived series, counts assigned to unreported days depend on
 the gap-filling rule (Section~\ref{sec:functionalities}) and may differ
 from the actual daily counts.
 
-Geographic coverage affects which totals users can reconstruct. In \texttt{sciensano}, for example, 1.4\% of Belgian cases lack a
-recorded location, so the sum of subnational counts falls short of
-the national total by that proportion. pyvoa reports the excluded
-share in a warning. The reference geography may also differ from
-that in effect on the observation date. Units created after the boundary
-file's reference date are mapped to their predecessors
+Geographic coverage affects which totals users can reconstruct. 
+In the archived \texttt{sciensano} data, for example, 1.4\% of Belgian
+cases lack a recorded location. The sum of the subnational counts
+therefore falls short of the national total by that proportion. pyvoa
+reports the excluded share in a warning.
+% COUPE
+% The reference geography may also differ from that in effect on the observation date. 
+Units created after the boundary file's reference date are mapped to their predecessors
 (Table~\ref{tab:geoexamples}), and group membership is fixed as of
 1~January 2021 (Supplementary Material~S3). Adding a country's subnational geography requires Python code if pyvoa does not already support it.
 
-Bringing series into a common table makes comparisons easier, but
-providers may use the same indicator name with different case
-definitions or denominators. Users can inspect each provider's
-definition with \texttt{getwhichinfo()}. Even when definitions agree,
-differences in testing policies or reporting delays can affect the
-comparison.
+Even when two providers use the same name for an indicator, their
+case definitions or denominators may differ. Differences in testing
+policies or reporting delays can also affect comparisons between
+series. Users can inspect each provider's indicator definition with
+\texttt{getwhichinfo()}.
 
 
 %% ============================================================================
@@ -771,9 +784,9 @@ comparison.
 
 \section{Illustrative examples}
 \label{sec:examples}
-The following four examples reproduce calls of the scripts in the examples/ directory of release 1.1.0. To reproduce the outputs, install pyvoa with
-\texttt{pip install pyvoa==1.1.0} and run the setup below once per
-session. The examples can then be run in any order.
+The examples below closely follow the scripts in \texttt{examples/}.
+Install pyvoa with \texttt{pip install pyvoa==1.1.0}.
+Run the following setup once per session, then proceed in any order.
 
 \begin{lstlisting}[style=python]
 import pyvoa.front as pf
@@ -846,7 +859,7 @@ pf.hist(which='cur_hosp', when='31/12/2021',
 Santé publique France reports the number of patients in hospital with
 COVID-19 in each \emph{département} on the selected date. To compare
 \emph{départements} of different sizes, \texttt{option='normalize:pop1M'}
-expresses each count per million inhabitants. The geographic layer uses the official 2018 population figures from France's National Institute of Statistics and Economic Studies (INSEE), which were in effect in 2021.
+expresses each count per million inhabitants. 
 By default, \texttt{hist()} displays the twelve highest values as a
 ranked bar chart (Fig.~\ref{fig:hist}).
 
@@ -856,14 +869,14 @@ ranked bar chart (Fig.~\ref{fig:hist}).
 \includegraphics{figures/fig4_hist_spf.pdf}
 \caption{Patients in hospital with COVID-19 per million inhabitants on
 31~December 2021 in the twelve French \emph{départements} with the
-highest rates. Figures are based on hospital counts from Santé publique
-France and official 2018 population figures from INSEE.}
+highest rates. Hospital counts are from Santé publique France. Rates use official
+2018 population figures from the French statistical institute (INSEE),
+in effect in 2021.}
 \label{fig:hist}
 \end{figure}
 
+With the same arguments, \texttt{pf.get()} returns the underlying table for all available locations.
 
-With the same query arguments, \texttt{pf.get()} returns the full table
-underlying the bar chart, including locations beyond the twelve shown.
 
 \begin{lstlisting}[style=python]
 pf.setwhom('spf')    # Santé publique France
@@ -871,12 +884,11 @@ pdf = pf.get(which='cur_hosp', when='31/12/2021',
              option='normalize:pop1M')
 \end{lstlisting}
 
-The result is a GeoPandas \texttt{GeoDataFrame}~\cite{geopandas},
-a pandas \texttt{DataFrame}~\cite{mckinney2010} with a geometry column.
-For the selected date, it contains 102 rows, one per location, sorted
-in descending order of patients per million inhabitants. The column name
-\texttt{cur\_hosp normalize:pop1M} records both the indicator and the
-normalisation applied:
+The GeoPandas \texttt{GeoDataFrame}~\cite{geopandas} is a pandas
+\texttt{DataFrame}~\cite{mckinney2010} with a geometry column.
+Each row represents one location, ranked by patients per million
+inhabitants. The column name identifies the indicator and its
+normalisation.
 
 \begin{lstlisting}[style=pyout]
 >>> type(pdf)
@@ -925,9 +937,7 @@ the chart shows each zone's share of cumulative confirmed cases
 with less than 2\% of the total are grouped into a single slice.
 
 Because the INSP asks to be consulted before republication, pyvoa reads
-these data directly from the provider. The date selected by \texttt{when}
-therefore fixes the reporting date, but later revisions may change the
-counts shown for that date.
+these data directly from the provider. \texttt{when} fixes the reporting date, but the provider may later revise those counts.
 
 
 \begin{figure}[H]
@@ -954,7 +964,7 @@ The white slice (\texttt{SumOthers}) combines 51 health zones.}
 schema, users can combine series without writing source-specific parsers.
 Comparing the SARS-CoV-2 signal in French wastewater (\texttt{sumeau})
 with reported COVID-19 cases and hospital admissions
-(\texttt{spfnational}) takes just five pyvoa calls and a few lines of
+(\texttt{spfnational}) takes five pyvoa calls and a few lines of
 pandas (Fig.~\ref{fig:wastewater}). 
 
 Reported cases track the wastewater signal, and the correlation between
@@ -981,7 +991,7 @@ wastewater signal with hospital admissions one week later.}
 
 \textbf{Data archive and reproducibility.} Although the original provider
 no longer distributes the Chilean dataset (Section~\ref{sec:motivation}),
-users can still retrieve it from the Zenodo archive with a single call
+users can still retrieve it from Zenodo by calling
 to \texttt{pf.setwhom('minciencia')}. For any archived resource, rerunning
 a query on the same files with the same pyvoa release and dependency
 versions reproduces the original numerical results
