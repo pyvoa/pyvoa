@@ -437,7 +437,8 @@ Zenodo community~\cite{zenodo_pyvoa}.
 Each descriptor gives archive and provider URLs (\texttt{urldata} and
 \texttt{urlparent}, where available), parsing rules and column mappings.
 It records the disease, provider, geographic resolution, territory code
-(ISO~3166-1 alpha-3) and data licence (Supplementary Material~S1).
+(ISO~3166-1 alpha-3, from the International Organization for
+Standardization) and data licence (Supplementary Material~S1).
 The software uses the MIT licence.
 
 \texttt{pf.listwhom(detailed=True)} lists all 23 resources. Nineteen
@@ -507,8 +508,7 @@ The front-end module \texttt{pyvoa.front}, conventionally imported as
 its methods as module-level functions. This instance maintains the session
 state across calls. Three functions control the main settings:
 \texttt{setwhom()} selects the data resource, \texttt{setlive()} switches
-between archived and live data, and \texttt{setvis()} selects the plotting
-backend. The verbosity level and any plotting options set with
+between archived and live data, and \texttt{setvis()} selects the visualisation library. The verbosity level and any plotting options set with
 \texttt{setkwargsvisu()} also persist across calls. Concurrent queries share the same session state, so the interface is designed for sequential use in scripts and interactive sessions.
 
 
@@ -521,7 +521,8 @@ uses the Zenodo archive when available. \texttt{pf.setlive(True)}
 selects the provider's latest available data, which the provider may
 subsequently revise. Separate caches store archived files (downloaded once) and live files, refreshed on the next request after about three hours.
 pyvoa also caches the parsed resource for each mode, so \texttt{pf.setwhom(reload=False)} can
-reuse it without downloading or parsing the files again.
+reuse it without downloading or parsing the files again;  a table saved
+by an earlier pyvoa release is reused as it is until \texttt{reload=True}.
 
 \textbf{One query grammar.} pyvoa provides four query functions.
 \texttt{get()} returns a GeoPandas \texttt{GeoDataFrame} or a pandas
@@ -585,8 +586,8 @@ For longer gaps, it carries the last observed count forward, assigning
 the entire change to the day reporting resumes. Values before a location's first observation stay undefined; after its last, that value is kept.
 
 The daily change $d_t$, weekly change $w_t$ and seven-day rolling mean
-$\bar{C}_t$ are computed for each location. For a group of locations,
-$r_t$ is the rate per million inhabitants.
+$\bar{C}_t$ are computed for each location. For a group of locations $i$ with counts $x_{i,t}$ and populations
+$P_i$, $r_t$ is the rate per million inhabitants.
 \begin{equation}
 d_t = C_t - C_{t-1}, \quad
 w_t = C_t - C_{t-7}, \quad
@@ -670,8 +671,8 @@ A second check matches raw source rows to locations independently of the
 parser. All 9.9 million dated values agree across the 11\,693
 location--indicator pairs, and \texttt{get()} returns the correct final
 value for each pair. Swapping two location identifiers causes this
-location-level check to fail (Supplementary Material~S3).
-
+location-level check to fail (Supplementary Material~S3). These checks revealed errors in release~1.0.0, including double counting,
+fixed in release~1.1.0.
 
 
 \textbf{Performance.} On an idle laptop with an empty cache, the first
@@ -694,7 +695,7 @@ only for files absent from Zenodo. If a provider is unreachable, pyvoa
 uses a cached copy with a dated warning or raises an error. Missing
 columns halt parsing with an error naming the file and column.
 
-pyvoa retrieves data over HTTPS, verifies archived files against release
+pyvoa retrieves data over encrypted connections (HTTPS), verifies archived files against release
 checksums and unpickles only its own cached objects. Weekly dependency
 scans with \texttt{pip-audit} found no known vulnerabilities at
 release~1.1.0.
@@ -947,10 +948,8 @@ pandas (Fig.~\ref{fig:wastewater}).
 
 Reported cases track the wastewater signal, and the correlation between
 wastewater and hospital admissions is strongest when admissions lag
-by one week. This correlation is not significantly higher than at zero
-lag. The comparison is exploratory and establishes neither causality
+by one week. This comparison is exploratory and establishes neither causality
 nor predictive value.
-
 
 
 \begin{figure}[H]
@@ -960,8 +959,9 @@ nor predictive value.
 confirmed COVID-19 cases and hospital admissions, 8~August 2022 to
 30~June 2023. Weekly means are scaled to each series' own maximum.
 Right: Pearson correlations between the wastewater signal and each
-clinical series. For example, the orange point at $+1$ pairs each week's
-wastewater signal with hospital admissions one week later.}
+clinical series. For example, the admissions point at $+1$ pairs each week's
+wastewater signal with admissions one week later.}
+
 \label{fig:wastewater}
 \end{figure}
 
@@ -969,8 +969,7 @@ wastewater signal with hospital admissions one week later.}
 
 \textbf{Data archive and reproducibility.} Although the original provider
 no longer distributes the Chilean dataset (Section~\ref{sec:motivation}),
-users can still retrieve it from Zenodo by calling
-to \texttt{pf.setwhom('minciencia')}. For any archived resource, rerunning
+users can still retrieve it from Zenodo by calling \texttt{pf.setwhom('minciencia')}. For any archived resource, rerunning
 a query on the same files with the same pyvoa release and dependency
 versions reproduces the original numerical results
 (Section~\ref{sec:architecture}).
