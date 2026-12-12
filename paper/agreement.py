@@ -179,7 +179,7 @@ def text(report):
              "opens the files with plain pandas and applies the rules of the resource's "
              "JSON descriptor itself; it shares no code with the parser. It applies the "
              "same rules: it checks that pyvoa reads the files as its descriptor says, "
-             "not the rules, which follow the provider's documentation (Section 2.1 of "
+             "not the rules, which follow the provider's documentation (Section 2.3 of "
              "the paper). For each resource:"), '',
             ("- **Date totals**: for each indicator and each date, the sum over all "
              "locations of pyvoa's table against the same sum over the raw files; summing "
@@ -224,7 +224,7 @@ def text(report):
              + ', '.join(f"{_n(dbs[db]['no_place'])} such rows of `{db}`"
                          for db in sorted(dbs) if dbs[db]['no_place'])
              + " hold a small share of the values, 1.4% of the Belgian cases for "
-               "`sciensano` (Section 2.1 of the paper)."), '']
+               "`sciensano` (Section 2.4 of the paper)."), '']
     out += places_text(p)
     return '\n'.join(out + matching_text(geo) + vintages_text() + groupings_text(geo)
                      + data_files_text(run))

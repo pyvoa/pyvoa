@@ -12,7 +12,7 @@ Every data resource of pyvoa 1.1.0, as parsed, compared with an independent read
 
 ### What is compared
 
-The second reading, `read_raw()` in the network test `tests/test_sources.py`, opens the files with plain pandas and applies the rules of the resource's JSON descriptor itself; it shares no code with the parser. It applies the same rules: it checks that pyvoa reads the files as its descriptor says, not the rules, which follow the provider's documentation (Section 2.1 of the paper). For each resource:
+The second reading, `read_raw()` in the network test `tests/test_sources.py`, opens the files with plain pandas and applies the rules of the resource's JSON descriptor itself; it shares no code with the parser. It applies the same rules: it checks that pyvoa reads the files as its descriptor says, not the rules, which follow the provider's documentation (Section 2.3 of the paper). For each resource:
 
 - **Date totals**: for each indicator and each date, the sum over all locations of pyvoa's table against the same sum over the raw files; summing over the locations keeps this check apart from the matching of the locations, checked below.
 - **Last values**: for each pair of a location and an indicator, the last value `get()` returns against the last value of the parsed table: this checks the query interface, not the source.
@@ -60,7 +60,7 @@ National totals listed among the regions, cases of no known state, Mount Athos, 
 
 ### Rows without a place
 
-Rows that name no location, such as cases of no known province, are left out by pyvoa and by the second reading alike, with a warning giving the share of each indicator they hold. A row is not a case: the 85 such rows of `ebolardc`, 1,360 such rows of `minciencia`, 62,271 such rows of `sciensano` hold a small share of the values, 1.4% of the Belgian cases for `sciensano` (Section 2.1 of the paper).
+Rows that name no location, such as cases of no known province, are left out by pyvoa and by the second reading alike, with a warning giving the share of each indicator they hold. A row is not a case: the 85 such rows of `ebolardc`, 1,360 such rows of `minciencia`, 62,271 such rows of `sciensano` hold a small share of the values, 1.4% of the Belgian cases for `sciensano` (Section 2.4 of the paper).
 
 ### Place by place
 
