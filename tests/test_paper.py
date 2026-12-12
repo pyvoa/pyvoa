@@ -349,9 +349,9 @@ def test_the_tests_the_paper_states_are_those_of_s5(body: str) -> None:
     assert t["coverage_min"] == t["coverage_max"], "the coverage differs between Python versions"
     text = " ".join(body.split())
     for claim in (
-        f"all {t['offline_passed']} offline tests pass across {t['configurations']} configurations",
-        f"These tests execute {t['coverage_min']}\\% of pyvoa's executable lines",
-        f"All {t['network_passed']} network tests also pass",
+        f"all {t['offline_passed']} offline tests passed across {t['configurations']} configurations",
+        f"The offline tests covered {t['coverage_min']}\\% of pyvoa's executable lines",
+        f"All {t['network_passed']} network tests also passed",
     ):
         assert claim in text, f"the manuscript does not say {claim!r}, as S5 does"
 
