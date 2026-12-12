@@ -1,7 +1,8 @@
 # Build the pyvoa software paper.
 #
-#   make draft   manuscript with the editorial annotations, in red
-#   make final   manuscript without them: the file to submit
+#   make draft   the manuscript, as pyvoa-softwarex-draft.pdf
+#   make final   the same manuscript, as pyvoa-softwarex.pdf: the file to submit
+#                (main.tex has no revision markup left, so both are the same)
 #   make figures re-run the examples that produce figures/
 #   make architecture  draw Fig. 1 from its TikZ source
 #   make catalogue  write the rows of the catalogue table from pyvoa
@@ -52,11 +53,11 @@ else
 	$(PDFLATEX) -interaction=nonstopmode -halt-on-error $(MAIN)
 endif
 	@mv -f main.pdf pyvoa-softwarex-draft.pdf
-	@echo "-> paper/pyvoa-softwarex-draft.pdf (annotations shown)"
+	@echo "-> paper/pyvoa-softwarex-draft.pdf"
 
-# The toggle is the only difference between the two builds: it is set on the
-# command line rather than by editing main.tex, so the submitted PDF and the
-# annotated one are provably the same source.
+# \paperfinal selected the build without revision markup while main.tex had
+# some; the markup is gone, and so main.tex compiled alone (as Overleaf or the
+# journal does) gives the same PDF. Kept harmless for older sources.
 final:
 ifdef HAVE_LATEXMK
 	$(LATEXMK) -pdf -interaction=nonstopmode -halt-on-error \
