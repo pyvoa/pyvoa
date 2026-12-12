@@ -67,7 +67,7 @@
 %%  the word count.
 %% ---------------------------------------------------------------------------
 \usepackage[normalem]{ulem}
-\usepackage[breakable]{tcolorbox}  % the cuts of A0.5, on an orange ground
+\usepackage[breakable]{tcolorbox}  % the boxes of \revcut in the draft
 \providecommand{\paperfinal}{0}
 \newtoggle{draftmode}
 \ifdefstring{\paperfinal}{1}{\togglefalse{draftmode}}{\toggletrue{draftmode}}
@@ -336,21 +336,6 @@ in 2023.
 and caches downloads but keeps no archive. Of its 43 listed sources,
 22 returned data.
 
-% Several software tools give access to pandemic data
-% (Table~\ref{tab:comparison}). \texttt{covid}~\cite{covid_pypi} and
-% \texttt{COVID19Py}~\cite{covid19py} query only a few sources. The COVIDcast
-% Epidata API (application programming interface)~\cite{reinhart2021} offers
-% well-documented US-focused signals whose revisions are tracked.
-% \texttt{covid19.analytics}~\cite{ponce2021} serves global COVID-19 data in
-% R, with analysis tools and a GitHub backup. COVID-19 Data
-% Hub~\cite{guidotti2020,guidotti2022} compiles data from 44 providers, each read
-% by its own R code, into one database with worldwide identifiers and daily
-% snapshots from April 2020 to October 2024. PANDEM-Source~\cite{orchard2024} describes
-% each source by a JSON schema, as pyvoa does; it covers Europe, gathers the
-% data into a local database and has not been updated since 2023.
-% \texttt{epidatasets}~\cite{coelho2026} lists 43 sources, each read by a module
-% of its own, with a cache but no archive.
-
 \bigskip
 
 pyvoa addresses both challenges by combining data access, geographic
@@ -365,9 +350,8 @@ citable by its DOI (digital object identifier).
 \begin{table}[!ht]
 \centering
 \footnotesize
-% tools in the alphabetical order of their names;
-% the rows and columns proposed for A12.3 fill the text width: the cells
-% in 9 points rather than 10, no gap at the edges, the 3-point gaps kept
+% tools in the alphabetical order of their names; the table fills the text
+% width: cells in 9 points, no gap at the edges
 \setlength{\tabcolsep}{2.8pt}
 {\fontsize{9}{11}\selectfont
 \begin{tabular}{@{}lccccccc@{}}
@@ -658,8 +642,6 @@ multiple data resources and subnational geography, followed by population
 normalisation in 2022 and JSON descriptors in 2023. As the project
 expanded beyond COVID-19 in 2023, they renamed it \emph{pyvoa}
 (Python Virus Open Analysis). 
-% COUPE
-% Development continued on a branch of the PyCoA repository until March 2025, when pyvoa moved to its own repository. 
 The first stable release (1.0.0) appeared in November 2026.
 This article describes version~1.1.0 (December 2026).
 
@@ -721,8 +703,6 @@ release~1.1.0.
 
 
 \textbf{Release and citation.} 
-% COUPE
-% The public GitHub repository hosts the source code, contribution guidelines and citation metadata (\texttt{CITATION.cff} and \texttt{codemeta.json}). 
 Each release is published on PyPI and archived on Zenodo with its own DOI. A concept DOI
 covers all versions. Software Heritage preserves the Git history and
 identifies each release by a content-based identifier (SWHID).
@@ -768,8 +748,6 @@ In the archived \texttt{sciensano} data, for example, 1.4\% of Belgian
 cases lack a recorded location. The sum of the subnational counts
 therefore falls short of the national total by that proportion. pyvoa
 reports the excluded share in a warning.
-% COUPE
-% The reference geography may also differ from that in effect on the observation date. 
 Units created after the boundary file's reference date are mapped to their predecessors
 (Table~\ref{tab:geoexamples}), and group membership is fixed as of
 1~January 2021 (Supplementary Material~S3). Adding a country's subnational geography requires Python code if pyvoa does not already support it.
@@ -795,8 +773,6 @@ Run the following setup once per session, then proceed in any order.
 import pyvoa.front as pf
 pf.setvis('matplotlib')
 \end{lstlisting}
-
-% Section~\ref{sec:impact} illustrates how to combine data from two providers (Fig.~\ref{fig:wastewater}).
 
 \subsection{Comparing national death counts over time}
 \label{sec:ex-timeseries}
@@ -837,7 +813,6 @@ to draw the map. Omitting \texttt{what} retains the values as published,
 so each country's colour represents its cumulative count of confirmed
 COVID-19 cases on the selected date (Fig.~\ref{fig:map}). Countries
 outside the group remain uncoloured.
-% Johns Hopkins CSSE stopped updating the series in March~2023, but pyvoa can still retrieve it from the Zenodo mirror.
 
 
 \begin{figure}[!ht]
@@ -1000,8 +975,6 @@ a query on the same files with the same pyvoa release and dependency
 versions reproduces the original numerical results
 (Section~\ref{sec:architecture}).
 
-
-% \rev{\textbf{Downstream use.} Standardised and archived series are what forecasting and nowcasting efforts build on and are evaluated against~\cite{cramer2022hub,sherratt2023}, while reporting delays and later revisions remain for such models to correct~\cite{wolffram2023,reinhart2021}.}
 
 
 \textbf{Teaching and outreach.} Since 2020, students in a master's
