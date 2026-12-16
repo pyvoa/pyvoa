@@ -51,7 +51,8 @@
   /* data */
   .data-head { display: flex; align-items: center; gap: 18px; height: 112px; }
   .big { font-size: 92px; font-weight: 700; line-height: 1; color: var(--burgundy); letter-spacing: -0.03em; }
-  .big-label { font-size: 28px; font-weight: 600; line-height: 1.1; color: var(--burgundy); }
+  .big-label { font-size: 28px; font-weight: 600; line-height: 1.1; color: var(--burgundy);
+              width: 140.7734375px; flex-shrink: 0; }  /* the width "databases" had: the label wraps, the rest keeps its place */
   .diseases { font-size: 22px; margin-top: auto !important; white-space: nowrap; font-weight: 600; margin-top: 14px; color: var(--ink); }
   .note { font-size: 22px; color: var(--muted); margin-top: 8px; line-height: 1.25; }
 
@@ -110,7 +111,7 @@
           </g>
         </svg>
         <div class="big">23</div>
-        <div class="big-label">databases</div>
+        <div class="big-label">data resources</div>
       </div>
       <p class="diseases">COVID-19 · mpox · measles · Ebola</p>
       <p class="note">from Our World in Data to national agencies</p>
@@ -197,7 +198,7 @@
       <svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true">
         <text x="20" y="29" text-anchor="middle" font-family="Work Sans" font-weight="700" font-size="26" fill="#8a1338">{ }</text>
       </svg>
-      <span><b>One JSON file</b> per database,<br>no code to change</span>
+      <span><b>One JSON</b> per data resource,<br>no code to change</span>
     </div>
     <div></div>
     <div class="extra">
